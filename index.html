@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<!--
+  PACKWERK – Packlisten. Eine Datei, läuft auf GitHub Pages.
+  Ohne Konfiguration läuft der Demo-Modus (lokal im Browser gespeichert).
+  Cloud + Google-Login: Firebase-Projekt anlegen, Web-App-Config unten in CFG eintragen.
+  Firestore-Regeln:
+    match /databases/{db}/documents { match /lists/{id} {
+      allow read: if resource.data.shared == true || request.auth.uid == resource.data.ownerId;
+      allow create: if request.auth.uid == request.resource.data.ownerId;
+      allow update: if request.resource.data.ownerId == resource.data.ownerId
+                    && (request.auth.uid == resource.data.ownerId || resource.data.shared == true);
+      allow delete: if request.auth.uid == resource.data.ownerId; } }
+-->
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Packwerk – Packlisten</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230A2342'/%3E%3Cpath d='M9 17l5 5 9-11' stroke='white' stroke-width='3' fill='none'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0A2342;--deep:#061630;--mist:#EEF2F9;--line:#D9E0EC;--steel:#8EA6CC;--mute:#5A6B86}
+*{box-sizing:border-box;margin:0}
+body{font:16px/1.5 Figtree,system-ui,sans-serif;color:var(--navy);background:#fff}
+h1,h2,h3,.title,.logo{font-family:'Young Serif',Georgia,serif;font-weight:400}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--steel);outline-offset:2px}
+.app{display:grid;grid-template-columns:290px 1fr;min-height:100vh}
+aside{background:var(--navy);color:#fff;padding:28px 20px;display:flex;flex-direction:column;gap:22px;position:sticky;top:0;height:100vh}
+.logo{font-size:26px}.logo i{font-style:normal;color:var(--steel)}
+.new{border:1.5px solid rgba(255,255,255,.35);border-radius:999px;padding:9px 16px;text-align:left;transition:.2s}
+.new:hover{background:#fff;color:var(--navy)}
+.ls{display:flex;flex-direction:column;gap:2px;overflow:auto;flex:1}
+.li{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:10px;text-align:left;color:#cdd9ee}
+.li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.li small{color:var(--steel)}
+.li:hover{background:rgba(255,255,255,.07)}.li.on{background:#fff;color:var(--navy)}.li.on small{color:var(--mute)}
+.foot{border-top:1px solid rgba(255,255,255,.15);padding-top:16px;display:flex;gap:12px;align-items:center;font-size:14px;color:#cdd9ee}
+.foot img{width:34px;height:34px;border-radius:50%}.foot b{display:block;color:#fff;font-weight:500}
+.foot button{color:var(--steel);text-decoration:underline;padding:0}
+.g{display:flex;gap:10px;align-items:center;background:#fff;color:var(--navy);border-radius:999px;padding:10px 18px;font-weight:700;width:100%;justify-content:center}
+.g svg{width:18px}
+main{padding:clamp(24px,6vw,72px);max-width:880px;width:100%}
+.title{display:block;width:100%;border:0;background:none;font-size:clamp(34px,6vw,60px);line-height:1.08;padding:0;border-bottom:2px solid transparent}
+.title:hover,.title:focus{border-bottom-color:var(--line);outline:0}
+.meta{display:flex;gap:14px;align-items:center;margin:14px 0 16px;color:var(--mute)}
+.meta button{text-decoration:underline;color:var(--navy);padding:0}
+.bar{height:10px;background:var(--mist);border-radius:99px;overflow:hidden}
+.bar b{display:block;height:100%;background:var(--navy);border-radius:99px;transition:width .5s cubic-bezier(.3,.9,.3,1)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin:28px 0 18px}
+.seg{display:flex;background:var(--mist);border-radius:999px;padding:3px}
+.seg button{padding:6px 14px;border-radius:999px;font-size:14px;color:var(--mute)}
+.seg button.on{background:var(--navy);color:#fff}
+.act{display:flex;gap:6px;flex-wrap:wrap}
+.act button{padding:7px 14px;border-radius:999px;border:1.5px solid var(--line);font-size:14px}
+.act button:hover{border-color:var(--navy)}
+#add{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+#add input{flex:1 1 180px;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff;min-width:0}
+#add input:focus{border-color:var(--navy);outline:0}
+.pri{background:var(--navy);color:#fff;border-radius:12px;padding:12px 20px;font-weight:700}
+.pri:hover{background:var(--deep)}
+main ul{list-style:none;padding:0}
+li{display:flex;align-items:center;gap:14px;padding:13px 4px;border-bottom:1px solid var(--line)}
+li[draggable=true]{cursor:grab}
+.ck{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--navy);display:grid;place-items:center;transition:.2s}
+.ck.on{background:var(--navy);color:#fff}.ck.on::after{content:"✓";font-size:15px;animation:pop .25s}
+@keyframes pop{from{transform:scale(.2)}to{transform:scale(1)}}
+.t{flex:1;font-size:17px;background:linear-gradient(currentColor,currentColor) 0 55%/0 2px no-repeat;transition:background-size .3s,color .3s}
+.t.x{background-size:100% 2px;color:var(--steel)}
+li em{font-style:normal;color:var(--mute);font-size:14px;background:var(--mist);padding:2px 10px;border-radius:99px}
+.rm{color:var(--steel);font-size:22px;line-height:1;padding:4px 8px;border-radius:8px}.rm:hover{background:var(--mist);color:var(--navy)}
+h3{font-size:20px;margin:26px 0 4px}
+.empty{padding:12vh 0}.empty p{color:var(--mute);margin:8px 0 22px}
+#land{position:fixed;inset:0;z-index:5;background:var(--navy);color:#fff;display:flex;flex-direction:column;justify-content:center;padding:8vw;overflow:hidden}
+#land::before{content:"";position:absolute;right:-18vw;top:-18vw;width:60vw;height:60vw;border-radius:50%;box-shadow:0 0 0 60px rgba(255,255,255,.03),0 0 0 140px rgba(255,255,255,.03),0 0 0 240px rgba(255,255,255,.03)}
+#land[hidden]{display:none}
+#land h1{font-size:clamp(46px,9vw,120px);line-height:1;max-width:11ch;position:relative}
+#land p{max-width:42ch;margin:22px 0 34px;color:#cdd9ee;font-size:18px;position:relative}
+#land .g{width:auto;position:relative;align-self:flex-start;padding:14px 26px}
+#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,90px);background:var(--navy);color:#fff;padding:11px 20px;border-radius:99px;transition:.3s;z-index:9}
+#toast.on{transform:translate(-50%,0)}
+@media(max-width:820px){.app{grid-template-columns:1fr}aside{position:static;height:auto;padding:18px}.ls{flex-direction:row;flex:none}.li{white-space:nowrap}.foot{border:0;padding:0}}
+@media print{aside,.tools,#add,.rm,.bar,.meta button,#toast{display:none}.app{display:block}main{padding:0}
+.ck{border-color:#000}.ck.on{background:#fff;color:#000}.t.x{color:#000}li{break-inside:avoid}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head>
+<body>
+<section id="land" hidden>
+  <h1>Pack klug, reise leicht.</h1>
+  <p>Deine Packlisten an einem Ort: abhaken, sortieren, mit Mitreisenden teilen und vor der Abfahrt ausdrucken.</p>
+  <button class="g" data-a="in"><svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C1 16.4 0 20.1 0 24s1 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>Mit Google anmelden</button>
+</section>
+<div class="app"><aside id="side"></aside><main id="main"></main></div>
+<div id="toast"></div>
+<datalist id="cats"><option>Kleidung<option>Hygiene<option>Technik<option>Dokumente<option>Sonstiges</datalist>
+<script>
+const CFG=null; // z. B. {apiKey:"…",authDomain:"…",projectId:"…",appId:"…"}
+const $=s=>document.querySelector(s),uid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SH=new URLSearchParams(location.search).get('l');
+let lists=[],cur=null,user=null,fb=null,sort='manual',drag=0,unsub=null;
+const L=()=>lists.find(l=>l.id===cur);
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t.h);t.h=setTimeout(()=>t.classList.remove('on'),2600)};
+
+function save(l){
+  l.updated=Date.now();
+  if(fb){const{ext,...d}=l;fb.setDoc(fb.doc(fb.db,'lists',l.id),d).catch(()=>toast('Speichern fehlgeschlagen. Bist du angemeldet?'))}
+  else localStorage.setItem('packwerk',JSON.stringify(lists));
+}
+const sorted=l=>{const a=[...l.items];
+  if(sort==='az')a.sort((x,y)=>x.t.localeCompare(y.t,'de'));
+  if(sort==='open')a.sort((x,y)=>x.done-y.done);
+  if(sort==='cat')a.sort((x,y)=>(x.c||'~').localeCompare(y.c||'~','de'));
+  return a};
+
+function renderSide(){
+  $('#side').innerHTML=`<div class="logo">Pack<i>werk</i></div>
+  <button class="new" data-a="new">Neue Liste</button>
+  <nav class="ls">${lists.map(l=>`<button class="li ${l.id===cur?'on':''}" data-a="sel" data-id="${l.id}"><span>${esc(l.title)}</span><small>${l.items.filter(i=>i.done).length}/${l.items.length}</small></button>`).join('')}</nav>
+  <div class="foot">${user?`<img src="${esc(user.photoURL||'')}" referrerpolicy="no-referrer" alt=""><div><b>${esc(user.displayName||'Konto')}</b><button data-a="out">Abmelden</button></div>`
+    :fb?`<button class="g" data-a="in">Mit Google anmelden</button>`:`<span>Demo-Modus: Daten bleiben in diesem Browser.</span>`}</div>`;
+}
+function renderMain(){
+  const l=L(),m=$('#main');
+  if(!l){m.innerHTML=`<div class="empty"><h2>Noch keine Liste</h2><p>Lege deine erste Packliste an und hake ab, was im Koffer ist.</p><button class="pri" data-a="new">Liste erstellen</button></div>`;return}
+  const n=l.items.length,d=l.items.filter(i=>i.done).length,own=!l.ext;
+  const row=i=>`<li data-id="${i.id}" draggable="${sort==='manual'}"><button class="ck ${i.done?'on':''}" data-a="tg" aria-label="Abhaken"></button><span class="t ${i.done?'x':''}">${esc(i.t)}</span>${i.c&&sort!=='cat'?`<em>${esc(i.c)}</em>`:''}<button class="rm" data-a="rm" aria-label="Entfernen">×</button></li>`;
+  let body;
+  if(sort==='cat'){const g={};sorted(l).forEach(i=>(g[i.c||'Ohne Kategorie']??=[]).push(i));
+    body=Object.entries(g).map(([k,v])=>`<h3>${esc(k)}</h3><ul>${v.map(row).join('')}</ul>`).join('')}
+  else body=`<ul>${sorted(l).map(row).join('')}</ul>`;
+  m.innerHTML=`<input class="title" value="${esc(l.title)}" aria-label="Name der Liste">
+  <div class="meta"><span>${d} von ${n} gepackt</span><span>${l.shared?'Geteilt':'Privat'}</span>${l.shared&&own?'<button data-a="unshare">Freigabe beenden</button>':''}</div>
+  <div class="bar"><b style="width:${n?Math.round(d/n*100):0}%"></b></div>
+  <div class="tools"><div class="seg">${[['manual','Eigene'],['az','A bis Z'],['open','Offenes zuerst'],['cat','Kategorie']].map(([k,v])=>`<button class="${sort===k?'on':''}" data-a="sort" data-k="${k}">${v}</button>`).join('')}</div>
+  <div class="act">${own?'<button data-a="share">Link teilen</button>':''}<button data-a="print">Drucken</button><button data-a="reset">Zurücksetzen</button>${own?'<button data-a="del">Liste löschen</button>':''}</div></div>
+  <form id="add"><input name="t" placeholder="Was kommt mit?" required autocomplete="off"><input name="c" list="cats" placeholder="Kategorie (optional)"><button class="pri">Hinzufügen</button></form>${body}`;
+}
+function render(){
+  const gate=fb&&!user&&!SH;$('#land').hidden=!gate;
+  if(!L())cur=lists[0]?.id||null;
+  renderSide();renderMain();
+}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;
+  const a=b.dataset.a,l=L(),id=e.target.closest('li')?.dataset.id;
+  if(a==='in')return fb.signInWithPopup(fb.auth,new fb.GoogleAuthProvider()).catch(()=>toast('Anmeldung abgebrochen'));
+  if(a==='out')return fb.signOut(fb.auth);
+  if(a==='sel'){cur=b.dataset.id;return render()}
+  if(a==='new'){const n={id:uid(),title:'Neue Liste',ownerId:user?.uid||'local',shared:false,items:[]};lists.push(n);cur=n.id;save(n);render();$('.title')?.select();return}
+  if(a==='sort'){sort=b.dataset.k;return renderMain()}
+  if(a==='print')return print();
+  if(!l)return;
+  if(a==='tg'){const i=l.items.find(x=>x.id===id);i.done=!i.done}
+  else if(a==='rm')l.items=l.items.filter(x=>x.id!==id);
+  else if(a==='reset')l.items.forEach(i=>i.done=false);
+  else if(a==='share'){
+    if(!fb)return toast('Teilen braucht den Cloud-Modus. Siehe Hinweise im Dateikopf.');
+    l.shared=true;save(l);navigator.clipboard?.writeText(`${location.origin}${location.pathname}?l=${l.id}`);toast('Link kopiert. Jeder mit Link kann mitabhaken.');return render()}
+  else if(a==='unshare')l.shared=false;
+  else if(a==='del'){if(!confirm(`„${l.title}“ wirklich löschen?`))return;
+    lists=lists.filter(x=>x.id!==l.id);if(fb)fb.deleteDoc(fb.doc(fb.db,'lists',l.id));else localStorage.setItem('packwerk',JSON.stringify(lists));return render()}
+  save(l);render();
+});
+document.addEventListener('submit',e=>{
+  if(e.target.id!=='add')return;e.preventDefault();
+  const l=L(),f=new FormData(e.target),t=f.get('t').trim();if(!t)return;
+  l.items.push({id:uid(),t,c:f.get('c').trim(),done:false});save(l);render();$('#add input').focus();
+});
+document.addEventListener('change',e=>{
+  if(!e.target.matches('.title'))return;const l=L();l.title=e.target.value.trim()||'Ohne Titel';save(l);renderSide();
+});
+document.addEventListener('dragstart',e=>{drag=e.target.closest?.('li')?.dataset.id});
+document.addEventListener('dragover',e=>{if(drag)e.preventDefault()});
+document.addEventListener('drop',e=>{
+  const to=e.target.closest('li')?.dataset.id,l=L();if(!drag||!to||drag===to)return;
+  const [m]=l.items.splice(l.items.findIndex(x=>x.id===drag),1);l.items.splice(l.items.findIndex(x=>x.id===to),0,m);
+  drag=0;save(l);render();
+});
+
+async function boot(){
+  if(CFG){
+    try{
+      const b='https://www.gstatic.com/firebasejs/10.12.2/';
+      const [{initializeApp},A,F]=await Promise.all([import(b+'firebase-app.js'),import(b+'firebase-auth.js'),import(b+'firebase-firestore.js')]);
+      const app=initializeApp(CFG);fb={...A,...F,auth:A.getAuth(app),db:F.getFirestore(app)};
+      if(SH)fb.onSnapshot(fb.doc(fb.db,'lists',SH),s=>{
+        if(!s.exists()||s.metadata.hasPendingWrites)return;
+        const d=s.data(),mine=user&&d.ownerId===user.uid;
+        lists=lists.filter(x=>x.id!==d.id);lists.push({...d,ext:!mine});cur=d.id;render()});
+      fb.onAuthStateChanged(fb.auth,u=>{
+        user=u;unsub?.();lists=lists.filter(l=>l.ext);
+        if(u)unsub=fb.onSnapshot(fb.query(fb.collection(fb.db,'lists'),fb.where('ownerId','==',u.uid)),s=>{
+          if(s.metadata.hasPendingWrites)return;
+          lists=[...s.docs.map(d=>d.data()),...lists.filter(l=>l.ext&&l.ownerId!==u.uid)];render()});
+        render()});
+      return;
+    }catch(err){fb=null;toast('Cloud nicht erreichbar, Demo-Modus aktiv')}
+  }
+  lists=JSON.parse(localStorage.getItem('packwerk')||'[]');
+  if(!lists.length)lists=[{id:uid(),title:'Wochenende am Meer',ownerId:'local',shared:false,
+    items:[['Reisepass','Dokumente'],['Sonnencreme','Hygiene'],['Ladekabel','Technik'],['Badesachen','Kleidung']].map(([t,c])=>({id:uid(),t,c,done:false}))}];
+  render();
+}
+boot();
+</script>
+</body></html>
