@@ -92,7 +92,14 @@ h3{font-size:20px;margin:26px 0 4px}
 <div id="toast"></div>
 <datalist id="cats"><option>Kleidung<option>Hygiene<option>Technik<option>Dokumente<option>Sonstiges</datalist>
 <script>
-const CFG=null; // z. B. {apiKey:"…",authDomain:"…",projectId:"…",appId:"…"}
+const CFG={
+  apiKey:"AIzaSyApeBl7nnTtHHwpKwyjewZx7I8cndtGC1A",
+  authDomain:"packliste-neu.firebaseapp.com",
+  projectId:"packliste-neu",
+  storageBucket:"packliste-neu.firebasestorage.app",
+  messagingSenderId:"364443185699",
+  appId:"1:364443185699:web:1c3b37defcf4baed99f796"
+};
 const $=s=>document.querySelector(s),uid=()=>Math.random().toString(36).slice(2,9);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SH=new URLSearchParams(location.search).get('l');
