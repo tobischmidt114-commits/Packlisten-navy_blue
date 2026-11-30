@@ -95,7 +95,18 @@ li em{font-style:normal;color:var(--mute);font-size:14px;background:var(--mist);
 #land[hidden]{display:none}
 #land h1{font-size:clamp(52px,8.6vw,132px);line-height:.94;max-width:11ch}
 .lead{max-width:40ch;margin:24px 0 34px;color:#cdd9ee;font-size:18px}
-#land .g{display:inline-flex;width:auto;background:var(--sun);color:var(--navy);padding:15px 28px;font-size:17px}
+#land .g{display:inline-flex;width:100%;background:var(--sun);color:var(--navy);padding:15px 28px;font-size:17px}
+.authbox{max-width:380px;display:flex;flex-direction:column;gap:12px}
+.authsep{display:flex;align-items:center;gap:12px;color:var(--steel);font-size:13px;text-transform:uppercase;letter-spacing:.08em}
+.authsep::before,.authsep::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.16)}
+.authform{display:flex;flex-direction:column;gap:10px}
+.authform input{width:100%;border:1.5px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#fff;border-radius:14px;padding:13px 16px;font-size:15px;transition:.15s}
+.authform input::placeholder{color:var(--steel)}
+.authform input:focus{outline:0;border-color:var(--sun);background:rgba(255,255,255,.13)}
+.authrow{display:flex;gap:8px}
+.authrow button{flex:1;border-radius:14px;padding:13px 16px;font-weight:700;font-size:15px;transition:.15s}
+.authrow .sub{background:#fff;color:var(--navy)}.authrow .sub:hover{filter:brightness(1.06)}
+.authrow .reg{border:1.5px solid rgba(255,255,255,.3);color:#fff}.authrow .reg:hover{background:rgba(255,255,255,.12)}
 .hang{justify-self:center;width:min(310px,82vw);position:relative}
 .tag{width:100%;background:#fff;color:var(--navy);border-radius:22px;padding:58px 24px 20px;position:relative;transform:rotate(5deg);transform-origin:50% -100px;animation:swing 9s cubic-bezier(.45,.05,.55,.95) both,idle 7s ease-in-out 9s infinite;box-shadow:0 30px 60px rgba(0,0,0,.35)}
 @keyframes swing{0%{transform:rotate(-26deg)}12.5%{transform:rotate(29deg)}25%{transform:rotate(-12deg)}37.5%{transform:rotate(17deg)}50%{transform:rotate(-3deg)}62.5%{transform:rotate(10deg)}75%{transform:rotate(2deg)}87.5%{transform:rotate(6.5deg)}100%{transform:rotate(5deg)}}
@@ -142,7 +153,18 @@ li[draggable=true]::before{display:none}
 <section id="land" hidden><div>
   <h1>Pack klug, reise leicht.</h1>
   <p class="lead">Deine Packlisten an einem Ort: abhaken, sortieren, mit Mitreisenden teilen und vor der Abfahrt ausdrucken.</p>
-  <button class="g" data-a="in"><svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C1 16.4 0 20.1 0 24s1 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>Mit Google anmelden</button></div>
+  <div class="authbox">
+    <button class="g" data-a="in"><svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C1 16.4 0 20.1 0 24s1 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>Mit Google anmelden</button>
+    <div class="authsep">oder mit E-Mail</div>
+    <form class="authform" id="authform">
+      <input type="email" name="email" placeholder="E-Mail-Adresse" required autocomplete="email">
+      <input type="password" name="pass" placeholder="Passwort (mind. 6 Zeichen)" required minlength="6" autocomplete="current-password">
+      <div class="authrow">
+        <button type="submit" class="sub" data-m="login">Anmelden</button>
+        <button type="submit" class="reg" data-m="signup">Registrieren</button>
+      </div>
+    </form>
+  </div></div>
 <div class="hang"><div class="tag" id="tag"><i class="hole"></i><h2>Wochenende am Meer</h2><p class="on">Reisepass</p><p class="on">Ladekabel</p><p>Sonnencreme</p><p>Badesachen</p></div><svg class="rope" aria-hidden="true"><path id="r1" fill="none" stroke="#8EA6CC" stroke-width="4" stroke-linecap="round"/><path id="r2" fill="none" stroke="#0A2342" stroke-opacity=".35" stroke-width="4" stroke-dasharray="3 6"/><circle id="nail" r="6" fill="#8EA6CC"/></svg></div>
 </section>
 <header id="bar"></header>
@@ -190,7 +212,8 @@ const sorted=l=>{const a=[...l.items];
 const LOGO='<svg viewBox="0 0 32 32"><path fill="#fff" d="M16 1l13 6v20a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7z"/><circle cx="16" cy="9" r="3" style="fill:var(--sun)"/></svg>';
 const ICON='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>';
 function renderSide(){
-  $('#bar').innerHTML=`<button class="logo" data-a="home">${LOGO}Packwerk</button><div class="who">${user?`${user.photoURL?`<img src="${esc(user.photoURL)}" referrerpolicy="no-referrer" alt="">`:''}<span>${esc(user.displayName||'Konto')}</span><button class="out" data-a="out">Abmelden</button>`:fb?`<button class="out" data-a="in">Mit Google anmelden</button>`:'<span>Demo-Modus</span>'}</div>`;
+  const uname=user?(user.displayName||user.email||'Konto'):'';
+  $('#bar').innerHTML=`<button class="logo" data-a="home">${LOGO}Packwerk</button><div class="who">${user?`${user.photoURL?`<img src="${esc(user.photoURL)}" referrerpolicy="no-referrer" alt="">`:''}<span>${esc(uname)}</span><button class="out" data-a="out">Abmelden</button>`:fb?`<button class="out" data-a="openauth">Anmelden</button>`:'<span>Demo-Modus</span>'}</div>`;
 }
 function renderHome(){
   const n=lists.length;
@@ -226,14 +249,8 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;
   const a=b.dataset.a,l=L(),id=e.target.closest('li')?.dataset.id;
   if(a==='home'){cur=null;scrollTo(0,0);return render()}
-  if(a==='in')return fb.signInWithPopup(fb.auth,new fb.GoogleAuthProvider()).catch(x=>toast({
-    'auth/unauthorized-domain':`Domain nicht freigegeben: Trag „${location.hostname}“ in Firebase unter Authentication → Einstellungen → Autorisierte Domains ein.`,
-    'auth/operation-not-allowed':'Google-Login ist in Firebase noch nicht aktiviert (Authentication → Anmeldemethode).',
-    'auth/popup-blocked':'Das Anmeldefenster wurde blockiert. Erlaube Popups für diese Seite.',
-    'auth/popup-closed-by-user':'Das Anmeldefenster wurde geschlossen.',
-    'auth/cancelled-popup-request':'Das Anmeldefenster wurde geschlossen.',
-    'auth/operation-not-supported-in-this-environment':'Öffne die Seite über ihre https-Adresse (GitHub Pages), nicht als lokale Datei.'
-  }[x.code]||'Anmeldung fehlgeschlagen: '+(x.code||x.message)));
+  if(a==='openauth'){$('#land').hidden=false;return}
+  if(a==='in')return fb.signInWithPopup(fb.auth,new fb.GoogleAuthProvider()).catch(authErr);
   if(a==='out')return fb.signOut(fb.auth);
   if(a==='sel'){cur=b.dataset.id;scrollTo(0,0);return render()}
   if(a==='new'){const n={id:uid(),title:'Neue Liste',created:Date.now(),ownerId:user?.uid||'local',shared:false,items:[]};lists.push(n);cur=n.id;save(n);render();$('.title')?.select();return}
@@ -254,7 +271,31 @@ document.addEventListener('click',e=>{
     lists=lists.filter(x=>x.id!==l.id);cur=null;clearTimeout(tm[l.id]);if(fb&&user)fb.deleteDoc(fb.doc(fb.db,'users',user.uid,'lists',l.id));else localStorage.setItem('packwerk',JSON.stringify(lists));return render()}
   save(l);render();
 });
+const authErr=x=>toast({
+  'auth/unauthorized-domain':`Domain nicht freigegeben: Trag „${location.hostname}“ in Firebase unter Authentication → Einstellungen → Autorisierte Domains ein.`,
+  'auth/operation-not-allowed':'Diese Anmeldemethode ist in Firebase noch nicht aktiviert (Authentication → Anmeldemethode).',
+  'auth/popup-blocked':'Das Anmeldefenster wurde blockiert. Erlaube Popups für diese Seite.',
+  'auth/popup-closed-by-user':'Das Anmeldefenster wurde geschlossen.',
+  'auth/cancelled-popup-request':'Das Anmeldefenster wurde geschlossen.',
+  'auth/operation-not-supported-in-this-environment':'Öffne die Seite über ihre https-Adresse (GitHub Pages), nicht als lokale Datei.',
+  'auth/invalid-email':'Bitte gib eine gültige E-Mail-Adresse ein.',
+  'auth/user-not-found':'Kein Konto mit dieser E-Mail gefunden. Nutze „Registrieren“.',
+  'auth/wrong-password':'Das Passwort ist falsch.',
+  'auth/invalid-credential':'E-Mail oder Passwort ist falsch (oder noch kein Konto angelegt).',
+  'auth/email-already-in-use':'Diese E-Mail-Adresse wird bereits verwendet. Nutze „Anmelden“.',
+  'auth/weak-password':'Das Passwort muss mindestens 6 Zeichen lang sein.',
+  'auth/too-many-requests':'Zu viele Versuche. Bitte warte kurz und versuche es erneut.'
+}[x.code]||'Anmeldung fehlgeschlagen: '+(x.code||x.message));
 document.addEventListener('submit',e=>{
+  if(e.target.id==='authform'){
+    e.preventDefault();
+    if(!fb)return;
+    const f=new FormData(e.target),em=f.get('email').trim(),pw=f.get('pass'),mode=e.submitter?.dataset.m||'login';
+    if(!em||!pw)return;
+    const op=mode==='signup'?fb.createUserWithEmailAndPassword(fb.auth,em,pw):fb.signInWithEmailAndPassword(fb.auth,em,pw);
+    op.then(()=>e.target.reset()).catch(authErr);
+    return;
+  }
   if(e.target.id!=='add')return;e.preventDefault();
   const l=L(),f=new FormData(e.target),t=f.get('t').trim();if(!t)return;
   l.items.push({id:uid(),t,c:f.get('c').trim(),done:false});save(l);render();$('#add input').focus();
