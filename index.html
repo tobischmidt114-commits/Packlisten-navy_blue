@@ -4,12 +4,11 @@
   Ohne Konfiguration läuft der Demo-Modus (lokal im Browser gespeichert).
   Cloud + Google-Login: Firebase-Projekt anlegen, Web-App-Config unten in CFG eintragen.
   Firestore-Regeln:
-    match /databases/{db}/documents { match /lists/{id} {
-      allow read: if resource.data.shared == true || request.auth.uid == resource.data.ownerId;
-      allow create: if request.auth.uid == request.resource.data.ownerId;
-      allow update: if request.resource.data.ownerId == resource.data.ownerId
-                    && (request.auth.uid == resource.data.ownerId || resource.data.shared == true);
-      allow delete: if request.auth.uid == resource.data.ownerId; } }
+    match /databases/{database}/documents {
+      match /users/{userId}/{document=**} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+    }
 -->
 <html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -162,7 +161,7 @@ const CFG={
 };
 const $=s=>document.querySelector(s),uid=()=>Math.random().toString(36).slice(2,9);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const SH=new URLSearchParams(location.search).get('l');
+const QP=new URLSearchParams(location.search),SH=QP.get('l'),SHU=QP.get('u');
 let lists=[],cur=null,user=null,fb=null,sort='manual',drag=0,unsub=null,prev={},sync='ok',pend=0,first=1;
 const SY={ok:'In der Cloud gesichert',wait:'Synchronisiere…',slow:'Cloud antwortet nicht',off:'Offline, wird später gesichert',err:'Nicht gespeichert'};let wd;
 const syncChip=()=>fb?`<span class="chip sy ${sync}">${SY[sync]}</span>`:'<span class="chip sy">Nur lokal gespeichert</span>';
@@ -176,8 +175,11 @@ const tm={};
 function save(l){
   l.updated=Date.now();delete l.demo;
   if(!fb)return localStorage.setItem('packwerk',JSON.stringify(lists));
+  const uid=l.ownerId&&l.ownerId!=='local'?l.ownerId:user?.uid;
+  if(!uid)return;
+  l.ownerId=uid;
   setSync('wait');clearTimeout(tm[l.id]);
-  tm[l.id]=setTimeout(()=>{const{ext,...d}=l;fb.setDoc(fb.doc(fb.db,'lists',l.id),d).catch(e=>{setSync('err');toast(e.code==='permission-denied'?'Keine Berechtigung: Prüfe die Firestore-Regeln (siehe Dateikopf).':'Speichern fehlgeschlagen: '+(e.code||e.message))})},250);
+  tm[l.id]=setTimeout(()=>{const{ext,...d}=l;fb.setDoc(fb.doc(fb.db,'users',uid,'lists',l.id),d).catch(e=>{setSync('err');toast(e.code==='permission-denied'?'Keine Berechtigung: Prüfe die Firestore-Regeln (siehe Dateikopf).':'Speichern fehlgeschlagen: '+(e.code||e.message))})},250);
 }
 const sorted=l=>{const a=[...l.items];
   if(sort==='az')a.sort((x,y)=>x.t.localeCompare(y.t,'de'));
@@ -246,10 +248,10 @@ document.addEventListener('click',e=>{
   else if(a==='reset')l.items.forEach(i=>i.done=false);
   else if(a==='share'){
     if(!fb)return toast('Teilen braucht den Cloud-Modus. Siehe Hinweise im Dateikopf.');
-    l.shared=true;save(l);navigator.clipboard?.writeText(`${location.origin}${location.pathname}?l=${l.id}`);toast('Link kopiert. Jeder mit Link kann mitabhaken.');return render()}
+    l.shared=true;save(l);navigator.clipboard?.writeText(`${location.origin}${location.pathname}?u=${user.uid}&l=${l.id}`);toast('Link kopiert. Jeder mit Link kann mitabhaken.');return render()}
   else if(a==='unshare')l.shared=false;
   else if(a==='del'){if(!confirm(`„${l.title}“ wirklich löschen?`))return;
-    lists=lists.filter(x=>x.id!==l.id);cur=null;clearTimeout(tm[l.id]);if(fb)fb.deleteDoc(fb.doc(fb.db,'lists',l.id));else localStorage.setItem('packwerk',JSON.stringify(lists));return render()}
+    lists=lists.filter(x=>x.id!==l.id);cur=null;clearTimeout(tm[l.id]);if(fb&&user)fb.deleteDoc(fb.doc(fb.db,'users',user.uid,'lists',l.id));else localStorage.setItem('packwerk',JSON.stringify(lists));return render()}
   save(l);render();
 });
 document.addEventListener('submit',e=>{
@@ -332,13 +334,13 @@ async function boot(){
       const app=initializeApp(CFG);let db;
       try{db=F.initializeFirestore(app,{experimentalAutoDetectLongPolling:true,localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch{db=F.getFirestore(app)}
       fb={...A,...F,auth:A.getAuth(app),db};
-      if(SH)fb.onSnapshot(fb.doc(fb.db,'lists',SH),s=>{
+      if(SH&&SHU)fb.onSnapshot(fb.doc(fb.db,'users',SHU,'lists',SH),s=>{
         if(!s.exists()||s.metadata.hasPendingWrites)return;
         const d=s.data(),mine=user&&d.ownerId===user.uid;
-        lists=lists.filter(x=>x.id!==d.id);lists.push({...d,ext:!mine});cur=d.id;render()});
+        lists=lists.filter(x=>x.id!==d.id);lists.push({...d,ext:!mine});cur=d.id;render()},()=>{});
       fb.onAuthStateChanged(fb.auth,u=>{
         user=u;first=1;unsub?.();lists=lists.filter(l=>l.ext);
-        if(u)unsub=fb.onSnapshot(fb.query(fb.collection(fb.db,'lists'),fb.where('ownerId','==',u.uid)),{includeMetadataChanges:true},s=>{
+        if(u)unsub=fb.onSnapshot(fb.collection(fb.db,'users',u.uid,'lists'),{includeMetadataChanges:true},s=>{
           setSync(s.metadata.hasPendingWrites?'wait':s.metadata.fromCache?(navigator.onLine?'wait':'off'):'ok');
           if(s.metadata.hasPendingWrites||(first?0:!s.docChanges().length))return;first=0;
           lists=[...s.docs.map(d=>d.data()).sort((a,b)=>(a.created||0)-(b.created||0)),...lists.filter(l=>l.ext&&l.ownerId!==u.uid)];render()},
