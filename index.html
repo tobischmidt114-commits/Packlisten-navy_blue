@@ -40,7 +40,7 @@ main{display:flex;flex-direction:column;min-height:calc(100vh - 66px)}
 .sheet::before{content:"";position:absolute;left:var(--pad);right:var(--pad);top:16px;border-top:2px dashed var(--line)}
 .top{margin-bottom:28px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:24px}
-.card{position:relative;display:flex;flex-direction:column;gap:6px;align-items:stretch;text-align:left;min-height:200px;background:var(--mist);border-radius:24px;padding:58px 22px 22px;transition:transform .3s cubic-bezier(.3,1.5,.5,1),box-shadow .3s}
+.card{position:relative;display:flex;flex-direction:column;gap:6px;align-items:stretch;text-align:left;min-height:200px;background:var(--mist);border-radius:24px;padding:58px 22px 22px;cursor:pointer;transition:transform .3s cubic-bezier(.3,1.5,.5,1),box-shadow .3s}
 .card:nth-child(3n+1){transform:rotate(-.8deg)}.card:nth-child(3n+2){transform:rotate(.7deg)}
 .card::before{content:"";position:absolute;top:20px;left:50%;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:#fff;box-shadow:0 0 0 5px var(--sun),inset 0 2px 4px rgba(10,35,66,.3)}
 .card:hover{transform:translateY(-8px) rotate(-1.5deg);box-shadow:0 22px 44px rgba(10,35,66,.18)}
@@ -50,6 +50,10 @@ main{display:flex;flex-direction:column;min-height:calc(100vh - 66px)}
 .strap{display:block;margin-top:auto;height:10px;border-radius:99px;background:#fff;overflow:hidden}.strap i{display:block;height:100%;background:var(--sun);border-radius:99px}
 .card.add{background:none;border:2px dashed var(--line);justify-content:center;align-items:center;text-align:center;color:var(--mute);font-weight:700;padding:22px;transform:none}
 .card.add::before{display:none}.card.add:hover{border-color:var(--navy);color:var(--navy)}
+.card .del{position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:11px;display:grid;place-items:center;color:var(--mute);background:rgba(255,255,255,.65);opacity:0;transition:.2s;z-index:2}
+.card:hover .del,.card:focus-within .del,.card .del:focus-visible{opacity:1}
+.card .del:hover{background:#ff6b6b;color:#fff;transform:scale(1.06)}
+@media(hover:none){.card .del{opacity:1}}
 .sy.slow::before{background:#ff9f43;animation:pulse 1s infinite}.sy.off::before{background:var(--steel)}
 .title{display:block;width:100%;border:0;background:none;color:#fff;font-size:clamp(40px,7vw,92px);line-height:1;padding:0 0 6px;border-bottom:3px solid transparent;caret-color:var(--sun)}
 .title:hover{border-bottom-color:rgba(255,255,255,.25)}.title:focus{border-bottom-color:var(--sun);outline:0}
@@ -211,6 +215,8 @@ const sorted=l=>{const a=[...l.items];
 
 const LOGO='<svg viewBox="0 0 32 32"><path fill="#fff" d="M16 1l13 6v20a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7z"/><circle cx="16" cy="9" r="3" style="fill:var(--sun)"/></svg>';
 const ICON='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>';
+const TRASH='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6h14z"/></svg>';
+
 function renderSide(){
   const uname=user?(user.displayName||user.email||'Konto'):'';
   $('#bar').innerHTML=`<button class="logo" data-a="home">${LOGO}Packwerk</button><div class="who">${user?`${user.photoURL?`<img src="${esc(user.photoURL)}" referrerpolicy="no-referrer" alt="">`:''}<span>${esc(uname)}</span><button class="out" data-a="out">Abmelden</button>`:fb?`<button class="out" data-a="openauth">Anmelden</button>`:'<span>Demo-Modus</span>'}</div>`;
@@ -219,8 +225,8 @@ function renderHome(){
   const n=lists.length;
   $('#main').innerHTML=`<div class="band"><h1 class="title">Deine Packlisten</h1><div class="meta"><span>${n} ${n===1?'Liste':'Listen'}</span>${syncChip()}</div></div>
   <div class="sheet"><div class="act top"><button class="pri" data-a="new">Neue Liste</button><button data-a="imp">Importieren</button><button data-a="zipall">Alle als ZIP</button></div>
-  <div class="grid">${lists.map(l=>{const t=l.items.length,d=l.items.filter(i=>i.done).length;
-    return `<button class="card" data-a="sel" data-id="${l.id}"><h3>${esc(l.title)}</h3><small>${d} von ${t} gepackt</small>${t&&d===t?'<span class="chip">Alles gepackt</span>':''}<span class="strap"><i style="width:${t?Math.round(d/t*100):0}%"></i></span></button>`}).join('')}
+  <div class="grid">${lists.map(l=>{const t=l.items.length,d=l.items.filter(i=>i.done).length,own=!l.ext;
+    return `<div class="card" role="button" tabindex="0" data-a="sel" data-id="${l.id}">${own?`<button type="button" class="del" data-a="delcard" data-id="${l.id}" aria-label="Liste löschen" title="Liste löschen">${TRASH}</button>`:''}<h3>${esc(l.title)}</h3><small>${d} von ${t} gepackt</small>${t&&d===t?'<span class="chip">Alles gepackt</span>':''}<span class="strap"><i style="width:${t?Math.round(d/t*100):0}%"></i></span></div>`}).join('')}
   <button class="card add" data-a="new">Neue Liste anlegen</button></div></div>`;
 }
 function renderMain(){
@@ -245,6 +251,16 @@ function render(){
   renderSide();renderMain();
 }
 
+function deleteList(target){
+  if(!target||!confirm(`„${target.title}“ wirklich löschen?`))return;
+  lists=lists.filter(x=>x.id!==target.id);
+  if(cur===target.id)cur=null;
+  clearTimeout(tm[target.id]);
+  if(fb&&user)fb.deleteDoc(fb.doc(fb.db,'users',user.uid,'lists',target.id));
+  else localStorage.setItem('packwerk',JSON.stringify(lists));
+  render();
+}
+
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;
   const a=b.dataset.a,l=L(),id=e.target.closest('li')?.dataset.id;
@@ -258,6 +274,7 @@ document.addEventListener('click',e=>{
   if(a==='print')return print();
   if(a==='imp')return $('#imp').click();
   if(a==='zipall')return exportZip(lists.filter(x=>!x.ext),'Packwerk-Listen');
+  if(a==='delcard')return deleteList(lists.find(x=>x.id===b.dataset.id));
   if(!l)return;
   if(a==='zip1')return exportZip([l],l.title);
   if(a==='tg'){const i=l.items.find(x=>x.id===id);i.done=!i.done}
@@ -267,9 +284,11 @@ document.addEventListener('click',e=>{
     if(!fb)return toast('Teilen braucht den Cloud-Modus. Siehe Hinweise im Dateikopf.');
     l.shared=true;save(l);navigator.clipboard?.writeText(`${location.origin}${location.pathname}?u=${user.uid}&l=${l.id}`);toast('Link kopiert. Jeder mit Link kann mitabhaken.');return render()}
   else if(a==='unshare')l.shared=false;
-  else if(a==='del'){if(!confirm(`„${l.title}“ wirklich löschen?`))return;
-    lists=lists.filter(x=>x.id!==l.id);cur=null;clearTimeout(tm[l.id]);if(fb&&user)fb.deleteDoc(fb.doc(fb.db,'users',user.uid,'lists',l.id));else localStorage.setItem('packwerk',JSON.stringify(lists));return render()}
+  else if(a==='del')return deleteList(l);
   save(l);render();
+});
+document.addEventListener('keydown',e=>{
+  if((e.key==='Enter'||e.key===' ')&&e.target.matches('.card[role=button]')){e.preventDefault();e.target.click()}
 });
 const authErr=x=>toast({
   'auth/unauthorized-domain':`Domain nicht freigegeben: Trag „${location.hostname}“ in Firebase unter Authentication → Einstellungen → Autorisierte Domains ein.`,
