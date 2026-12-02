@@ -70,7 +70,7 @@ main{display:flex;flex-direction:column;min-height:calc(100vh - 66px)}
 .sy.ok::before{background:var(--sun)}.sy.wait::before{background:var(--cream);animation:pulse 1s infinite}.sy.err::before{background:#ff6b6b}
 @keyframes pulse{50%{opacity:.25}}
 .meta button{text-decoration:underline;color:var(--sun)}
-.bar{height:16px;border-radius:99px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.3) 0 8px,transparent 8px 16px) center/100% 2px no-repeat}
+.bar{width:min(70%,520px);height:16px;margin:0 auto;border-radius:99px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.3) 0 8px,transparent 8px 16px) center/100% 2px no-repeat}
 .bar b{display:block;height:100%;background:var(--sun);border-radius:99px;transition:width .7s cubic-bezier(.3,.9,.3,1)}
 .in{max-width:840px}
 .tools{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-bottom:18px}
@@ -88,7 +88,7 @@ main{display:flex;flex-direction:column;min-height:calc(100vh - 66px)}
 main ul{list-style:none;padding:0}
 li{display:flex;align-items:center;gap:14px;padding:14px 12px;margin:0 -12px;border-radius:14px;transition:background .15s}
 li+li{box-shadow:0 -1.5px 0 var(--mist)}
-li:hover{background:var(--mist)}
+li:hover{background:transparent}
 li[draggable=true]{cursor:grab}
 li[draggable=true]::before{content:"⋮⋮";font-size:13px;letter-spacing:-4px;color:var(--steel);opacity:0;width:8px;margin-right:-6px;transition:.15s}
 li[draggable=true]:hover::before{opacity:1}
