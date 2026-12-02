@@ -640,7 +640,7 @@ async function boot(){
         });
         const ai=AI.getAI(app,{backend:new AI.GoogleAIBackend()});
         aiModel=AI.getGenerativeModel(ai,{
-          model:'gemini-4-hydrogen',
+          model:'gemini-3.8-flash',
           generationConfig:{responseMimeType:'application/json',temperature:0.1}
         });
       }catch(aiErr){
