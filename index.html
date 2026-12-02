@@ -213,6 +213,10 @@ li:hover{background:rgba(201,233,255,.4)}
 #toast{background:var(--deep);color:var(--ice)}
 @media print{#bar,.back,.top,.tools,#add,.rm,.bar,.chip,.meta button,#toast{display:none}html,body,main{background:var(--cream)}.band{color:#000;padding:0 0 12px}.band::after,.sheet::before{display:none}.title{color:#000;font-size:34px}.meta{color:#000}.sheet{margin:0;padding:0;border-radius:0}.ck,.ck.on{border-color:#000}.ck.on{background:var(--cream);color:#000}.t.x{color:#000}li{break-inside:avoid}li:hover{background:none}}
 @media(prefers-reduced-motion:reduce){.card,.card:hover{transition:none}.sy::before,.stamp{animation:none}}
+#scan-modal[hidden]{display:none}#scan-modal{position:fixed;inset:0;z-index:12;background:rgba(20,31,37,.72);display:grid;place-items:center;padding:18px}
+.scan-dialog{width:min(100%,620px);max-height:min(90dvh,850px);overflow:auto;background:var(--cream);color:var(--navy);border-radius:26px;padding:24px;box-shadow:0 24px 80px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:10px}
+.scan-dialog h2{font-size:28px}.scan-help{color:var(--mute);font-size:14px}.scan-dialog label{font-weight:700;margin-top:8px}.scan-dialog input,.scan-dialog textarea{width:100%;border:1.5px solid var(--line);border-radius:13px;background:#fff;padding:12px;color:var(--deep);font:inherit}.scan-dialog textarea{resize:vertical;min-height:180px;line-height:1.55}.scan-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:8px}.scan-actions>button:not(.pri){border:1.5px solid var(--line);border-radius:14px;padding:12px 18px}
+@media(max-width:820px){.scan-dialog{padding:18px;border-radius:22px}.scan-dialog h2{font-size:24px}}
 
 .admin-nav{border:1.5px solid var(--sun);color:var(--sun);border-radius:999px;padding:7px 13px;font-weight:700}
 .admin-nav:hover{background:var(--sun);color:var(--deep)}
@@ -254,6 +258,18 @@ li:hover{background:rgba(201,233,255,.4)}
 <header id="bar"></header>
 <main id="main"></main>
 <input type="file" id="imp" accept=".zip,.json,.txt,.csv" multiple hidden>
+<input type="file" id="scan" accept="image/*" capture="environment" hidden>
+<div id="scan-modal" hidden role="dialog" aria-modal="true" aria-labelledby="scan-title">
+  <form id="scan-review-form" class="scan-dialog">
+    <h2 id="scan-title">Erkannte Packliste</h2>
+    <p class="scan-help">Prüfe den erkannten Text und korrigiere mögliche Fehler. Jede Zeile wird zu einem Listeneintrag.</p>
+    <label for="scan-list-title">Listenname</label>
+    <input id="scan-list-title" name="title" required value="Gescannte Packliste">
+    <label for="scan-text">Erkannte Einträge</label>
+    <textarea id="scan-text" name="items" rows="12" required></textarea>
+    <div class="scan-actions"><button type="button" data-a="scan-cancel">Abbrechen</button><button type="submit" class="pri">Packliste erstellen</button></div>
+  </form>
+</div>
 <div id="toast"></div>
 
 <script>
@@ -358,7 +374,7 @@ function renderSide(){
 function renderHome(){
   const n=lists.length,nm=user?(user.displayName||user.email||'').split(/[ @]/)[0]:'';document.title='Packwerk';
   $('#main').innerHTML=`<div class="band">${nm?`<p class="hi">Hallo ${esc(nm)}</p>`:''}<h1 class="title">Deine Packlisten</h1>${siteSettings.notice?`<p class="hi">${esc(siteSettings.notice)}</p>`:''}<div class="meta"><span>${n} ${n===1?'Liste':'Listen'}</span>${syncChip()}</div></div>
-  <div class="sheet"><div class="act top"><button class="pri" data-a="new">Neue Liste</button><button data-a="imp">Importieren</button><button data-a="zipall">Alle als ZIP</button></div>
+  <div class="sheet"><div class="act top"><button class="pri" data-a="new">Neue Liste</button><button data-a="scan-open">Liste scannen</button><button data-a="imp">Importieren</button><button data-a="zipall">Alle als ZIP</button></div>
   <div class="grid">${lists.map((l,ix)=>{const t=l.items.length,d=l.items.filter(i=>i.done).length,own=!l.ext;
     return `<div class="card" role="button" tabindex="0" data-n="${String(ix+1).padStart(2,'0')}" data-a="sel" data-id="${l.id}">${own?`<button type="button" class="del" data-a="delcard" data-id="${l.id}" aria-label="Liste löschen" title="Liste löschen">${TRASH}</button>`:''}<h3>${esc(l.title)}</h3><small>${d} von ${t} gepackt</small>${t&&d===t?'<span class="chip">Alles gepackt</span>':''}<span class="strap"><i style="width:${t?Math.round(d/t*100):0}%"></i></span></div>`}).join('')}
   <button class="card add" data-a="new">Neue Liste anlegen</button></div></div>`;
@@ -411,6 +427,8 @@ document.addEventListener('click',e=>{
   if(a==='sort'){sort=b.dataset.k;return renderMain()}
   if(a==='print')return print();
   if(a==='imp')return $('#imp').click();
+  if(a==='scan-open'){if(fb&&!user)return toast('Bitte melde dich zuerst an.');return $('#scan').click()}
+  if(a==='scan-cancel'){$('#scan-modal').hidden=true;return}
   if(a==='zipall')return exportZip(lists.filter(x=>!x.ext),'Packwerk-Listen');
   if(a==='delcard')return deleteList(lists.find(x=>x.id===b.dataset.id));
   if(!l)return;
@@ -455,6 +473,11 @@ document.addEventListener('submit',e=>{
     op.then(()=>e.target.reset()).catch(authErr);
     return;
   }
+  if(e.target.id==='scan-review-form'){
+    e.preventDefault();const f=new FormData(e.target),title=String(f.get('title')||'Gescannte Packliste').trim()||'Gescannte Packliste',raw=String(f.get('items')||'');
+    const parsed=textList(title+'.txt',raw);if(!parsed.items.length)return toast('Keine Listeneinträge erkannt.');
+    const n={id:uid(),title,created:Date.now(),ownerId:user?.uid||'local',shared:false,items:parsed.items};lists.push(n);cur=n.id;save(n);$('#scan-modal').hidden=true;render();toast(parsed.items.length+' Einträge aus dem Scan übernommen.');return;
+  }
   if(e.target.id!=='add')return;e.preventDefault();
   const l=L(),f=new FormData(e.target),t=f.get('t').trim();if(!t)return;
   l.items.push({id:uid(),t,c:f.get('c').trim(),done:false});save(l);render();$('#add input').focus();
@@ -493,6 +516,29 @@ const textList=(name,txt)=>({title:name.replace(/\.[^.]+$/,''),items:txt.split(/
   const done=/^\[[xX✓]\]/.test(x);x=x.replace(/^(\[[ xX✓]?\]|[-*•]|\d+[.)])\s*/,'');
   const m=x.match(/^(.*?)\s*[;|\t]\s*(.+)$/);return mk(m?m[1]:x,m?m[2]:'',done)}).filter(i=>i.t)});
 const parse=(name,txt)=>{if(/\.json$/i.test(name)){try{return norm(JSON.parse(txt))}catch{return[]}}return[textList(name,txt)]};
+let ocrLoader;
+function loadOCR(){
+  if(window.Tesseract)return Promise.resolve(window.Tesseract);
+  if(!ocrLoader)ocrLoader=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';s.onload=()=>window.Tesseract?resolve(window.Tesseract):reject(new Error('Texterkennung konnte nicht gestartet werden.'));s.onerror=()=>reject(new Error('Texterkennung konnte nicht geladen werden. Bitte Internetverbindung prüfen.'));document.head.append(s)});
+  return ocrLoader;
+}
+$('#scan').onchange=async e=>{
+  const file=e.target.files?.[0];e.target.value='';if(!file)return;
+  if(fb&&!user)return toast('Bitte melde dich zuerst an.');
+  if(!file.type.startsWith('image/'))return toast('Bitte wähle ein Foto oder Bild aus.');
+  toast('Bild wird gelesen. Das kann kurz dauern …');
+  let worker;
+  try{
+    const T=await loadOCR();worker=await T.createWorker('deu');
+    const result=await worker.recognize(file);
+    const text=result.data.text.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).join('\n');
+    if(!text)return toast('Es wurde kein Text erkannt. Versuche ein schärferes, gut beleuchtetes Foto.');
+    $('#scan-list-title').value=file.name.replace(/\.[^.]+$/,'')||'Gescannte Packliste';
+    $('#scan-text').value=text;$('#scan-modal').hidden=false;$('#scan-text').focus();
+    toast('Text erkannt – bitte vor dem Erstellen kontrollieren.');
+  }catch(err){toast('Scan fehlgeschlagen: '+(err.message||err))}
+  finally{try{await worker?.terminate()}catch{}}
+};
 $('#imp').onchange=async e=>{
   const fs=[...e.target.files];e.target.value='';
   if(fb&&!user)return toast('Bitte melde dich zuerst an.');
