@@ -146,9 +146,11 @@ li em{font-style:normal;color:var(--mute);font-size:14px;background:var(--mist);
 #add{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:5;background:var(--cream);box-shadow:0 14px 40px rgba(24,36,43,.35),0 0 0 1.5px var(--line);border-radius:24px;padding:8px;flex-wrap:nowrap;align-items:center;margin:0}
 .lb{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:var(--navy);color:var(--cream);flex:none}
 #add input{background:var(--mist);padding:13px 14px}
+#add select[name=c]:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+#add select[name=c] option{background:var(--cream);color:var(--navy)}
 #add{flex-wrap:wrap;align-items:center}
 #add input[name=t]{flex:1 1 0;min-width:0}
-#add select[name=c]{display:block;order:3;flex:1 1 100%;width:100%;min-width:0;border:0;border-radius:14px;padding:13px 14px;background:var(--mist);color:var(--navy);font:inherit;appearance:auto}
+#add select[name=c]{display:block;order:3;flex:1 1 100%;width:100%;min-width:0;border:1.5px solid var(--line);border-radius:14px;padding:13px 42px 15px 14px;background-color:var(--cream);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m3 6 5 5 5-5' fill='none' stroke='%233E5663' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"),linear-gradient(90deg,var(--ice) 0 33.33%,var(--sun) 33.33% 66.66%,var(--sand) 66.66% 100%);background-repeat:no-repeat,no-repeat;background-position:right 15px center,left bottom;background-size:16px 16px,100% 4px;color:var(--navy);font:inherit;appearance:none;-webkit-appearance:none;box-shadow:0 2px 8px rgba(39,57,67,.06);}
 .pri{flex:none}#add .pri{width:46px;height:46px;padding:0;display:grid;place-items:center}#add .pri b{display:block;font-size:28px;line-height:1}#add .pri span{display:none}
 li{min-height:60px;padding:12px 10px;margin:0 -10px}
 li[draggable=true]::before{display:none}
@@ -269,7 +271,7 @@ const TOUCH=matchMedia('(hover:none)').matches,hue=s=>[...s].reduce((a,c)=>a+c.c
 const QP=new URLSearchParams(location.search),SH=QP.get('l'),SHU=QP.get('u');
 let adminOpen=false;
 let lists=[],cur=null,user=null,fb=null,sort='manual',drag=0,unsub=null,prev={},sync='ok',pend=0,first=1,isAdmin=false,adminTab='overview',adminData={users:[],lists:[],activity:[]},categories=['Kleidung','Hygiene','Technik','Dokumente','Sonstiges'],siteSettings={notice:''};
-const ADMIN_EMAIL='tobischmidt14@gmail.com';
+const ADMIN_EMAIL='tobischmidt114@gmail.com';
 const SY={ok:'In der Cloud gesichert',wait:'Synchronisiere…',slow:'Cloud antwortet nicht',off:'Offline, wird später gesichert',err:'Nicht gespeichert'};let wd;
 const syncChip=()=>fb?`<span class="chip sy ${sync}">${SY[sync]}</span>`:'<span class="chip sy">Nur lokal gespeichert</span>';
 function setSync(v){sync=v;clearTimeout(wd);
