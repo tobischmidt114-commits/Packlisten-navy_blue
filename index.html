@@ -236,6 +236,13 @@ li:hover{background:rgba(201,233,255,.4)}
 .admin-stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
 .admin-note{color:var(--mute);font-size:14px;margin:8px 0}
 @media(max-width:820px){.admin-wrap{padding:18px 14px 60px}.admin-panel{padding:12px}}
+
+.scan-preview-wrap{display:grid;grid-template-columns:104px 1fr;gap:14px;align-items:center;background:var(--mist);border:1px solid var(--line);border-radius:16px;padding:10px;margin:4px 0 8px}
+#scan-preview{width:104px;height:112px;object-fit:contain;background:#fff;border-radius:10px;border:1px solid var(--line)}
+.scan-preview-wrap strong,.scan-preview-wrap span{display:block}.scan-preview-wrap strong{font-size:14px}.scan-preview-wrap span{font-size:12px;color:var(--mute);margin-top:3px}
+.scan-progress{height:7px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:9px}.scan-progress i{display:block;width:0;height:100%;background:linear-gradient(90deg,var(--ice),var(--sun));border-radius:99px;transition:width .2s}
+#scan-create:disabled{opacity:.45;cursor:wait}
+
 </style></head>
 <body>
 <section id="land" hidden><div>
@@ -262,12 +269,14 @@ li:hover{background:rgba(201,233,255,.4)}
 <div id="scan-modal" hidden role="dialog" aria-modal="true" aria-labelledby="scan-title">
   <form id="scan-review-form" class="scan-dialog">
     <h2 id="scan-title">Erkannte Packliste</h2>
-    <p class="scan-help">Prüfe den erkannten Text und korrigiere mögliche Fehler. Jede Zeile wird zu einem Listeneintrag.</p>
+    <p class="scan-help">Die KI liest das Foto direkt – auch Handschrift. Prüfe das Ergebnis vor dem Erstellen.</p>
+    <div class="scan-preview-wrap"><img id="scan-preview" alt="Vorschau des gescannten Blatts"><div><strong id="scan-status">Bild wird vorbereitet …</strong><span id="scan-detail">Bitte einen Moment warten.</span><div class="scan-progress"><i id="scan-progress-fill"></i></div></div></div>
     <label for="scan-list-title">Listenname</label>
     <input id="scan-list-title" name="title" required value="Gescannte Packliste">
     <label for="scan-text">Erkannte Einträge</label>
-    <textarea id="scan-text" name="items" rows="12" required></textarea>
-    <div class="scan-actions"><button type="button" data-a="scan-cancel">Abbrechen</button><button type="submit" class="pri">Packliste erstellen</button></div>
+    <textarea id="scan-text" name="items" rows="12" required placeholder="Die erkannten Einträge erscheinen hier …"></textarea>
+    <p class="scan-help">Tipp: Fotografiere das ganze Blatt möglichst scharf und ohne Schatten. Unleserliche Stellen werden lieber ausgelassen als erfunden.</p>
+    <div class="scan-actions"><button type="button" data-a="scan-cancel">Abbrechen</button><button type="submit" class="pri" id="scan-create" disabled>Packliste erstellen</button></div>
   </form>
 </div>
 <div id="toast"></div>
@@ -288,6 +297,9 @@ const QP=new URLSearchParams(location.search),SH=QP.get('l'),SHU=QP.get('u');
 let adminOpen=false;
 let lists=[],cur=null,user=null,fb=null,sort='manual',drag=0,unsub=null,prev={},sync='ok',pend=0,first=1,isAdmin=false,adminTab='overview',adminData={users:[],lists:[],activity:[]},categories=['Kleidung','Hygiene','Technik','Dokumente','Sonstiges'],siteSettings={notice:''};
 const ADMIN_EMAIL='tobischmidt114@gmail.com';
+// Firebase App Check: Site-Key aus Firebase Console > App Check > Web-App > reCAPTCHA Enterprise.
+// Erst nach Eintragen des Site-Keys kann die KI-Anfrage die App-Check-Prüfung bestehen.
+const APP_CHECK_SITE_KEY='6Lc5wD0uAAAAAHA9roynPPIM4X4Tcpn_jdILs1Et';
 const SY={ok:'In der Cloud gesichert',wait:'Synchronisiere…',slow:'Cloud antwortet nicht',off:'Offline, wird später gesichert',err:'Nicht gespeichert'};let wd;
 const syncChip=()=>fb?`<span class="chip sy ${sync}">${SY[sync]}</span>`:'<span class="chip sy">Nur lokal gespeichert</span>';
 function setSync(v){sync=v;clearTimeout(wd);
@@ -516,29 +528,66 @@ const textList=(name,txt)=>({title:name.replace(/\.[^.]+$/,''),items:txt.split(/
   const done=/^\[[xX✓]\]/.test(x);x=x.replace(/^(\[[ xX✓]?\]|[-*•]|\d+[.)])\s*/,'');
   const m=x.match(/^(.*?)\s*[;|\t]\s*(.+)$/);return mk(m?m[1]:x,m?m[2]:'',done)}).filter(i=>i.t)});
 const parse=(name,txt)=>{if(/\.json$/i.test(name)){try{return norm(JSON.parse(txt))}catch{return[]}}return[textList(name,txt)]};
-let ocrLoader;
-function loadOCR(){
-  if(window.Tesseract)return Promise.resolve(window.Tesseract);
-  if(!ocrLoader)ocrLoader=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';s.onload=()=>window.Tesseract?resolve(window.Tesseract):reject(new Error('Texterkennung konnte nicht gestartet werden.'));s.onerror=()=>reject(new Error('Texterkennung konnte nicht geladen werden. Bitte Internetverbindung prüfen.'));document.head.append(s)});
-  return ocrLoader;
+function scanStatus(title,detail,progress){
+  $('#scan-status').textContent=title;$('#scan-detail').textContent=detail;
+  $('#scan-progress-fill').style.width=Math.max(0,Math.min(100,progress))+'%';
+}
+async function imageFromFile(file){
+  if(window.createImageBitmap){try{return await createImageBitmap(file,{imageOrientation:'from-image'})}catch{try{return await createImageBitmap(file)}catch{}}}
+  return new Promise((resolve,reject)=>{const im=new Image(),url=URL.createObjectURL(file);im.onload=()=>{URL.revokeObjectURL(url);resolve(im)};im.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('Das Bild konnte nicht geöffnet werden.'))};im.src=url});
+}
+async function imageToAIpart(file){
+  const source=await imageFromFile(file);
+  try{
+    const max=3072,scale=Math.min(1,max/Math.max(source.width,source.height));
+    const w=Math.max(1,Math.round(source.width*scale)),h=Math.max(1,Math.round(source.height*scale));
+    const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+    const ctx=canvas.getContext('2d',{alpha:false});ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.drawImage(source,0,0,w,h);
+    const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('Bild konnte nicht vorbereitet werden.')),'image/jpeg',.9));
+    if(blob.size>14*1024*1024)throw new Error('Das Foto ist zu groß. Bitte etwas kleiner fotografieren.');
+    const data=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result).split(',')[1]);r.onerror=()=>reject(new Error('Bild konnte nicht gelesen werden.'));r.readAsDataURL(blob)});
+    return {type:'inlineData',inlineData:{data,mimeType:'image/jpeg'}};
+  }finally{try{source.close?.()}catch{}}
+}
+function parseAIList(raw){
+  let value=String(raw||'').trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'');
+  const first=value.indexOf('{'),last=value.lastIndexOf('}');
+  if(first>=0&&last>first)value=value.slice(first,last+1);
+  const data=JSON.parse(value),items=Array.isArray(data.items)?data.items:[];
+  const clean=items.map(x=>typeof x==='string'?x:String(x.text||x.name||x.item||'')).map(x=>x.replace(/^\s*(?:[-*•▪◦]|\d+[.)])\s*/,'').trim()).filter(x=>x&&x.length<180);
+  return {title:String(data.title||'Gescannte Packliste').trim().slice(0,80),items:[...new Set(clean)]};
 }
 $('#scan').onchange=async e=>{
   const file=e.target.files?.[0];e.target.value='';if(!file)return;
   if(fb&&!user)return toast('Bitte melde dich zuerst an.');
   if(!file.type.startsWith('image/'))return toast('Bitte wähle ein Foto oder Bild aus.');
-  toast('Bild wird gelesen. Das kann kurz dauern …');
-  let worker;
+  if(file.size>24*1024*1024)return toast('Das Bild ist sehr groß. Bitte wähle ein Bild unter 24 MB.');
+  const modal=$('#scan-modal');modal.hidden=false;$('#scan-create').disabled=true;$('#scan-text').value='';
+  const previewURL=URL.createObjectURL(file);$('#scan-preview').src=previewURL;
+  $('#scan-list-title').value=file.name.replace(/\.[^.]+$/,'')||'Gescannte Packliste';
+  scanStatus('KI wird vorbereitet …','Das Foto wird für die Bilderkennung verkleinert.',8);
   try{
-    const T=await loadOCR();worker=await T.createWorker('deu');
-    const result=await worker.recognize(file);
-    const text=result.data.text.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).join('\n');
-    if(!text)return toast('Es wurde kein Text erkannt. Versuche ein schärferes, gut beleuchtetes Foto.');
-    $('#scan-list-title').value=file.name.replace(/\.[^.]+$/,'')||'Gescannte Packliste';
-    $('#scan-text').value=text;$('#scan-modal').hidden=false;$('#scan-text').focus();
-    toast('Text erkannt – bitte vor dem Erstellen kontrollieren.');
-  }catch(err){toast('Scan fehlgeschlagen: '+(err.message||err))}
-  finally{try{await worker?.terminate()}catch{}}
+    if(!APP_CHECK_SITE_KEY || APP_CHECK_SITE_KEY.startsWith('HIER_'))throw new Error('App Check fehlt noch: Die Web-App muss in Firebase App Check mit reCAPTCHA Enterprise registriert werden. Danach den Site-Key in APP_CHECK_SITE_KEY eintragen.');
+    if(!fb?.aiModel)throw new Error(fb?.aiSetupError||'Firebase AI Logic konnte nicht gestartet werden. Prüfe die AI-Logic-Einrichtung in Firebase.');
+    scanStatus('Foto wird analysiert …','Gemini liest die Liste und unterscheidet Einträge von Überschriften.',24);
+    const imagePart=await imageToAIpart(file);
+    const prompt=`Du bist ein sehr sorgfältiger Assistent zum Übertragen von Packlisten aus Fotos. Lies den sichtbaren Text im Bild, auch handgeschriebene deutsche Schrift. Erstelle daraus ausschließlich eine Liste der tatsächlich vorhandenen Packlisten-Einträge.\n\nRegeln:\n- Lies jede Zeile einzeln und erhalte die ursprüngliche Bedeutung und Schreibweise. Korrigiere nur eindeutige Schreibfehler, die durch Handschrift/OCR entstanden sind.\n- Erfinde niemals Wörter oder Einträge. Wenn etwas nicht sicher lesbar ist, lasse es weg.\n- Entferne Aufzählungszeichen, Kästchen und Nummerierungen, nicht aber den Inhalt.\n- Überschriften und Seitennummern sind kein Eintrag. Ein Abschnittstitel darf als Listenname verwendet werden.\n- Wenn ein Eintrag eine Menge enthält, erhalte sie (z. B. „3 T-Shirts“).\n- Gib keine Erklärung und keinen Markdown-Text aus.\n- Antworte ausschließlich als gültiges JSON in dieser Form: {"title":"kurzer Listenname","items":["Eintrag 1","Eintrag 2"]}.\n- Falls kein Titel erkennbar ist, verwende „Gescannte Packliste“.`;
+    scanStatus('Handschrift wird gelesen …','Die KI versucht, Wörter im Zusammenhang zu verstehen.',48);
+    const result=await fb.aiModel.generateContent([imagePart,prompt]);
+    scanStatus('Ergebnis wird aufbereitet …','Doppelte Einträge und Formatierung werden bereinigt.',88);
+    const parsed=parseAIList(result.response.text());
+    if(!parsed.items.length)throw new Error('Die KI konnte keine sicheren Listeneinträge erkennen. Bitte fotografiere das Blatt näher und schärfer.');
+    $('#scan-list-title').value=parsed.title||'Gescannte Packliste';
+    $('#scan-text').value=parsed.items.join('\n');$('#scan-create').disabled=false;
+    scanStatus('KI-Erkennung abgeschlossen',`${parsed.items.length} Einträge erkannt. Bitte das Ergebnis kontrollieren.`,100);
+    $('#scan-text').focus();
+  }catch(err){
+    const msg=String(err?.message||err);
+    scanStatus('KI-Scan fehlgeschlagen',msg,0);
+    toast(msg.includes('App Check')||msg.includes('app-check')?'Firebase App Check ist noch nicht korrekt eingerichtet.':msg.slice(0,180));
+  }
 };
+
 $('#imp').onchange=async e=>{
   const fs=[...e.target.files];e.target.value='';
   if(fb&&!user)return toast('Bitte melde dich zuerst an.');
@@ -575,11 +624,31 @@ function migrate(u){
 async function boot(){
   if(CFG){
     try{
-      const b='https://www.gstatic.com/firebasejs/10.12.2/';
-      const [{initializeApp},A,F]=await Promise.all([import(b+'firebase-app.js'),import(b+'firebase-auth.js'),import(b+'firebase-firestore.js')]);
+      const b='https://www.gstatic.com/firebasejs/12.19.0/';
+      const [{initializeApp},A,F,AI,AC]=await Promise.all([import(b+'firebase-app.js'),import(b+'firebase-auth.js'),import(b+'firebase-firestore.js'),import(b+'firebase-ai.js'),import(b+'firebase-app-check.js')]);
       const app=initializeApp(CFG);let db;
+      let aiModel=null;
+      let aiSetupError='';
+      try{
+        // App Check muss vor dem ersten Aufruf von Firebase AI Logic initialisiert sein.
+        if(!APP_CHECK_SITE_KEY || APP_CHECK_SITE_KEY.startsWith('HIER_')){
+          throw new Error('Der reCAPTCHA-Enterprise-Site-Key fehlt noch. Registriere die Web-App in Firebase App Check und trage danach den Site-Key oben in APP_CHECK_SITE_KEY ein.');
+        }
+        AC.initializeAppCheck(app,{
+          provider:new AC.ReCaptchaEnterpriseProvider(APP_CHECK_SITE_KEY),
+          isTokenAutoRefreshEnabled:true
+        });
+        const ai=AI.getAI(app,{backend:new AI.GoogleAIBackend()});
+        aiModel=AI.getGenerativeModel(ai,{
+          model:'gemini-4-hydrogen',
+          generationConfig:{responseMimeType:'application/json',temperature:0.1}
+        });
+      }catch(aiErr){
+        aiSetupError=String(aiErr?.message||aiErr);
+        console.warn('Firebase AI Logic nicht initialisiert:',aiErr);
+      }
       try{db=F.initializeFirestore(app,{experimentalAutoDetectLongPolling:true,localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch{db=F.getFirestore(app)}
-      fb={...A,...F,auth:A.getAuth(app),db};
+      fb={...A,...F,auth:A.getAuth(app),db,aiModel,aiSetupError};
       fb.onAuthStateChanged(fb.auth,async u=>{
         user=u;isAdmin=!!u&&String(u.email||'').toLowerCase()===ADMIN_EMAIL;adminOpen=false;first=1;
         if(u){try{const pr=fb.doc(fb.db,'profiles',u.uid),ps=await fb.getDoc(pr);if(ps.exists()&&ps.data().blocked){toast('Dieses Konto ist für Packwerk gesperrt.');await fb.signOut(fb.auth);return}await fb.setDoc(pr,{email:u.email||'',displayName:u.displayName||'',lastSeen:Date.now()},{merge:true});}catch(err){toast('Profil konnte nicht aktualisiert werden: '+(err.code||err.message))}}
