@@ -573,7 +573,16 @@ $('#scan').onchange=async e=>{
     const imagePart=await imageToAIpart(file);
     const prompt=`Du bist ein sehr sorgfältiger Assistent zum Übertragen von Packlisten aus Fotos. Lies den sichtbaren Text im Bild, auch handgeschriebene deutsche Schrift. Erstelle daraus ausschließlich eine Liste der tatsächlich vorhandenen Packlisten-Einträge.\n\nRegeln:\n- Lies jede Zeile einzeln und erhalte die ursprüngliche Bedeutung und Schreibweise. Korrigiere nur eindeutige Schreibfehler, die durch Handschrift/OCR entstanden sind.\n- Erfinde niemals Wörter oder Einträge. Wenn etwas nicht sicher lesbar ist, lasse es weg.\n- Entferne Aufzählungszeichen, Kästchen und Nummerierungen, nicht aber den Inhalt.\n- Überschriften und Seitennummern sind kein Eintrag. Ein Abschnittstitel darf als Listenname verwendet werden.\n- Wenn ein Eintrag eine Menge enthält, erhalte sie (z. B. „3 T-Shirts“).\n- Gib keine Erklärung und keinen Markdown-Text aus.\n- Antworte ausschließlich als gültiges JSON in dieser Form: {"title":"kurzer Listenname","items":["Eintrag 1","Eintrag 2"]}.\n- Falls kein Titel erkennbar ist, verwende „Gescannte Packliste“.`;
     scanStatus('Handschrift wird gelesen …','Die KI versucht, Wörter im Zusammenhang zu verstehen.',48);
-    const result=await fb.aiModel.generateContent([imagePart,prompt]);
+    let result;
+    try{
+      result=await fb.aiModel.generateContent([imagePart,prompt]);
+    }catch(primaryErr){
+      const primaryMsg=String(primaryErr?.message||primaryErr).toLowerCase();
+      const isTemporaryLoad=primaryMsg.includes('high demand')||primaryMsg.includes('resource exhausted')||primaryMsg.includes(' 429 ')||primaryMsg.includes(' 500 ')||primaryMsg.includes('temporarily unavailable');
+      if(!isTemporaryLoad||!fb.aiFallbackModel)throw primaryErr;
+      scanStatus('Hauptmodell ausgelastet …','Packwerk versucht automatisch ein zweites KI-Modell.',58);
+      result=await fb.aiFallbackModel.generateContent([imagePart,prompt]);
+    }
     scanStatus('Ergebnis wird aufbereitet …','Doppelte Einträge und Formatierung werden bereinigt.',88);
     const parsed=parseAIList(result.response.text());
     if(!parsed.items.length)throw new Error('Die KI konnte keine sicheren Listeneinträge erkennen. Bitte fotografiere das Blatt näher und schärfer.');
@@ -628,6 +637,7 @@ async function boot(){
       const [{initializeApp},A,F,AI,AC]=await Promise.all([import(b+'firebase-app.js'),import(b+'firebase-auth.js'),import(b+'firebase-firestore.js'),import(b+'firebase-ai.js'),import(b+'firebase-app-check.js')]);
       const app=initializeApp(CFG);let db;
       let aiModel=null;
+      let aiFallbackModel=null;
       let aiSetupError='';
       try{
         // App Check muss vor dem ersten Aufruf von Firebase AI Logic initialisiert sein.
@@ -639,16 +649,16 @@ async function boot(){
           isTokenAutoRefreshEnabled:true
         });
         const ai=AI.getAI(app,{backend:new AI.GoogleAIBackend()});
-        aiModel=AI.getGenerativeModel(ai,{
-          model:'gemini-3.8-flash',
-          generationConfig:{responseMimeType:'application/json',temperature:0.1}
-        });
+        const generationConfig={responseMimeType:'application/json',temperature:0.1};
+        aiModel=AI.getGenerativeModel(ai,{model:'gemini-3.8-flash',generationConfig});
+        // Fallback für zeitweise überlastete Hauptmodelle.
+        aiFallbackModel=AI.getGenerativeModel(ai,{model:'gemini-3.5-flash-lite',generationConfig});
       }catch(aiErr){
         aiSetupError=String(aiErr?.message||aiErr);
         console.warn('Firebase AI Logic nicht initialisiert:',aiErr);
       }
       try{db=F.initializeFirestore(app,{experimentalAutoDetectLongPolling:true,localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch{db=F.getFirestore(app)}
-      fb={...A,...F,auth:A.getAuth(app),db,aiModel,aiSetupError};
+      fb={...A,...F,auth:A.getAuth(app),db,aiModel,aiFallbackModel,aiSetupError};
       fb.onAuthStateChanged(fb.auth,async u=>{
         user=u;isAdmin=!!u&&String(u.email||'').toLowerCase()===ADMIN_EMAIL;adminOpen=false;first=1;
         if(u){try{const pr=fb.doc(fb.db,'profiles',u.uid),ps=await fb.getDoc(pr);if(ps.exists()&&ps.data().blocked){toast('Dieses Konto ist für Packwerk gesperrt.');await fb.signOut(fb.auth);return}await fb.setDoc(pr,{email:u.email||'',displayName:u.displayName||'',lastSeen:Date.now()},{merge:true});}catch(err){toast('Profil konnte nicht aktualisiert werden: '+(err.code||err.message))}}
