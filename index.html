@@ -8,6 +8,13 @@
       match /users/{userId}/{document=**} {
         allow read, write: if request.auth != null && request.auth.uid == userId;
       }
+      // Geteilte Listen: angemeldete Nutzer dürfen lesen und bearbeiten.
+      // Das Erstellen/Löschen bleibt dem Besitzer vorbehalten.
+      match /users/{userId}/lists/{listId} {
+        allow read, update: if request.auth != null &&
+          (request.auth.uid == userId || resource.data.shared == true);
+        allow create, delete: if request.auth != null && request.auth.uid == userId;
+      }
     }
 -->
 <html lang="de"><head><meta charset="utf-8">
@@ -180,6 +187,15 @@ main{min-height:calc(100dvh - 66px)}
 .card::after{left:16px;top:18px}
 .grid{gap:12px}.card h3{font-size:20px}
 .sheet{padding-top:32px}.t{font-size:17px}
+ .in,.tools{min-width:0;width:100%;max-width:100%}
+ .tools{overflow:hidden}
+ .seg,.act{width:calc(100% + 36px);max-width:calc(100vw - 0px);min-width:0;box-sizing:border-box}
+ .seg{padding-left:18px;padding-right:18px}
+ .act{padding-left:18px;padding-right:18px}
+ #add{width:auto;min-width:0;max-width:calc(100vw - 24px)}
+ #add input[name=t]{min-width:0;width:1%;flex:1 1 0}
+ #add:focus-within input[name=t]{flex:1 1 calc(100% - 112px)}
+ #add:focus-within input[name=c]{min-width:0;width:100%;flex:1 1 100%;order:3}
 }
 .card{--bg:var(--sand);background:var(--bg);color:var(--deep)}
 .card:nth-child(3n+2){--bg:var(--ice)}.card:nth-child(3n+3){--bg:var(--sun)}
@@ -204,7 +220,7 @@ li:hover{background:rgba(201,233,255,.4)}
     <button class="g" data-a="in"><svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C1 16.4 0 20.1 0 24s1 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>Mit Google anmelden</button>
     <div class="authsep">oder mit E-Mail</div>
     <form class="authform" id="authform">
-      <input type="email" name="email" placeholder="E-Mail-Adresse" required autocomplete="email">
+      <input type="email" name="email" value="tobischmidt14@gmail.com" placeholder="E-Mail-Adresse" required autocomplete="email">
       <input type="password" name="pass" placeholder="Passwort (mind. 6 Zeichen)" required minlength="6" autocomplete="current-password">
       <div class="authrow">
         <button type="submit" class="sub" data-m="login">Anmelden</button>
@@ -243,7 +259,9 @@ const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearT
 
 const tm={};
 function save(l){
-  l.updated=Date.now();delete l.demo;
+  l.updated=Date.now();
+  if(user)l.updatedBy=user.email||user.displayName||'Angemeldeter Nutzer';
+  delete l.demo;
   if(!fb)return localStorage.setItem('packwerk',JSON.stringify(lists));
   const uid=l.ownerId&&l.ownerId!=='local'?l.ownerId:user?.uid;
   if(!uid)return;
@@ -283,14 +301,14 @@ function renderMain(){
     body=Object.entries(g).map(([k,v])=>`<div class="grp"><h3>${esc(k)}</h3><small>${v.filter(i=>i.done).length}/${v.length}</small></div><ul>${v.map(row).join('')}</ul>`).join('')}
   else body=`<ul>${sorted(l).map(row).join('')}</ul>`;
   m.innerHTML=`<div class="band"><button class="back" data-a="home">‹ Alle Listen</button>${n&&d===n?'<div class="stamp">Alles gepackt</div>':''}<input class="title" value="${esc(l.title)}" aria-label="Name der Liste">
-  <div class="meta"><span>${d} von ${n} gepackt</span><span class="chip">${l.shared?'Geteilt':'Privat'}</span>${syncChip()}${l.shared&&own?'<button data-a="unshare">Freigabe beenden</button>':''}</div>
+  <div class="meta"><span>${d} von ${n} gepackt</span><span class="chip">${l.shared?'Geteilt':'Privat'}</span>${syncChip()}${l.updatedBy?`<span class="chip">Zuletzt bearbeitet: ${esc(l.updatedBy)}</span>`:''}${l.shared&&own?'<button data-a="unshare">Freigabe beenden</button>':''}</div>
   <div class="bar"><b style="width:${prev[l.id]??p}%"></b></div></div>
   <div class="sheet"><div class="in"><div class="tools"><div class="seg">${[['manual','Eigene'],['az','A bis Z'],['open','Offenes zuerst'],['cat','Kategorie']].map(([k,v])=>`<button class="${sort===k?'on':''}" data-a="sort" data-k="${k}">${v}</button>`).join('')}</div>
   <div class="act">${own?'<button data-a="share">Link teilen</button>':''}<button data-a="zip1">Als ZIP</button><button data-a="print">Drucken</button><button data-a="reset">Zurücksetzen</button>${own?'<button data-a="del">Liste löschen</button>':''}</div></div>
   <form id="add"><button type="button" class="lb" data-a="home" aria-label="Alle Listen">${ICON}</button><input name="t" placeholder="Was kommt mit?" required autocomplete="off" enterkeyhint="done"><input name="c" list="cats" placeholder="Kategorie (optional)"><button class="pri" aria-label="Hinzufügen"><b>+</b><span>Hinzufügen</span></button></form>${body}</div></div>`;requestAnimationFrame(()=>{$('.bar b').style.width=p+'%';prev[l.id]=p});
 }
 function render(){
-  const gate=fb&&!user&&!SH;$('#land').hidden=!gate;
+  const gate=fb&&!user;$('#land').hidden=!gate;
   if(cur&&!L())cur=null;
   renderSide();renderMain();
 }
@@ -438,12 +456,18 @@ async function boot(){
       const app=initializeApp(CFG);let db;
       try{db=F.initializeFirestore(app,{experimentalAutoDetectLongPolling:true,localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch{db=F.getFirestore(app)}
       fb={...A,...F,auth:A.getAuth(app),db};
-      if(SH&&SHU)fb.onSnapshot(fb.doc(fb.db,'users',SHU,'lists',SH),s=>{
-        if(!s.exists()||s.metadata.hasPendingWrites)return;
-        const d=s.data(),mine=user&&d.ownerId===user.uid;
-        lists=lists.filter(x=>x.id!==d.id);lists.push({...d,ext:!mine});cur=d.id;render()},()=>{});
       fb.onAuthStateChanged(fb.auth,u=>{
         user=u;first=1;unsub?.();lists=lists.filter(l=>l.ext);
+        if(SH&&SHU&&u){
+          fb.onSnapshot(fb.doc(fb.db,'users',SHU,'lists',SH),s=>{
+            if(s.metadata.hasPendingWrites)return;
+            if(!s.exists()){toast('Diese geteilte Liste wurde gelöscht oder ist nicht freigegeben.');return}
+            const d=s.data(),mine=d.ownerId===u.uid;
+            lists=lists.filter(x=>x.id!==d.id);
+            lists.push({...d,ext:!mine});
+            cur=d.id;render();
+          },err=>{toast(err.code==='permission-denied'?'Du brauchst ein Konto und eine Freigabe für diese Liste. Bitte melde dich an.':'Geteilte Liste konnte nicht geladen werden: '+(err.code||err.message))});
+        }
         if(u)unsub=fb.onSnapshot(fb.collection(fb.db,'users',u.uid,'lists'),{includeMetadataChanges:true},s=>{
           setSync(s.metadata.hasPendingWrites?'wait':s.metadata.fromCache?(navigator.onLine?'wait':'off'):'ok');
           if(s.metadata.hasPendingWrites||(first?0:!s.docChanges().length))return;first=0;
