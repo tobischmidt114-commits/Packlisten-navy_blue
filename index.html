@@ -546,7 +546,7 @@ async function imageToAIpart(file){
     const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('Bild konnte nicht vorbereitet werden.')),'image/jpeg',.9));
     if(blob.size>14*1024*1024)throw new Error('Das Foto ist zu groß. Bitte etwas kleiner fotografieren.');
     const data=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result).split(',')[1]);r.onerror=()=>reject(new Error('Bild konnte nicht gelesen werden.'));r.readAsDataURL(blob)});
-    return {type:'inlineData',inlineData:{data,mimeType:'image/jpeg'}};
+    return {inlineData:{data,mimeType:'image/jpeg'}};
   }finally{try{source.close?.()}catch{}}
 }
 function parseAIList(raw){
