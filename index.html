@@ -264,24 +264,6 @@ li:hover{background:rgba(201,233,255,.4)}
 .pw-weather{background:var(--ice);border-radius:16px;padding:13px;margin:10px 0;color:var(--deep)}
 @media(max-width:600px){.pw-dialog{padding:16px}.pw-fields{grid-template-columns:1fr}.pw-toolbar{gap:6px}.pw-toolbar button{font-size:13px;padding:7px 10px}}
 
-
-
-/* Erweiterungen Packwerk: Funktionen und KI-Hub */
-.pw-feature-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:18px 0}
-.pw-feature{background:white;border:1px solid var(--line);border-radius:18px;padding:18px;text-align:left;color:var(--navy);display:flex;flex-direction:column;gap:7px;min-height:145px}
-.pw-feature strong{font-size:19px}.pw-feature small{color:var(--mute);line-height:1.4}
-.pw-feature .pw-emoji{font-size:26px}
-.pw-inline{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
-.pw-inline input,.pw-inline select{border:1px solid var(--line);border-radius:11px;padding:10px;background:white;min-width:0}
-.pw-meter{height:12px;border-radius:99px;background:var(--line);overflow:hidden;margin:8px 0}
-.pw-meter i{display:block;height:100%;background:var(--navy);border-radius:99px}
-.pw-item-meta{font-size:12px;color:var(--mute);display:block}
-.pw-star{color:#b18a28;font-size:20px;padding:2px 6px}
-.pw-photo{width:100%;max-height:260px;object-fit:contain;background:white;border-radius:14px;border:1px solid var(--line)}
-.pw-note{background:var(--ice);padding:12px;border-radius:13px;color:var(--deep);font-size:14px}
-.pw-mode{background:var(--sun)!important;color:var(--deep)!important}
-@media(max-width:600px){.pw-feature-grid{grid-template-columns:1fr}.pw-inline>*{flex:1 1 100%}}
-
 </style></head>
 <body>
 <section id="land" hidden><div>
@@ -305,9 +287,6 @@ li:hover{background:rgba(201,233,255,.4)}
 <main id="main"></main>
 <input type="file" id="imp" accept=".zip,.json,.txt,.csv" multiple hidden>
 <input type="file" id="scan" accept="image/*" capture="environment" hidden>
-<input type="file" id="packed-photo" accept="image/*" capture="environment" hidden>
-<input type="file" id="barcode-photo" accept="image/*" capture="environment" hidden>
-<input type="file" id="doc-photo" accept="image/*,application/pdf" capture="environment" hidden>
 <div id="scan-modal" hidden role="dialog" aria-modal="true" aria-labelledby="scan-title">
   <form id="scan-review-form" class="scan-dialog">
     <h2 id="scan-title">Erkannte Packliste</h2>
@@ -345,7 +324,7 @@ const $=s=>document.querySelector(s),uid=()=>Math.random().toString(36).slice(2,
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const TOUCH=matchMedia('(hover:none)').matches,hue=s=>[...s].reduce((a,c)=>a+c.charCodeAt(0),0)%3;
 const QP=new URLSearchParams(location.search),SH=QP.get('l'),SHU=QP.get('u');
-let adminOpen=false,pwView='';
+let adminOpen=false;
 let lists=[],cur=null,user=null,fb=null,sort='manual',drag=0,unsub=null,prev={},sync='ok',pend=0,first=1,isAdmin=false,adminTab='overview',adminData={users:[],lists:[],activity:[]},categories=['Kleidung','Hygiene','Technik','Dokumente','Sonstiges'],siteSettings={notice:''},inventory=[];
 const ADMIN_EMAIL='tobischmidt114@gmail.com';
 // Firebase App Check: Site-Key aus Firebase Console > App Check > Web-App > reCAPTCHA Enterprise.
@@ -437,7 +416,7 @@ function renderSide(){
 function renderHome(){
   const n=lists.length,nm=user?(user.displayName||user.email||'').split(/[ @]/)[0]:'';document.title='Packwerk';
   $('#main').innerHTML=`<div class="band">${nm?`<p class="hi">Hallo ${esc(nm)}</p>`:''}<h1 class="title">Deine Packlisten</h1>${siteSettings.notice?`<p class="hi">${esc(siteSettings.notice)}</p>`:''}<div class="meta"><span>${n} ${n===1?'Liste':'Listen'}</span>${syncChip()}</div></div>
-  <div class="sheet"><div class="act top"><button class="pri" data-a="new">Neue Liste</button><button data-a="scan-open">Liste scannen</button><button data-a="imp">Importieren</button><button data-a="zipall">Alle als ZIP</button><button data-pw="generator">KI-Generator</button><button data-pw="inventory">Inventar</button><button data-pw="stats">Statistik</button><button data-pw="hub">KI-Hub</button><button data-pw="history">Packhistorie</button></div>
+  <div class="sheet"><div class="act top"><button class="pri" data-a="new">Neue Liste</button><button data-a="scan-open">Liste scannen</button><button data-a="imp">Importieren</button><button data-a="zipall">Alle als ZIP</button><button data-pw="generator">KI-Generator</button><button data-pw="inventory">Inventar</button><button data-pw="stats">Statistik</button></div>
   <div class="grid">${lists.map((l,ix)=>{const t=l.items.length,d=l.items.filter(i=>i.done).length,own=!l.ext;
     return `<div class="card" role="button" tabindex="0" data-n="${String(ix+1).padStart(2,'0')}" data-a="sel" data-id="${l.id}">${own?`<button type="button" class="del" data-a="delcard" data-id="${l.id}" aria-label="Liste löschen" title="Liste löschen">${TRASH}</button>`:''}<h3>${esc(l.title)}</h3><small>${d} von ${t} gepackt</small>${t&&d===t?'<span class="chip">Alles gepackt</span>':''}<span class="strap"><i style="width:${t?Math.round(d/t*100):0}%"></i></span></div>`}).join('')}
   <button class="card add" data-a="new">Neue Liste anlegen</button></div></div>`;
@@ -446,7 +425,7 @@ function renderMain(){
   const l=L(),m=$('#main');
   if(!l)return renderHome();
   const n=l.items.length,d=l.items.filter(i=>i.done).length,own=!l.ext,p=n?Math.round(d/n*100):0;document.title=`${d}/${n} ${l.title} | Packwerk`;
-  const row=i=>`<li data-id="${i.id}" draggable="${sort==='manual'&&!TOUCH}"><button class="ck ${i.done?'on':''}" data-a="tg" aria-label="Abhaken"></button><span class="t ${i.done?'x':''}">${esc(i.t)}${i.weight?`<small class="pw-item-meta">${Number(i.weight)} g${i.assignee?' · '+esc(i.assignee):''}</small>`:i.assignee?`<small class="pw-item-meta">${esc(i.assignee)}</small>`:''}</span>${i.qty?`<em>${esc(i.qty)}</em>`:''}${i.c&&sort!=='cat'?`<em class="t${hue(i.c)}">${esc(i.c)}</em>`:''}<button class="pw-star" data-a="favorite" aria-label="Favorit" title="Favorit">${i.favorite?'★':'☆'}</button><button class="rm" data-a="edit-item" aria-label="Details bearbeiten" title="Gewicht und Aufgabe bearbeiten">⋯</button><button class="rm" data-a="rm" aria-label="Entfernen">×</button></li>`;
+  const row=i=>`<li data-id="${i.id}" draggable="${sort==='manual'&&!TOUCH}"><button class="ck ${i.done?'on':''}" data-a="tg" aria-label="Abhaken"></button><span class="t ${i.done?'x':''}">${esc(i.t)}</span>${i.qty?`<em>${esc(i.qty)}</em>`:''}${i.c&&sort!=='cat'?`<em class="t${hue(i.c)}">${esc(i.c)}</em>`:''}<button class="rm" data-a="rm" aria-label="Entfernen">×</button></li>`;
   let body;
   if(sort==='cat'){const g={};sorted(l).forEach(i=>(g[i.c||'Ohne Kategorie']??=[]).push(i));
     body=Object.entries(g).map(([k,v])=>`<div class="grp"><h3>${esc(k)}</h3><small>${v.filter(i=>i.done).length}/${v.length}</small></div><ul>${v.map(row).join('')}</ul>`).join('')}
@@ -455,7 +434,7 @@ function renderMain(){
   <div class="meta"><span>${d} von ${n} gepackt</span><span class="chip">${l.shared?'Geteilt':'Privat'}</span>${syncChip()}${l.updatedBy?`<span class="chip">Zuletzt bearbeitet: ${esc(l.updatedBy)}</span>`:''}${l.shared&&own?'<button data-a="unshare">Freigabe beenden</button>':''}</div>
   <div class="bar"><b style="width:${prev[l.id]??p}%"></b></div></div>
   <div class="sheet"><div class="in"><div class="tools"><div class="seg">${[['manual','Eigene'],['az','A bis Z'],['open','Offenes zuerst'],['cat','Kategorie']].map(([k,v])=>`<button class="${sort===k?'on':''}" data-a="sort" data-k="${k}">${v}</button>`).join('')}</div>
-  <div class="act">${own?'<button data-a="share">Link teilen</button>':''}<button data-a="zip1">Als ZIP</button><button data-a="print">Drucken</button><button data-pw="weather">Wetter</button><button data-pw="check">KI-Prüfung</button><button data-pw="duplicates">Duplikate finden</button><button data-pw="categorize">KI-Kategorien</button><button data-pw="inventory-add">Inventar</button><button data-pw="calendar">Kalender</button><button data-pw="qr">QR-Code</button><button data-pw="case">Koffer & Aufgaben</button><button data-pw="shopping">Einkaufsmodus</button><button data-pw="packed-photo">Gepäckfoto</button><button data-pw="history-save">Reise speichern</button><button data-pw="reminder">Abreise-Erinnerung</button><button data-pw="hub">KI-Hub</button><button data-a="reset">Zurücksetzen</button>${own?'<button data-a="del">Liste löschen</button>':''}</div></div>
+  <div class="act">${own?'<button data-a="share">Link teilen</button>':''}<button data-a="zip1">Als ZIP</button><button data-a="print">Drucken</button><button data-pw="weather">Wetter</button><button data-pw="check">KI-Prüfung</button><button data-pw="duplicates">Duplikate finden</button><button data-pw="categorize">KI-Kategorien</button><button data-pw="inventory-add">Inventar</button><button data-pw="calendar">Kalender</button><button data-pw="qr">QR-Code</button><button data-a="reset">Zurücksetzen</button>${own?'<button data-a="del">Liste löschen</button>':''}</div></div>
   <form id="add"><button type="button" class="lb" data-a="home" aria-label="Alle Listen">${ICON}</button><input name="t" placeholder="Was kommt mit?" required autocomplete="off" enterkeyhint="done"><select name="c" aria-label="Kategorie auswählen"><option value="">Kategorie auswählen (optional)</option>${categories.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('')}</select><button class="pri" aria-label="Hinzufügen"><b>+</b><span>Hinzufügen</span></button></form>${body}</div></div>`;requestAnimationFrame(()=>{$('.bar b').style.width=p+'%';prev[l.id]=p});
 }
 function render(){
@@ -493,9 +472,6 @@ document.addEventListener('click',e=>{
   if(a==='scan-open'){if(fb&&!user)return toast('Bitte melde dich zuerst an.');return $('#scan').click()}
   if(a==='scan-cancel'){$('#scan-modal').hidden=true;return}
   if(a==='zipall')return exportZip(lists.filter(x=>!x.ext),'Packwerk-Listen');
-  if(a==='favorite'){const it=l?.items.find(x=>x.id===id);if(it){it.favorite=!it.favorite;save(l);renderMain()}return}
-  if(a==='edit-item')return pwEditItem(l?.items.find(x=>x.id===id));
-
   if(a==='delcard')return deleteList(lists.find(x=>x.id===b.dataset.id));
   if(!l)return;
   if(a==='zip1')return exportZip([l],l.title);
@@ -726,18 +702,6 @@ document.addEventListener('click',e=>{
   if(a==='inventory-add')return pwInventoryAdd();
   if(a==='calendar')return pwCalendar();
   if(a==='qr')return pwQR();
-  if(a==='hub'){pwView='hub';return pwHub()}
-  if(a==='history')return pwHistory();
-  if(a==='history-save')return pwSaveHistory();
-  if(a==='reminder')return pwReminder();
-  if(a==='case')return pwCase();
-  if(a==='shopping')return pwShopping();
-  if(a==='packed-photo')return $('#packed-photo').click();
-  if(a==='barcode')return pwBarcode();
-  if(a==='assistant')return pwGenerator();
-  if(a==='planner')return pwPlanner();
-  if(a==='documents')return pwDocuments();
-
 });
 pwModal.addEventListener('click',e=>{if(e.target===pwModal)pwClose()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!pwModal.hidden)pwClose()});
@@ -939,113 +903,6 @@ function pwQR(){
   pwOpen('Packliste per QR-Code teilen',`<p>Scanne den Code mit einem anderen Gerät. Die geteilte Liste benötigt eine Anmeldung.</p><div style="text-align:center"><img src="${src}" alt="QR-Code zur Packliste" width="240" height="240" style="max-width:100%;background:white;padding:8px;border-radius:14px"><p class="pw-muted">${esc(link)}</p></div><button class="pw-chip" id="pw-copy-link">Link kopieren</button>`);
   $('#pw-copy-link').onclick=()=>navigator.clipboard?.writeText(link).then(()=>toast('Link kopiert.')).catch(()=>toast('Kopieren nicht möglich.'));
 }
-
-// ===== Packwerk Erweiterungen =====
-let packHistory=[];
-async function pwMetaRead(key,fallback){
-  try{if(fb&&user){const d=await fb.getDoc(fb.doc(fb.db,'users',user.uid,'meta',key));if(d.exists())return d.data().value??fallback}}catch(e){console.warn('Meta lesen',key,e)}
-  try{return JSON.parse(localStorage.getItem('packwerk_'+key)||'null')??fallback}catch{return fallback}
-}
-async function pwMetaWrite(key,value){
-  localStorage.setItem('packwerk_'+key,JSON.stringify(value));
-  if(fb&&user)try{await fb.setDoc(fb.doc(fb.db,'users',user.uid,'meta',key),{value,updated:Date.now()},{merge:true})}catch(e){toast('Lokal gespeichert; Cloud-Sync für '+key+' fehlgeschlagen.')}
-}
-function pwHub(){
-  pwOpen('Packwerk KI-Hub',`<p>Alle intelligenten Packwerk-Werkzeuge an einem Ort. KI-Ergebnisse werden vor dem Übernehmen angezeigt.</p>
-  <div class="pw-feature-grid">
-   <button class="pw-feature" data-pw="barcode"><span class="pw-emoji">▦</span><strong>Barcode-Scanner</strong><small>Barcode fotografieren oder Nummer eingeben und Produkt zur Liste hinzufügen.</small></button>
-   <button class="pw-feature" data-pw="assistant"><span class="pw-emoji">✦</span><strong>Persönlicher Packassistent</strong><small>Erstellt eine passende Liste anhand von Reiseziel, Dauer, Anlass und Wetter.</small></button>
-   <button class="pw-feature" data-pw="planner"><span class="pw-emoji">🧳</span><strong>Koffer-Packplaner</strong><small>Analysiert Gewicht, Volumen und Reihenfolge deiner Gegenstände.</small></button>
-   <button class="pw-feature" data-pw="documents"><span class="pw-emoji">▤</span><strong>Dokumenten-Assistent</strong><small>Erkennt wichtige Angaben aus einem Foto eines Reisedokuments.</small></button>
-   <button class="pw-feature" data-pw="packed-photo"><span class="pw-emoji">📷</span><strong>Gepäck fotografieren</strong><small>Fotografiere deine gepackten Sachen und gleiche erkannte Dinge mit der Liste ab.</small></button>
-  </div><p class="pw-note">Die Bilderkennung benötigt eine funktionierende Firebase AI Logic-/App-Check-Konfiguration. Prüfe sensible Dokumente vor dem Speichern; lade keine unnötigen persönlichen Daten hoch.</p>`);
-}
-function pwCase(){
- const l=L();if(!l)return;
- const total=l.items.reduce((a,x)=>a+(Number(x.weight)||0)*(Number(x.qty)||1),0);
- const capacity=Number(l.caseCapacity)||20000,used=l.items.reduce((a,x)=>a+(Number(x.volume)||0)*(Number(x.qty)||1),0),vol=Number(l.caseVolume)||60000;
- pwOpen('Koffer-Kapazität & Gewichte',`<p>Trage die Kapazität deines Koffers ein. Gewichte und Volumen kannst du je Gegenstand über „⋯“ bearbeiten.</p>
- <div class="pw-fields"><label>Max. Gewicht (g)<input id="pw-capacity" type="number" min="1" value="${capacity}"></label><label>Volumen (ml, optional)<input id="pw-volume" type="number" min="1" value="${vol}"></label></div>
- <div class="pw-statgrid"><div class="pw-stat"><strong>${Math.round(total)} g</strong>Berechnetes Packgewicht</div><div class="pw-stat"><strong>${Math.round(total/1000*10)/10} kg</strong>Gesamtgewicht</div><div class="pw-stat"><strong>${Math.max(0,capacity-total)} g</strong>Restgewicht</div></div>
- <div class="pw-meter"><i style="width:${Math.min(100,total/capacity*100)}%;background:${total>capacity?'#c44':'var(--navy)'}"></i></div><p>${Math.round(total/capacity*100)} % der Gewichtskapazität belegt${total>capacity?' – Koffer ist überladen!':''}</p>
- <p class="pw-muted">Für Gegenstände ohne hinterlegtes Gewicht wird 0 g gerechnet. Mengen werden berücksichtigt.</p>`,
- 'Kapazität speichern',()=>{l.caseCapacity=Math.max(1,Number($('#pw-capacity').value)||capacity);l.caseVolume=Math.max(1,Number($('#pw-volume').value)||vol);save(l);pwClose();toast('Kofferkapazität gespeichert.');});
-}
-function pwEditItem(item){
- if(!item)return;
- pwOpen('Gegenstand bearbeiten',`<p>${esc(item.t)}</p><div class="pw-fields"><label>Gewicht pro Stück (g)<input id="pw-item-weight" type="number" min="0" step="1" value="${Number(item.weight)||''}" placeholder="z. B. 250"></label><label>Volumen pro Stück (ml)<input id="pw-item-volume" type="number" min="0" step="1" value="${Number(item.volume)||''}" placeholder="optional"></label><label>Verantwortliche Person<input id="pw-item-assignee" value="${esc(item.assignee||'')}" placeholder="z. B. Anna"></label><label>Menge<input id="pw-item-qty" type="number" min="1" value="${Number(item.qty)||1}"></label></div>`,
- 'Speichern',()=>{item.weight=Math.max(0,Number($('#pw-item-weight').value)||0);item.volume=Math.max(0,Number($('#pw-item-volume').value)||0);item.assignee=$('#pw-item-assignee').value.trim();item.qty=Math.max(1,Number($('#pw-item-qty').value)||1);save(L());pwClose();renderMain();});
-}
-function pwShopping(){
- const l=L();if(!l)return;
- const rows=l.items.filter(i=>!i.done);
- pwOpen('Einkaufsmodus',`<p>Hier siehst du alle noch nicht abgehakten Dinge. Markiere, was du noch einkaufen musst.</p><div id="pw-shopping-list">${rows.length?rows.map(i=>`<label class="pw-invrow"><input type="checkbox" data-shop="${esc(i.id)}" ${i.shopping?'checked':''}><span>${esc(i.t)}${i.qty?' · '+esc(i.qty):''}</span></label>`).join(''):'<p>Alles ist bereits abgehakt.</p>'}</div><p class="pw-muted">Einkaufsmarkierungen werden an den Listeneinträgen gespeichert.</p>`);
- $('#pw-shopping-list')?.addEventListener('change',e=>{const it=l.items.find(x=>x.id===e.target.dataset.shop);if(it){it.shopping=e.target.checked;save(l)}});
-}
-
-function pwReminder(){
- const l=L();if(!l)return;
- pwOpen('Erinnerung vor der Abreise',`<p>Erstelle eine Kalender-Erinnerung für den Tag vor deiner Abreise. Die Erinnerung wird als Kalenderdatei exportiert und kann in deinen Kalender importiert werden.</p><div class="pw-fields"><label>Abreisedatum<input id="pw-reminder-date" type="date" required></label><label>Uhrzeit<input id="pw-reminder-time" type="time" value="09:00"></label></div><p class="pw-muted">Der Kalenderalarm wird 24 Stunden vor der Abreise ausgelöst.</p>`,
- 'Erinnerung herunterladen',()=>{const date=$('#pw-reminder-date').value,time=$('#pw-reminder-time').value||'09:00';if(!date)return toast('Bitte Abreisedatum wählen.');const start=new Date(`${date}T${time}:00`);if(Number.isNaN(start.getTime()))return toast('Datum oder Uhrzeit ungültig.');const dt=date.replaceAll('-','')+'T'+time.replace(':','')+'00';const escICS=x=>String(x).replace(/\\/g,'\\\\').replace(/,/g,'\\,').replace(/;/g,'\\;').replace(/\n/g,'\\n');const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Packwerk//Erinnerung//DE','BEGIN:VEVENT',`UID:${l.id}-reminder@packwerk`,`DTSTAMP:${new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'')}`,`DTSTART:${dt}`,`SUMMARY:${escICS('Abreise: '+l.title)}`,`DESCRIPTION:${escICS('Packliste prüfen: '+l.items.filter(i=>!i.done).length+' Gegenstände noch offen.')}`,'BEGIN:VALARM','TRIGGER:-P1D','ACTION:DISPLAY','DESCRIPTION:Abreise morgen – Packliste prüfen','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar;charset=utf-8'}));a.download='Packwerk-Erinnerung.ics';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);pwClose();toast('Kalender-Erinnerung erstellt. Bitte in deinen Kalender importieren.')});
-}
-async function pwSaveHistory(){
- const l=L();if(!l)return;
- const history=await pwMetaRead('history',[]);
- history.unshift({id:uid(),title:l.title,at:Date.now(),items:l.items.map(x=>({...x})),caseCapacity:l.caseCapacity||0});
- await pwMetaWrite('history',history.slice(0,50));toast('Reise wurde in der Packhistorie gespeichert.');
-}
-async function pwHistory(){
- const h=await pwMetaRead('history',[]);
- pwOpen('Packhistorie',`<p>Gespeicherte Momentaufnahmen deiner abgeschlossenen oder früheren Reisen.</p>${h.length?h.map(x=>`<div class="pw-invrow"><span><b>${esc(x.title)}</b><small class="pw-muted">${new Date(x.at).toLocaleString('de-DE')} · ${x.items?.length||0} Gegenstände</small></span><button class="pw-chip" data-history-copy="${esc(x.id)}">Als Liste übernehmen</button></div>`).join(''):'<p>Noch keine Reisen gespeichert. Öffne eine Packliste und nutze „Reise speichern“.</p>'}`);
- $('#pw-content').querySelectorAll('[data-history-copy]').forEach(btn=>btn.onclick=async()=>{const item=h.find(x=>x.id===btn.dataset.historyCopy);if(!item)return;const n={id:uid(),title:item.title+' (Kopie)',created:Date.now(),ownerId:user?.uid||'local',shared:false,items:item.items.map(x=>({...x,id:uid(),done:false}))};lists.push(n);save(n);cur=n.id;pwClose();render();toast('Packliste aus der Historie erstellt.')});
-}
-async function pwBarcode(){
- pwOpen('Barcode-Scanner',`<p>Nutze die Kamera, um einen Barcode zu erfassen. Die Barcode-Erkennung hängt von der Browser-Unterstützung ab.</p><div class="pw-inline"><input id="pw-barcode-value" inputmode="numeric" placeholder="Barcode-Nummer oder Produktname"><button class="pw-chip" id="pw-barcode-camera">Kamera öffnen</button></div><p id="pw-barcode-status" class="pw-muted">Wenn dein Browser BarcodeDetector nicht unterstützt, kannst du den Produktnamen direkt eingeben.</p>`,
- 'Zur Packliste hinzufügen',()=>{const value=$('#pw-barcode-value').value.trim();if(!value)return toast('Bitte Barcode oder Produktname eingeben.');const l=L();if(!l)return toast('Öffne zuerst eine Packliste.');pwAddToList([{text:value,category:'Sonstiges'}],l);pwClose();renderMain();toast('Eintrag hinzugefügt. Prüfe den Namen bei Barcode-Nummern bitte selbst.')});
- $('#pw-barcode-camera').onclick=()=>$('#barcode-photo').click();
-}
-async function pwPlanner(){
- const l=L();if(!l)return toast('Öffne zuerst eine Packliste.');
- pwOpen('Intelligenter Koffer-Packplaner',`<p>Die KI erstellt eine Sortierempfehlung aus deinen Einträgen und den gespeicherten Gewichten/Volumina.</p><div id="pw-plan-out" class="pw-result">Bereit zur Analyse.</div>`,
- 'Packplan erstellen',async()=>{pwPrimary.disabled=true;const out=$('#pw-plan-out');out.textContent='Packplan wird berechnet …';
- try{const items=l.items.map(i=>({name:i.t,weight_g:i.weight||0,volume_ml:i.volume||0,quantity:i.qty||1,packed:i.done}));const prompt=`Du bist ein praktischer Koffer-Packplaner. Erstelle einen realistischen Packplan auf Deutsch. Koffergewichtslimit: ${l.caseCapacity||'nicht angegeben'} g. Volumenlimit: ${l.caseVolume||'nicht angegeben'} ml. Gegenstände: ${JSON.stringify(items)}. Erfinde keine Gewichte/Volumina; markiere fehlende Angaben. Gib JSON: {"summary":"kurz","overweight":false,"steps":[{"item":"Name","position":"unten/mittig/oben/außen","reason":"kurz"}],"missing_data":["..."]}.`;const d=pwJSON(await pwAsk(prompt));out.textContent=[d.summary||'',d.overweight?'Achtung: Gewichtslimit möglicherweise überschritten.':'',...(d.steps||[]).map((x,i)=>`${i+1}. ${x.item}: ${x.position} – ${x.reason}`),...(d.missing_data||[]).map(x=>'Noch zu prüfen: '+x)].filter(Boolean).join('\n');}
- catch(err){out.textContent='Planung fehlgeschlagen: '+err.message}finally{pwPrimary.disabled=false}});
-}
-async function pwDocuments(){
- pwOpen('Dokumenten-Assistent',`<p>Fotografiere einen Reisebeleg oder ein Dokument. Die KI extrahiert nur erkennbare Angaben. Prüfe alles selbst; diese Funktion ersetzt keine Dokumentenprüfung.</p><button class="pw-chip" id="pw-doc-select">Dokument fotografieren / auswählen</button><div id="pw-doc-out" class="pw-result">Noch kein Dokument analysiert.</div>`);
- $('#pw-doc-select').onclick=()=>$('#doc-photo').click();
-}
-async function analyzeImage(file,kind){
- if(!fb?.aiModel)throw new Error(fb?.aiSetupError||'Firebase AI Logic ist nicht verfügbar.');
- const part=await imageToAIpart(file);
- const prompts={
-  packed:`Analysiere das Foto eines geöffneten/gepackten Koffers. Erkenne nur sichtbare Gegenstände. Gleiche sie mit der Packliste ${JSON.stringify((L()?.items||[]).map(i=>i.t))} ab. Antworte nur JSON: {"detected":[{"name":"Gegenstand","matched":"exakter Listeneintrag oder leer","confidence":"hoch/mittel/niedrig"}],"uncertain":["..."]}. Nichts erfinden.`,
-  docs:`Lies die sichtbaren Reisedokument-Angaben aus dem Foto. Gib nur tatsächlich lesbare Werte zurück und lasse sensible Nummern/Identifikatoren weg. Antworte nur JSON: {"document_type":"...","dates":["..."],"names_or_labels":["..."],"notes":["..."],"uncertain":["..."]}. Erfinde nichts.`
- };
- const result=await fb.aiModel.generateContent([part,prompts[kind]]);return pwJSON(result.response.text());
-}
-$('#packed-photo').onchange=async e=>{
- const file=e.target.files?.[0];e.target.value='';if(!file)return;
- if(fb&&!user)return toast('Bitte melde dich zuerst an.');
- pwOpen('Gepäckfoto analysieren','<p>Foto wird analysiert …</p><div id="pw-photo-out" class="pw-result">Bitte warten.</div>');
- try{const d=await analyzeImage(file,'packed'),out=$('#pw-photo-out');out.textContent=(d.detected||[]).map(x=>`${x.name} → ${x.matched||'nicht auf der Liste'} (${x.confidence||'unsicher'})`).concat((d.uncertain||[]).map(x=>'Unsicher: '+x)).join('\n')||'Keine Gegenstände sicher erkannt.';
- const l=L();if(l){const matches=(d.detected||[]).filter(x=>x.matched&&x.confidence==='hoch');if(matches.length){out.textContent+='\n\nSicher zugeordnete Listeneinträge können übernommen werden:';matches.forEach(x=>{const it=l.items.find(i=>pwNorm(i.t)===pwNorm(x.matched));if(it)it.photoMatched=true});save(l);}}
- }catch(err){$('#pw-photo-out').textContent='Fotoanalyse fehlgeschlagen: '+err.message}
-};
-$('#doc-photo').onchange=async e=>{
- const file=e.target.files?.[0];e.target.value='';if(!file)return;
- if(!file.type.startsWith('image/'))return toast('Bitte vorerst ein Bildformat verwenden.');
- pwOpen('Dokumenten-Assistent','<p>Dokument wird gelesen …</p><div id="pw-doc-out" class="pw-result">Bitte warten.</div>');
- try{const d=await analyzeImage(file,'docs');$('#pw-doc-out').textContent=JSON.stringify(d,null,2)}catch(err){$('#pw-doc-out').textContent='Analyse fehlgeschlagen: '+err.message}
-};
-$('#barcode-photo').onchange=async e=>{
- const file=e.target.files?.[0];e.target.value='';if(!file)return;
- try{if(!('BarcodeDetector' in window))throw new Error('Barcode-Erkennung wird in diesem Browser nicht unterstützt. Bitte Produktnamen oder Nummer manuell eingeben.');
- const detector=new BarcodeDetector();const image=await imageFromFile(file);const codes=await detector.detect(image);if(!codes.length)throw new Error('Kein Barcode erkannt. Bitte erneut fotografieren oder manuell eingeben.');
- $('#pw-barcode-value').value=codes[0].rawValue;$('#pw-barcode-status').textContent='Barcode erkannt: '+codes[0].rawValue;
- }catch(err){$('#pw-barcode-status').textContent=err.message}
-};
-
 function pwOfflineStatus(){
   if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
     navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('Offline-Serviceworker konnte nicht registriert werden:',err));
