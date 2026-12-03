@@ -243,6 +243,27 @@ li:hover{background:rgba(201,233,255,.4)}
 .scan-progress{height:7px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:9px}.scan-progress i{display:block;width:0;height:100%;background:linear-gradient(90deg,var(--ice),var(--sun));border-radius:99px;transition:width .2s}
 #scan-create:disabled{opacity:.45;cursor:wait}
 
+
+/* Packwerk Plus */
+.pw-modal[hidden]{display:none}.pw-modal{position:fixed;inset:0;z-index:30;background:rgba(20,31,37,.76);display:grid;place-items:center;padding:14px}
+.pw-dialog{width:min(100%,720px);max-height:90dvh;overflow:auto;background:var(--cream);color:var(--navy);border-radius:24px;padding:22px;box-shadow:0 24px 80px #0005}
+.pw-dialog h2{font-size:clamp(24px,5vw,34px);margin-bottom:8px}.pw-dialog p{color:var(--mute);margin:5px 0 12px}
+.pw-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.pw-fields label{display:flex;flex-direction:column;gap:5px;font-weight:700;font-size:14px}
+.pw-fields input,.pw-fields select,.pw-fields textarea,.pw-dialog input,.pw-dialog select,.pw-dialog textarea{min-width:0;width:100%;border:1.5px solid var(--line);border-radius:12px;padding:11px;background:white;color:var(--deep);font:inherit}
+.pw-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:16px}
+.pw-actions button,.pw-chip{border:1.5px solid var(--line);border-radius:999px;padding:9px 14px;font-weight:700}
+.pw-actions .pri{border:0;border-radius:12px}
+.pw-result{white-space:pre-wrap;background:var(--mist);border-radius:14px;padding:13px;margin:10px 0;max-height:32vh;overflow:auto}
+.pw-statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0}
+.pw-stat{background:var(--mist);border-radius:16px;padding:14px}.pw-stat strong{font-size:28px;display:block}
+.pw-invrow{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.pw-invrow span{flex:1}.pw-muted{font-size:13px;color:var(--mute)}
+.pw-toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.pw-toolbar button{border:1px solid var(--line);border-radius:999px;padding:8px 12px;font-size:14px;font-weight:700}
+.pw-weather{background:var(--ice);border-radius:16px;padding:13px;margin:10px 0;color:var(--deep)}
+@media(max-width:600px){.pw-dialog{padding:16px}.pw-fields{grid-template-columns:1fr}.pw-toolbar{gap:6px}.pw-toolbar button{font-size:13px;padding:7px 10px}}
+
 </style></head>
 <body>
 <section id="land" hidden><div>
@@ -281,6 +302,15 @@ li:hover{background:rgba(201,233,255,.4)}
 </div>
 <div id="toast"></div>
 
+<div id="pw-modal" class="pw-modal" hidden role="dialog" aria-modal="true" aria-labelledby="pw-title">
+  <section class="pw-dialog">
+    <h2 id="pw-title">Packwerk Plus</h2>
+    <div id="pw-content"></div>
+    <div class="pw-actions"><button type="button" data-pw="close">Schließen</button><button type="button" class="pri" id="pw-primary" hidden></button></div>
+  </section>
+</div>
+
+
 <script>
 const CFG={
   apiKey:"AIzaSyApeBl7nnTtHHwpKwyjewZx7I8cndtGC1A",
@@ -295,7 +325,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const TOUCH=matchMedia('(hover:none)').matches,hue=s=>[...s].reduce((a,c)=>a+c.charCodeAt(0),0)%3;
 const QP=new URLSearchParams(location.search),SH=QP.get('l'),SHU=QP.get('u');
 let adminOpen=false;
-let lists=[],cur=null,user=null,fb=null,sort='manual',drag=0,unsub=null,prev={},sync='ok',pend=0,first=1,isAdmin=false,adminTab='overview',adminData={users:[],lists:[],activity:[]},categories=['Kleidung','Hygiene','Technik','Dokumente','Sonstiges'],siteSettings={notice:''};
+let lists=[],cur=null,user=null,fb=null,sort='manual',drag=0,unsub=null,prev={},sync='ok',pend=0,first=1,isAdmin=false,adminTab='overview',adminData={users:[],lists:[],activity:[]},categories=['Kleidung','Hygiene','Technik','Dokumente','Sonstiges'],siteSettings={notice:''},inventory=[];
 const ADMIN_EMAIL='tobischmidt114@gmail.com';
 // Firebase App Check: Site-Key aus Firebase Console > App Check > Web-App > reCAPTCHA Enterprise.
 // Erst nach Eintragen des Site-Keys kann die KI-Anfrage die App-Check-Prüfung bestehen.
@@ -386,7 +416,7 @@ function renderSide(){
 function renderHome(){
   const n=lists.length,nm=user?(user.displayName||user.email||'').split(/[ @]/)[0]:'';document.title='Packwerk';
   $('#main').innerHTML=`<div class="band">${nm?`<p class="hi">Hallo ${esc(nm)}</p>`:''}<h1 class="title">Deine Packlisten</h1>${siteSettings.notice?`<p class="hi">${esc(siteSettings.notice)}</p>`:''}<div class="meta"><span>${n} ${n===1?'Liste':'Listen'}</span>${syncChip()}</div></div>
-  <div class="sheet"><div class="act top"><button class="pri" data-a="new">Neue Liste</button><button data-a="scan-open">Liste scannen</button><button data-a="imp">Importieren</button><button data-a="zipall">Alle als ZIP</button></div>
+  <div class="sheet"><div class="act top"><button class="pri" data-a="new">Neue Liste</button><button data-a="scan-open">Liste scannen</button><button data-a="imp">Importieren</button><button data-a="zipall">Alle als ZIP</button><button data-pw="generator">KI-Generator</button><button data-pw="inventory">Inventar</button><button data-pw="stats">Statistik</button></div>
   <div class="grid">${lists.map((l,ix)=>{const t=l.items.length,d=l.items.filter(i=>i.done).length,own=!l.ext;
     return `<div class="card" role="button" tabindex="0" data-n="${String(ix+1).padStart(2,'0')}" data-a="sel" data-id="${l.id}">${own?`<button type="button" class="del" data-a="delcard" data-id="${l.id}" aria-label="Liste löschen" title="Liste löschen">${TRASH}</button>`:''}<h3>${esc(l.title)}</h3><small>${d} von ${t} gepackt</small>${t&&d===t?'<span class="chip">Alles gepackt</span>':''}<span class="strap"><i style="width:${t?Math.round(d/t*100):0}%"></i></span></div>`}).join('')}
   <button class="card add" data-a="new">Neue Liste anlegen</button></div></div>`;
@@ -395,7 +425,7 @@ function renderMain(){
   const l=L(),m=$('#main');
   if(!l)return renderHome();
   const n=l.items.length,d=l.items.filter(i=>i.done).length,own=!l.ext,p=n?Math.round(d/n*100):0;document.title=`${d}/${n} ${l.title} | Packwerk`;
-  const row=i=>`<li data-id="${i.id}" draggable="${sort==='manual'&&!TOUCH}"><button class="ck ${i.done?'on':''}" data-a="tg" aria-label="Abhaken"></button><span class="t ${i.done?'x':''}">${esc(i.t)}</span>${i.c&&sort!=='cat'?`<em class="t${hue(i.c)}">${esc(i.c)}</em>`:''}<button class="rm" data-a="rm" aria-label="Entfernen">×</button></li>`;
+  const row=i=>`<li data-id="${i.id}" draggable="${sort==='manual'&&!TOUCH}"><button class="ck ${i.done?'on':''}" data-a="tg" aria-label="Abhaken"></button><span class="t ${i.done?'x':''}">${esc(i.t)}</span>${i.qty?`<em>${esc(i.qty)}</em>`:''}${i.c&&sort!=='cat'?`<em class="t${hue(i.c)}">${esc(i.c)}</em>`:''}<button class="rm" data-a="rm" aria-label="Entfernen">×</button></li>`;
   let body;
   if(sort==='cat'){const g={};sorted(l).forEach(i=>(g[i.c||'Ohne Kategorie']??=[]).push(i));
     body=Object.entries(g).map(([k,v])=>`<div class="grp"><h3>${esc(k)}</h3><small>${v.filter(i=>i.done).length}/${v.length}</small></div><ul>${v.map(row).join('')}</ul>`).join('')}
@@ -404,7 +434,7 @@ function renderMain(){
   <div class="meta"><span>${d} von ${n} gepackt</span><span class="chip">${l.shared?'Geteilt':'Privat'}</span>${syncChip()}${l.updatedBy?`<span class="chip">Zuletzt bearbeitet: ${esc(l.updatedBy)}</span>`:''}${l.shared&&own?'<button data-a="unshare">Freigabe beenden</button>':''}</div>
   <div class="bar"><b style="width:${prev[l.id]??p}%"></b></div></div>
   <div class="sheet"><div class="in"><div class="tools"><div class="seg">${[['manual','Eigene'],['az','A bis Z'],['open','Offenes zuerst'],['cat','Kategorie']].map(([k,v])=>`<button class="${sort===k?'on':''}" data-a="sort" data-k="${k}">${v}</button>`).join('')}</div>
-  <div class="act">${own?'<button data-a="share">Link teilen</button>':''}<button data-a="zip1">Als ZIP</button><button data-a="print">Drucken</button><button data-a="reset">Zurücksetzen</button>${own?'<button data-a="del">Liste löschen</button>':''}</div></div>
+  <div class="act">${own?'<button data-a="share">Link teilen</button>':''}<button data-a="zip1">Als ZIP</button><button data-a="print">Drucken</button><button data-pw="weather">Wetter</button><button data-pw="check">KI-Prüfung</button><button data-pw="duplicates">Duplikate finden</button><button data-pw="categorize">KI-Kategorien</button><button data-pw="inventory-add">Inventar</button><button data-pw="calendar">Kalender</button><button data-pw="qr">QR-Code</button><button data-a="reset">Zurücksetzen</button>${own?'<button data-a="del">Liste löschen</button>':''}</div></div>
   <form id="add"><button type="button" class="lb" data-a="home" aria-label="Alle Listen">${ICON}</button><input name="t" placeholder="Was kommt mit?" required autocomplete="off" enterkeyhint="done"><select name="c" aria-label="Kategorie auswählen"><option value="">Kategorie auswählen (optional)</option>${categories.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('')}</select><button class="pri" aria-label="Hinzufügen"><b>+</b><span>Hinzufügen</span></button></form>${body}</div></div>`;requestAnimationFrame(()=>{$('.bar b').style.width=p+'%';prev[l.id]=p});
 }
 function render(){
@@ -649,6 +679,238 @@ function migrate(u){
     toast(loc.length+(loc.length>1?' lokale Listen':' lokale Liste')+' in dein Konto übernommen');
   }catch{}
 }
+
+// ===== PACKWERK PLUS: KI, Wetter, Inventar, Kalender, QR, Offline und Statistiken =====
+const pwModal=$('#pw-modal'),pwContent=$('#pw-content'),pwTitle=$('#pw-title'),pwPrimary=$('#pw-primary');
+function pwOpen(title,body,primaryText='',primaryAction=null){
+  pwTitle.textContent=title;pwContent.innerHTML=body;pwModal.hidden=false;
+  pwPrimary.hidden=!primaryText;pwPrimary.textContent=primaryText||'';
+  pwPrimary.onclick=primaryAction?()=>primaryAction():null;
+}
+function pwClose(){pwModal.hidden=true;pwPrimary.hidden=true;pwPrimary.onclick=null}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-pw]');if(!b)return;
+  const a=b.dataset.pw,l=L();
+  if(a==='close'){pwClose();return}
+  if(a==='generator')return pwGenerator();
+  if(a==='inventory')return pwInventory();
+  if(a==='stats')return pwStats();
+  if(a==='weather')return pwWeather();
+  if(a==='check')return pwCheck();
+  if(a==='duplicates')return pwDuplicates();
+  if(a==='categorize')return pwCategorize();
+  if(a==='inventory-add')return pwInventoryAdd();
+  if(a==='calendar')return pwCalendar();
+  if(a==='qr')return pwQR();
+});
+pwModal.addEventListener('click',e=>{if(e.target===pwModal)pwClose()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!pwModal.hidden)pwClose()});
+
+const pwNorm=s=>String(s||'').trim().toLocaleLowerCase('de-DE').replace(/\s+/g,' ');
+function pwSaveInventory(){
+  localStorage.setItem('packwerk_inventory',JSON.stringify(inventory));
+  if(fb&&user){
+    fb.setDoc(fb.doc(fb.db,'users',user.uid,'meta','inventory'),{items:inventory,updated:Date.now()},{merge:true})
+      .catch(err=>toast('Inventar lokal gespeichert; Cloud-Sync fehlgeschlagen: '+(err.code||err.message)));
+  }
+}
+async function pwLoadInventory(){
+  try{
+    if(fb&&user){
+      const snap=await fb.getDoc(fb.doc(fb.db,'users',user.uid,'meta','inventory'));
+      if(snap.exists()&&Array.isArray(snap.data().items)){inventory=snap.data().items;localStorage.setItem('packwerk_inventory',JSON.stringify(inventory));return}
+    }
+  }catch(err){console.warn('Inventar-Cloud nicht erreichbar',err)}
+  try{inventory=JSON.parse(localStorage.getItem('packwerk_inventory')||'[]')}catch{inventory=[]}
+}
+function pwAI(){
+  if(!fb?.aiModel)throw new Error(fb?.aiSetupError||'Die KI ist gerade nicht verfügbar. Prüfe Firebase AI Logic und App Check.');
+  return fb.aiModel;
+}
+async function pwAsk(prompt){
+  const model=pwAI();
+  try{return (await model.generateContent(prompt)).response.text()}
+  catch(err){
+    const msg=String(err?.message||err).toLowerCase();
+    if(fb?.aiFallbackModel&&(msg.includes('429')||msg.includes('high demand')||msg.includes('resource exhausted')||msg.includes('temporarily unavailable')))
+      return (await fb.aiFallbackModel.generateContent(prompt)).response.text();
+    throw err;
+  }
+}
+function pwJSON(raw){
+  let s=String(raw||'').trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'');
+  const a=s.indexOf('{'),b=s.lastIndexOf('}');if(a>=0&&b>a)s=s.slice(a,b+1);
+  return JSON.parse(s);
+}
+function pwAllowedCategory(value){
+  const v=String(value||'').trim();
+  return categories.find(c=>c.toLocaleLowerCase('de-DE')===v.toLocaleLowerCase('de-DE'))||'';
+}
+function pwAddToList(items,list=L()){
+  if(!list)return 0;
+  let added=0,dupes=0;
+  const seen=new Set(list.items.map(i=>pwNorm(i.t)));
+  for(const raw of items){
+    const t=String(raw.text||raw.t||'').trim();if(!t)continue;
+    const key=pwNorm(t);if(seen.has(key)){dupes++;continue}
+    seen.add(key);list.items.push({id:uid(),t,c:pwAllowedCategory(raw.category||raw.c),done:false,qty:raw.qty||''});added++;
+  }
+  save(list);return {added,dupes};
+}
+async function pwGetWeather(place){
+  const geo=await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(place)+'&count=1&language=de&format=json');
+  if(!geo.ok)throw new Error('Ortssuche fehlgeschlagen.');
+  const gj=await geo.json(),loc=gj.results?.[0];if(!loc)throw new Error('Ort nicht gefunden. Bitte Stadt und Land eingeben.');
+  const url=`https://api.open-meteo.com/v1/forecast?latitude=${loc.latitude}&longitude=${loc.longitude}&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&forecast_days=7&timezone=auto`;
+  const r=await fetch(url);if(!r.ok)throw new Error('Wetterdaten konnten nicht geladen werden.');
+  const d=await r.json();return {loc,d};
+}
+function pwWeatherSummary(w){
+  const d=w.d.daily,days=d.time.map((date,i)=>({date,max:d.temperature_2m_max[i],min:d.temperature_2m_min[i],rain:d.precipitation_probability_max[i],code:d.weather_code[i]}));
+  return `${w.loc.name}${w.loc.country?`, ${w.loc.country}`:''}\n`+days.map(x=>`${new Date(x.date+'T12:00:00').toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit'})}: ${Math.round(x.min)}–${Math.round(x.max)} °C, Regenrisiko ${x.rain??'–'} %`).join('\n');
+}
+async function pwGenerator(){
+  pwOpen('KI-Packlisten-Generator',`<p>Beschreibe deine Reise. Die KI erstellt eine Liste und ordnet Einträge den vorhandenen Kategorien zu.</p>
+    <div class="pw-fields"><label>Reiseziel<input id="pw-place" placeholder="z. B. Barcelona"></label><label>Dauer in Tagen<input id="pw-days" type="number" min="1" max="60" value="7"></label><label>Anlass<select id="pw-purpose"><option>Urlaub</option><option>Camping</option><option>Klassenfahrt</option><option>Fußballturnier</option><option>Wanderung</option><option>Städtetrip</option><option>Sonstiges</option></select></label><label>Reisedatum<input id="pw-date" type="date"></label></div>
+    <label>Besondere Wünsche<input id="pw-notes" placeholder="z. B. Hotel, Strand, Handgepäck …"></label><div id="pw-weather-result" class="pw-weather" hidden></div><div id="pw-gen-status" class="pw-muted"></div>`,
+    'Packliste erstellen',async()=>{
+      const place=$('#pw-place').value.trim(),days=Math.max(1,Math.min(60,Number($('#pw-days').value)||7)),purpose=$('#pw-purpose').value,date=$('#pw-date').value,notes=$('#pw-notes').value.trim();
+      const status=$('#pw-gen-status');pwPrimary.disabled=true;status.textContent='Wetter und Packliste werden vorbereitet …';
+      try{
+        let weatherText='Keine Wetterdaten verfügbar.';
+        if(place){try{const w=await pwGetWeather(place);weatherText=pwWeatherSummary(w);$('#pw-weather-result').hidden=false;$('#pw-weather-result').textContent=weatherText}catch(err){weatherText='Wetter konnte nicht geladen werden: '+err.message}}
+        const prompt=`Erstelle eine praktische Packliste auf Deutsch.\nReiseziel: ${place||'nicht angegeben'}\nDauer: ${days} Tage\nAnlass: ${purpose}\nReisedatum: ${date||'nicht angegeben'}\nZusatzwünsche: ${notes||'keine'}\nWettervorhersage:\n${weatherText}\nVerfügbare Kategorien (nur exakt diese verwenden): ${JSON.stringify(categories)}\nBerücksichtige Temperatur und Regenwahrscheinlichkeit, passe Kleidung und Ausrüstung daran an. Erfinde keine konkreten Buchungs- oder Reisedaten. Keine doppelten Einträge. Mengen bei Verbrauchsgegenständen sinnvoll angeben. Antworte nur als JSON: {"title":"Listenname","items":[{"text":"Gegenstand mit Menge","category":"exakte Kategorie oder leer"}]}.`;
+        const data=pwJSON(await pwAsk(prompt));if(!Array.isArray(data.items)||!data.items.length)throw new Error('Die KI hat keine Einträge geliefert.');
+        const title=String(data.title||`${purpose} – ${place||'Packliste'}`).slice(0,80);
+        const n={id:uid(),title,created:Date.now(),ownerId:user?.uid||'local',shared:false,items:[]};
+        lists.push(n);const result=pwAddToList(data.items,n);cur=n.id;pwClose();render();toast(`${result.added} Gegenstände erstellt${result.dupes?`, ${result.dupes} Duplikate ausgelassen`:''}.`);
+      }catch(err){status.textContent='Fehler: '+err.message;toast('KI-Generator: '+err.message)}
+      finally{pwPrimary.disabled=false}
+    });
+}
+async function pwWeather(){
+  if(!L())return;
+  pwOpen('Wetter am Reiseziel',`<p>Rufe die aktuelle 7-Tage-Vorhersage ab. Für längere Reisen ist sie eine Orientierung, keine Langzeitprognose.</p><label>Ort<input id="pw-weather-place" placeholder="Stadt, Land"></label><div id="pw-weather-out" class="pw-result">Noch keine Wetterdaten geladen.</div>`,
+  'Wetter abrufen',async()=>{
+    pwPrimary.disabled=true;try{const w=await pwGetWeather($('#pw-weather-place').value.trim());$('#pw-weather-out').textContent=pwWeatherSummary(w)}catch(err){$('#pw-weather-out').textContent=err.message}finally{pwPrimary.disabled=false}
+  });
+}
+async function pwCheck(){
+  const l=L();if(!l)return;
+  pwOpen('KI-Vollständigkeitsprüfung',`<p>Die KI prüft deine Liste auf typische Lücken. Neue Vorschläge werden erst nach deiner Bestätigung übernommen.</p><div id="pw-check-out" class="pw-result">Bereit zur Prüfung.</div>`,
+  'Liste prüfen',async()=>{
+    pwPrimary.disabled=true;const out=$('#pw-check-out');out.textContent='Die KI prüft …';
+    try{
+      const data=pwJSON(await pwAsk(`Prüfe diese Packliste auf wichtige fehlende Gegenstände. Reiseart/Listenname: ${l.title}. Vorhanden: ${JSON.stringify(l.items.map(i=>i.t))}. Verfügbare Kategorien: ${JSON.stringify(categories)}. Schlage nur sinnvolle, nicht bereits vorhandene Dinge vor und erfinde keine persönlichen Bedürfnisse. Antworte nur JSON: {"missing":[{"text":"Gegenstand","category":"exakte Kategorie oder leer","reason":"kurzer Grund"}]}. Maximal 15 Vorschläge.`));
+      const arr=(data.missing||[]).filter(x=>!l.items.some(i=>pwNorm(i.t)===pwNorm(x.text)));
+      if(!arr.length){out.textContent='Die KI hat keine offensichtlichen Lücken gefunden.';pwPrimary.hidden=true;return}
+      out.innerHTML=arr.map((x,i)=>`<label class="pw-invrow"><input type="checkbox" class="pw-missing" data-i="${i}" checked><span><b>${esc(x.text)}</b><br><small>${esc(x.reason||'')} · ${esc(pwAllowedCategory(x.category)||'Ohne Kategorie')}</small></span></label>`).join('');
+      pwPrimary.textContent='Ausgewählte übernehmen';pwPrimary.onclick=()=>{
+        const chosen=[...out.querySelectorAll('.pw-missing:checked')].map(c=>arr[Number(c.dataset.i)]);
+        const r=pwAddToList(chosen,l);pwClose();render();toast(`${r.added} Vorschläge übernommen.`);
+      };
+    }catch(err){out.textContent='Prüfung fehlgeschlagen: '+err.message}
+    finally{pwPrimary.disabled=false}
+  });
+}
+
+async function pwDuplicates(){
+  const l=L();if(!l)return;
+  if(l.items.length<2)return toast('Für einen Duplikat-Check brauchst du mindestens zwei Einträge.');
+  pwOpen('KI-Duplikatprüfung',`<p>Die KI sucht nach doppelten oder sehr ähnlichen Einträgen. Du entscheidest, welche Einträge entfernt werden.</p><div id="pw-dup-out" class="pw-result">Bereit zur Prüfung.</div>`,
+  'Duplikate suchen',async()=>{
+    pwPrimary.disabled=true;const out=$('#pw-dup-out');out.textContent='Die KI vergleicht die Einträge …';
+    try{
+      const data=pwJSON(await pwAsk(`Finde doppelte oder bedeutungsgleiche Einträge in dieser Packliste. Liste: ${JSON.stringify(l.items.map(i=>({id:i.id,text:i.t})))}. Fasse nur wirklich gleiche Dinge zusammen. Gib Paare als IDs aus; behalte jeweils den sinnvolleren oder ausführlicheren Eintrag. Antworte nur JSON: {"duplicates":[{"keepId":"ID","removeId":"ID","reason":"kurzer Grund"}]}.`));
+      const pairs=(data.duplicates||[]).filter(p=>l.items.some(i=>i.id===p.keepId)&&l.items.some(i=>i.id===p.removeId)&&p.keepId!==p.removeId);
+      if(!pairs.length){out.textContent='Keine eindeutigen Duplikate gefunden.';pwPrimary.hidden=true;return}
+      out.innerHTML=pairs.map((p,i)=>{
+        const keep=l.items.find(x=>x.id===p.keepId),remove=l.items.find(x=>x.id===p.removeId);
+        return `<label class="pw-invrow"><input type="checkbox" class="pw-dup-check" data-i="${i}" checked><span><b>${esc(remove?.t||'')}</b> → behalten: ${esc(keep?.t||'')}<br><small>${esc(p.reason||'Ähnliche Einträge')}</small></span></label>`;
+      }).join('');
+      pwPrimary.textContent='Ausgewählte Duplikate entfernen';pwPrimary.onclick=()=>{
+        const chosen=[...out.querySelectorAll('.pw-dup-check:checked')].map(c=>pairs[Number(c.dataset.i)].removeId);
+        l.items=l.items.filter(i=>!chosen.includes(i.id));save(l);pwClose();renderMain();toast(`${chosen.length} Duplikate entfernt.`);
+      };
+    }catch(err){out.textContent='Prüfung fehlgeschlagen: '+err.message}
+    finally{pwPrimary.disabled=false}
+  });
+}
+
+async function pwCategorize(){
+  const l=L();if(!l)return;
+  pwOpen('KI-Kategorien',`<p>Die KI ordnet allen noch nicht kategorisierten Gegenständen eine passende vorhandene Kategorie zu. Bestehende manuelle Zuordnungen bleiben erhalten.</p><div id="pw-cat-out" class="pw-result">Bereit.</div>`,
+  'Kategorien zuweisen',async()=>{
+    pwPrimary.disabled=true;const out=$('#pw-cat-out');
+    try{
+      const todo=l.items.filter(i=>!i.c);if(!todo.length){out.textContent='Alle Gegenstände haben bereits eine Kategorie.';pwPrimary.hidden=true;return}
+      const data=pwJSON(await pwAsk(`Ordne diese Gegenstände jeweils einer Kategorie aus der folgenden Liste zu. Nur exakte Kategorienamen verwenden; wenn nichts passt, leeren Text. Kategorien: ${JSON.stringify(categories)}. Gegenstände: ${JSON.stringify(todo.map(i=>({id:i.id,text:i.t})))}. Antworte nur JSON: {"items":[{"id":"ID","category":"exakter Kategoriename oder leer"}]}.`));
+      let count=0;(data.items||[]).forEach(x=>{const item=todo.find(i=>i.id===x.id),c=pwAllowedCategory(x.category);if(item&&c){item.c=c;count++}});
+      save(l);out.textContent=`${count} Gegenstände wurden kategorisiert.`;pwPrimary.hidden=true;renderMain();
+    }catch(err){out.textContent='Kategorisierung fehlgeschlagen: '+err.message}
+    finally{pwPrimary.disabled=false}
+  });
+}
+function pwInventory(){
+  const body=`<p>Deine persönliche Sammlung. Gegenstände bleiben hier gespeichert und können in Packlisten übernommen werden.</p><form id="pw-inv-form" class="pw-fields"><label>Gegenstand<input name="item" required placeholder="z. B. Powerbank"></label><label>Kategorie<select name="category"><option value="">Ohne Kategorie</option>${categories.map(c=>`<option>${esc(c)}</option>`).join('')}</select></label><button class="pri" type="submit">Zum Inventar hinzufügen</button></form><div id="pw-inv-list">${pwInventoryRows()}</div>`;
+  pwOpen('Mein Inventar',body);
+}
+function pwInventoryRows(){
+  if(!inventory.length)return '<p class="pw-muted">Noch keine Gegenstände gespeichert.</p>';
+  return inventory.map((x,i)=>`<div class="pw-invrow"><span>${esc(x.t)} <small class="pw-muted">${esc(x.c||'Ohne Kategorie')}</small></span><button class="pw-chip" data-inv-add="${i}">Übernehmen</button><button class="pw-chip" data-inv-del="${i}">×</button></div>`).join('');
+}
+document.addEventListener('submit',e=>{
+  if(e.target.id!=='pw-inv-form')return;e.preventDefault();
+  const f=new FormData(e.target),t=String(f.get('item')||'').trim(),c=pwAllowedCategory(f.get('category'));
+  if(!t)return;if(inventory.some(x=>pwNorm(x.t)===pwNorm(t)))return toast('Der Gegenstand ist schon im Inventar.');
+  inventory.push({id:uid(),t,c});pwSaveInventory();pwInventory();
+});
+document.addEventListener('click',e=>{
+  const add=e.target.closest('[data-inv-add]'),del=e.target.closest('[data-inv-del]');
+  if(add){const x=inventory[Number(add.dataset.invAdd)],l=L();if(!x||!l)return toast('Öffne zuerst eine Packliste.');const r=pwAddToList([{text:x.t,category:x.c}],l);renderMain();toast(r.added?'Gegenstand übernommen.':'Gegenstand ist bereits auf der Liste.');return}
+  if(del){inventory.splice(Number(del.dataset.invDel),1);pwSaveInventory();pwInventory();return}
+});
+function pwInventoryAdd(){
+  const l=L();if(!l)return;
+  pwOpen('Aus Inventar übernehmen',`<p>Wähle die Gegenstände aus, die du zu „${esc(l.title)}“ hinzufügen möchtest.</p><div id="pw-inv-pick">${inventory.length?inventory.map((x,i)=>`<label class="pw-invrow"><input type="checkbox" class="pw-inv-check" data-i="${i}"><span>${esc(x.t)} <small class="pw-muted">${esc(x.c||'Ohne Kategorie')}</small></span></label>`).join(''):'<p>Dein Inventar ist noch leer. Lege zuerst Gegenstände über „Inventar“ an.</p>'}</div>`,
+  'Auswahl übernehmen',()=>{
+    const chosen=[...$('#pw-inv-pick').querySelectorAll('.pw-inv-check:checked')].map(c=>inventory[Number(c.dataset.i)]);
+    const r=pwAddToList(chosen.map(x=>({text:x.t,category:x.c})),l);pwClose();renderMain();toast(`${r.added} übernommen, ${r.dupes} bereits vorhanden.`);
+  });
+}
+function pwStats(){
+  const all=lists.flatMap(l=>l.items),done=all.filter(i=>i.done).length,counts={};
+  all.forEach(i=>counts[i.c||'Ohne Kategorie']=(counts[i.c||'Ohne Kategorie']||0)+1);
+  const top=Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  pwOpen('Packwerk-Statistiken',`<div class="pw-statgrid"><div class="pw-stat"><strong>${lists.length}</strong>Packlisten</div><div class="pw-stat"><strong>${all.length}</strong>Gegenstände</div><div class="pw-stat"><strong>${done}</strong>Eingepackt</div><div class="pw-stat"><strong>${all.length?Math.round(done/all.length*100):0}%</strong>Fortschritt</div></div><h3>Kategorien</h3>${top.length?top.map(([k,v])=>`<div class="pw-invrow"><span>${esc(k)}</span><b>${v}</b></div>`).join(''):'<p>Noch keine Daten vorhanden.</p>'}<p class="pw-muted">Die Statistik basiert auf den aktuell geladenen Packlisten.</p>`);
+}
+function pwCalendar(){
+  const l=L();if(!l)return;
+  pwOpen('Mit Kalender verbinden',`<p>Erstelle einen Kalendereintrag für deine Reise. Du kannst ihn anschließend in Apple Kalender, Google Kalender oder Outlook importieren.</p><div class="pw-fields"><label>Reisebeginn<input id="pw-start" type="date" required></label><label>Reiseende<input id="pw-end" type="date"></label><label>Ort<input id="pw-dest" placeholder="Reiseziel"></label></div>`,
+  'Kalenderdatei erstellen',()=>{
+    const start=$('#pw-start').value,end=$('#pw-end').value||start;if(!start)return toast('Bitte ein Startdatum wählen.');
+    const dt=s=>s.replaceAll('-','');const next=new Date(end+'T12:00:00');next.setDate(next.getDate()+1);const until=next.toISOString().slice(0,10).replaceAll('-','');
+    const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Packwerk//Reiseplanung//DE','BEGIN:VEVENT',`UID:${l.id}@packwerk`,`DTSTAMP:${new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'')}`,`DTSTART;VALUE=DATE:${dt(start)}`,`DTEND;VALUE=DATE:${until}`,`SUMMARY:${l.title.replace(/[\\,;]/g,' ')}`,`LOCATION:${($('#pw-dest').value||'').replace(/[\\,;]/g,' ')}`,`DESCRIPTION:Packliste: ${l.items.length} Gegenstände. Noch offen: ${l.items.filter(i=>!i.done).length}.`,'END:VEVENT','END:VCALENDAR'].join('\r\n');
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar;charset=utf-8'}));a.download='Packwerk-Reise.ics';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);pwClose();toast('Kalenderdatei erstellt.');
+  });
+}
+function pwQR(){
+  const l=L();if(!l)return;
+  if(!fb||!user)return toast('QR-Code-Teilen benötigt ein angemeldetes Cloud-Konto.');
+  l.shared=true;save(l);
+  const link=`${location.origin}${location.pathname}?u=${encodeURIComponent(user.uid)}&l=${encodeURIComponent(l.id)}`;
+  const src='https://api.qrserver.com/v1/create-qr-code/?size=240x240&data='+encodeURIComponent(link);
+  pwOpen('Packliste per QR-Code teilen',`<p>Scanne den Code mit einem anderen Gerät. Die geteilte Liste benötigt eine Anmeldung.</p><div style="text-align:center"><img src="${src}" alt="QR-Code zur Packliste" width="240" height="240" style="max-width:100%;background:white;padding:8px;border-radius:14px"><p class="pw-muted">${esc(link)}</p></div><button class="pw-chip" id="pw-copy-link">Link kopieren</button>`);
+  $('#pw-copy-link').onclick=()=>navigator.clipboard?.writeText(link).then(()=>toast('Link kopiert.')).catch(()=>toast('Kopieren nicht möglich.'));
+}
+function pwOfflineStatus(){
+  if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
+    navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('Offline-Serviceworker konnte nicht registriert werden:',err));
+  }
+}
+window.addEventListener('online',()=>{if(fb&&user)setSync('wait');toast('Internetverbindung wieder verfügbar.')});
+window.addEventListener('offline',()=>{if(fb&&user)setSync('off');toast('Offline-Modus: Änderungen werden lokal vorgemerkt.')});
+
 async function boot(){
   if(CFG){
     try{
@@ -680,7 +942,7 @@ async function boot(){
       fb={...A,...F,auth:A.getAuth(app),db,aiModel,aiFallbackModel,aiSetupError};
       fb.onAuthStateChanged(fb.auth,async u=>{
         user=u;isAdmin=!!u&&String(u.email||'').toLowerCase()===ADMIN_EMAIL;adminOpen=false;first=1;
-        if(u){try{const pr=fb.doc(fb.db,'profiles',u.uid),ps=await fb.getDoc(pr);if(ps.exists()&&ps.data().blocked){toast('Dieses Konto ist für Packwerk gesperrt.');await fb.signOut(fb.auth);return}await fb.setDoc(pr,{email:u.email||'',displayName:u.displayName||'',lastSeen:Date.now()},{merge:true});}catch(err){toast('Profil konnte nicht aktualisiert werden: '+(err.code||err.message))}}
+        if(u){await pwLoadInventory();}else{inventory=[];}if(u){try{const pr=fb.doc(fb.db,'profiles',u.uid),ps=await fb.getDoc(pr);if(ps.exists()&&ps.data().blocked){toast('Dieses Konto ist für Packwerk gesperrt.');await fb.signOut(fb.auth);return}await fb.setDoc(pr,{email:u.email||'',displayName:u.displayName||'',lastSeen:Date.now()},{merge:true});}catch(err){toast('Profil konnte nicht aktualisiert werden: '+(err.code||err.message))}}
         try{const [st,cat]=await Promise.all([fb.getDoc(fb.doc(fb.db,'settings','public')),fb.getDoc(fb.doc(fb.db,'settings','categories'))]);if(st.exists())siteSettings={notice:st.data().notice||''};if(cat.exists()&&Array.isArray(cat.data().items))categories=cat.data().items;updateCategoryOptions()}catch{}
         unsub?.();lists=lists.filter(l=>l.ext);
         if(SH&&SHU&&u){
@@ -703,7 +965,7 @@ async function boot(){
       return;
     }catch(err){fb=null;toast('Cloud nicht erreichbar, Demo-Modus aktiv')}
   }
-  lists=JSON.parse(localStorage.getItem('packwerk')||'[]');
+  lists=JSON.parse(localStorage.getItem('packwerk')||'[]');try{inventory=JSON.parse(localStorage.getItem('packwerk_inventory')||'[]')}catch{inventory=[]}
   if(!lists.length)lists=[{id:uid(),title:'Wochenende am Meer',demo:true,ownerId:'local',shared:false,
     items:[['Reisepass','Dokumente'],['Sonnencreme','Hygiene'],['Ladekabel','Technik'],['Badesachen','Kleidung']].map(([t,c])=>({id:uid(),t,c,done:false}))}];
   render();
@@ -730,6 +992,7 @@ async function boot(){
   requestAnimationFrame(frame);
 })();
 $('#tag').onclick=e=>e.target.closest('p')?.classList.toggle('on');
+pwOfflineStatus();
 boot();
 </script>
 </body></html>
