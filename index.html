@@ -488,7 +488,14 @@ document.addEventListener('submit',e=>{
   if(e.target.id==='scan-review-form'){
     e.preventDefault();const f=new FormData(e.target),title=String(f.get('title')||'Gescannte Packliste').trim()||'Gescannte Packliste',raw=String(f.get('items')||'');
     const parsed=textList(title+'.txt',raw);if(!parsed.items.length)return toast('Keine Listeneinträge erkannt.');
-    const n={id:uid(),title,created:Date.now(),ownerId:user?.uid||'local',shared:false,items:parsed.items};lists.push(n);cur=n.id;save(n);$('#scan-modal').hidden=true;render();toast(parsed.items.length+' Einträge aus dem Scan übernommen.');return;
+    const normalizeItem=value=>String(value||'').trim().toLocaleLowerCase('de-DE').replace(/\s+/g,' ');
+    const aiByText=new Map((scanAIItems||[]).map(item=>[normalizeItem(item.text),item.category]));
+    parsed.items.forEach(item=>{
+      const detected=aiByText.get(normalizeItem(item.t))||'';
+      item.c=categories.find(c=>String(c).toLocaleLowerCase('de-DE')===String(detected).toLocaleLowerCase('de-DE'))||'';
+    });
+    const categorized=parsed.items.filter(item=>item.c).length;
+    const n={id:uid(),title,created:Date.now(),ownerId:user?.uid||'local',shared:false,items:parsed.items};lists.push(n);cur=n.id;save(n);scanAIItems=[];$('#scan-modal').hidden=true;render();toast(`${parsed.items.length} Einträge übernommen, ${categorized} automatisch kategorisiert.`);return;
   }
   if(e.target.id!=='add')return;e.preventDefault();
   const l=L(),f=new FormData(e.target),t=f.get('t').trim();if(!t)return;
@@ -549,20 +556,29 @@ async function imageToAIpart(file){
     return {inlineData:{data,mimeType:'image/jpeg'}};
   }finally{try{source.close?.()}catch{}}
 }
+let scanAIItems=[];
 function parseAIList(raw){
   let value=String(raw||'').trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'');
   const first=value.indexOf('{'),last=value.lastIndexOf('}');
   if(first>=0&&last>first)value=value.slice(first,last+1);
   const data=JSON.parse(value),items=Array.isArray(data.items)?data.items:[];
-  const clean=items.map(x=>typeof x==='string'?x:String(x.text||x.name||x.item||'')).map(x=>x.replace(/^\s*(?:[-*•▪◦]|\d+[.)])\s*/,'').trim()).filter(x=>x&&x.length<180);
-  return {title:String(data.title||'Gescannte Packliste').trim().slice(0,80),items:[...new Set(clean)]};
+  const allowed=categories.map(c=>String(c).trim()).filter(Boolean);
+  const clean=items.map(x=>{
+    const text=typeof x==='string'?x:String(x.text||x.name||x.item||'');
+    const proposed=typeof x==='object'&&x?String(x.category||x.kategorie||'').trim():'';
+    const category=allowed.find(c=>c.toLocaleLowerCase('de-DE')===proposed.toLocaleLowerCase('de-DE'))||'';
+    return {text:text.replace(/^\s*(?:[-*•▪◦]|\d+[.)])\s*/,'').trim(),category};
+  }).filter(x=>x.text&&x.text.length<180);
+  const unique=[],seen=new Set();
+  for(const item of clean){const key=item.text.toLocaleLowerCase('de-DE');if(!seen.has(key)){seen.add(key);unique.push(item)}}
+  return {title:String(data.title||'Gescannte Packliste').trim().slice(0,80),items:unique};
 }
 $('#scan').onchange=async e=>{
   const file=e.target.files?.[0];e.target.value='';if(!file)return;
   if(fb&&!user)return toast('Bitte melde dich zuerst an.');
   if(!file.type.startsWith('image/'))return toast('Bitte wähle ein Foto oder Bild aus.');
   if(file.size>24*1024*1024)return toast('Das Bild ist sehr groß. Bitte wähle ein Bild unter 24 MB.');
-  const modal=$('#scan-modal');modal.hidden=false;$('#scan-create').disabled=true;$('#scan-text').value='';
+  const modal=$('#scan-modal');scanAIItems=[];modal.hidden=false;$('#scan-create').disabled=true;$('#scan-text').value='';
   const previewURL=URL.createObjectURL(file);$('#scan-preview').src=previewURL;
   $('#scan-list-title').value=file.name.replace(/\.[^.]+$/,'')||'Gescannte Packliste';
   scanStatus('KI wird vorbereitet …','Das Foto wird für die Bilderkennung verkleinert.',8);
@@ -571,7 +587,8 @@ $('#scan').onchange=async e=>{
     if(!fb?.aiModel)throw new Error(fb?.aiSetupError||'Firebase AI Logic konnte nicht gestartet werden. Prüfe die AI-Logic-Einrichtung in Firebase.');
     scanStatus('Foto wird analysiert …','Gemini liest die Liste und unterscheidet Einträge von Überschriften.',24);
     const imagePart=await imageToAIpart(file);
-    const prompt=`Du bist ein sehr sorgfältiger Assistent zum Übertragen von Packlisten aus Fotos. Lies den sichtbaren Text im Bild, auch handgeschriebene deutsche Schrift. Erstelle daraus ausschließlich eine Liste der tatsächlich vorhandenen Packlisten-Einträge.\n\nRegeln:\n- Lies jede Zeile einzeln und erhalte die ursprüngliche Bedeutung und Schreibweise. Korrigiere nur eindeutige Schreibfehler, die durch Handschrift/OCR entstanden sind.\n- Erfinde niemals Wörter oder Einträge. Wenn etwas nicht sicher lesbar ist, lasse es weg.\n- Entferne Aufzählungszeichen, Kästchen und Nummerierungen, nicht aber den Inhalt.\n- Überschriften und Seitennummern sind kein Eintrag. Ein Abschnittstitel darf als Listenname verwendet werden.\n- Wenn ein Eintrag eine Menge enthält, erhalte sie (z. B. „3 T-Shirts“).\n- Gib keine Erklärung und keinen Markdown-Text aus.\n- Antworte ausschließlich als gültiges JSON in dieser Form: {"title":"kurzer Listenname","items":["Eintrag 1","Eintrag 2"]}.\n- Falls kein Titel erkennbar ist, verwende „Gescannte Packliste“.`;
+    const availableCategories=categories.map(c=>String(c).trim()).filter(Boolean);
+    const prompt=`Du bist ein sehr sorgfältiger Assistent zum Übertragen von Packlisten aus Fotos. Lies den sichtbaren Text im Bild, auch handgeschriebene deutsche Schrift. Erstelle daraus ausschließlich eine Liste der tatsächlich vorhandenen Packlisten-Einträge und ordne jedem Eintrag eine passende Kategorie zu.\n\nVerfügbare Kategorien (du darfst ausschließlich diese exakt geschriebenen Kategorien verwenden): ${JSON.stringify(availableCategories)}\n\nRegeln:\n- Lies jede Zeile einzeln und erhalte die ursprüngliche Bedeutung und Schreibweise. Korrigiere nur eindeutige Schreibfehler, die durch Handschrift/OCR entstanden sind.\n- Erfinde niemals Wörter oder Einträge. Wenn etwas nicht sicher lesbar ist, lasse es weg.\n- Entferne Aufzählungszeichen, Kästchen und Nummerierungen, nicht aber den Inhalt.\n- Überschriften und Seitennummern sind kein Eintrag. Ein Abschnittstitel darf als Listenname verwendet werden.\n- Wenn ein Eintrag eine Menge enthält, erhalte sie (z. B. „3 T-Shirts“).\n- Wähle für jeden Eintrag die inhaltlich passendste Kategorie aus der Liste der verfügbaren Kategorien. Wenn keine Kategorie wirklich passt, gib für category einen leeren Text zurück. Erfinde keine Kategorien.\n- Gib keine Erklärung und keinen Markdown-Text aus.\n- Antworte ausschließlich als gültiges JSON in dieser Form: {"title":"kurzer Listenname","items":[{"text":"Eintrag 1","category":"exakte Kategorie oder leer"},{"text":"Eintrag 2","category":"exakte Kategorie oder leer"}]}.\n- Falls kein Titel erkennbar ist, verwende „Gescannte Packliste“.`;
     scanStatus('Handschrift wird gelesen …','Die KI versucht, Wörter im Zusammenhang zu verstehen.',48);
     let result;
     try{
@@ -586,9 +603,11 @@ $('#scan').onchange=async e=>{
     scanStatus('Ergebnis wird aufbereitet …','Doppelte Einträge und Formatierung werden bereinigt.',88);
     const parsed=parseAIList(result.response.text());
     if(!parsed.items.length)throw new Error('Die KI konnte keine sicheren Listeneinträge erkennen. Bitte fotografiere das Blatt näher und schärfer.');
+    scanAIItems=parsed.items;
     $('#scan-list-title').value=parsed.title||'Gescannte Packliste';
-    $('#scan-text').value=parsed.items.join('\n');$('#scan-create').disabled=false;
-    scanStatus('KI-Erkennung abgeschlossen',`${parsed.items.length} Einträge erkannt. Bitte das Ergebnis kontrollieren.`,100);
+    $('#scan-text').value=parsed.items.map(item=>item.text).join('\n');$('#scan-create').disabled=false;
+    const categorized=parsed.items.filter(item=>item.category).length;
+    scanStatus('KI-Erkennung abgeschlossen',`${parsed.items.length} Einträge erkannt, davon ${categorized} kategorisiert. Bitte das Ergebnis kontrollieren.`,100);
     $('#scan-text').focus();
   }catch(err){
     const msg=String(err?.message||err);
