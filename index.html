@@ -224,6 +224,16 @@ li[draggable=true]::before{display:none}
 .scan-preview-wrap strong,.scan-preview-wrap span{display:block}.scan-preview-wrap strong{font-size:14px}.scan-preview-wrap span{font-size:12px;color:var(--mute);margin-top:3px}
 .scan-progress{height:7px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:9px}.scan-progress i{display:block;width:0;height:100%;background:linear-gradient(90deg,var(--ice),var(--sun));border-radius:99px;transition:width .2s}
 #scan-create:disabled{opacity:.45;cursor:wait}
+/* Einheitliche Fortschrittsanzeige für längere Aufgaben */
+#pw-task[hidden]{display:none}
+#pw-task{position:fixed;z-index:60;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(620px,calc(100vw - 24px));padding:14px 16px;background:var(--cream);color:var(--deep);border:1.5px solid var(--line);border-radius:18px;box-shadow:0 16px 48px rgba(0,0,0,.28)}
+#pw-task strong{display:block;font-size:15px;margin-bottom:2px}
+#pw-task small{display:block;color:var(--mute);font-size:13px}
+.pw-task-track{height:8px;margin-top:10px;border-radius:99px;background:var(--sand);overflow:hidden}
+.pw-task-fill{height:100%;width:0;background:linear-gradient(90deg,var(--navy),var(--sun));border-radius:99px;transition:width .25s ease}
+#pw-task.indeterminate .pw-task-fill{width:34%!important;animation:pw-task-move 1.15s ease-in-out infinite}
+@keyframes pw-task-move{from{transform:translateX(-110%)}to{transform:translateX(310%)}}
+#scan-progress.indeterminate i{width:34%!important;animation:pw-task-move 1.15s ease-in-out infinite}
 
 .admin-nav{border:1.5px solid var(--sun);color:var(--sun);border-radius:999px;padding:7px 13px;font-weight:700}
 .admin-nav:hover{background:var(--sun);color:var(--deep)}
@@ -289,7 +299,7 @@ li[draggable=true]::before{display:none}
   <form id="scan-review-form" class="scan-dialog">
     <h2 id="scan-title">Erkannte Packliste</h2>
     <p class="scan-help">Die KI liest das Foto direkt – auch Handschrift. Prüfe das Ergebnis vor dem Erstellen.</p>
-    <div class="scan-preview-wrap"><img id="scan-preview" alt="Vorschau des gescannten Blatts"><div><strong id="scan-status">Bild wird vorbereitet …</strong><span id="scan-detail">Bitte einen Moment warten.</span><div class="scan-progress"><i id="scan-progress-fill"></i></div></div></div>
+    <div class="scan-preview-wrap"><img id="scan-preview" alt="Vorschau des gescannten Blatts"><div><strong id="scan-status">Bild wird vorbereitet …</strong><span id="scan-detail">Bitte einen Moment warten.</span><div class="scan-progress" id="scan-progress"><i id="scan-progress-fill"></i></div></div></div>
     <label for="scan-list-title">Listenname</label>
     <input id="scan-list-title" name="title" required value="Gescannte Packliste">
     <label for="scan-text">Erkannte Einträge</label>
@@ -299,6 +309,7 @@ li[draggable=true]::before{display:none}
   </form>
 </div>
 <div id="toast"></div>
+<div id="pw-task" hidden role="status" aria-live="polite" aria-atomic="true"><strong id="pw-task-title">Packwerk arbeitet …</strong><small id="pw-task-detail">Bitte warten.</small><div class="pw-task-track"><div class="pw-task-fill" id="pw-task-fill"></div></div></div>
 
 <div id="pw-modal" class="pw-modal" hidden role="dialog" aria-modal="true" aria-labelledby="pw-title">
   <section class="pw-dialog">
@@ -336,6 +347,28 @@ function setSync(v){sync=v;clearTimeout(wd);
   document.querySelectorAll('.sy').forEach(e=>{e.className='chip sy '+v;e.textContent=SY[v]})}
 const L=()=>lists.find(l=>l.id===cur);
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t.h);t.h=setTimeout(()=>t.classList.remove('on'),Math.max(2600,m.length*70))};
+let pwTaskTimer=null;
+function taskStart(title,detail='Bitte warten …'){
+  clearTimeout(pwTaskTimer);const box=$('#pw-task');if(!box)return;
+  $('#pw-task-title').textContent=title;$('#pw-task-detail').textContent=detail;
+  box.hidden=false;box.classList.add('indeterminate');$('#pw-task-fill').style.width='34%';
+}
+function taskStep(detail,progress=null){
+  const box=$('#pw-task');if(!box||box.hidden)return;
+  $('#pw-task-detail').textContent=detail;
+  if(progress===null){box.classList.add('indeterminate');$('#pw-task-fill').style.width='34%'}
+  else{box.classList.remove('indeterminate');$('#pw-task-fill').style.width=Math.max(0,Math.min(100,progress))+'%'}
+}
+function taskEnd(detail='Abgeschlossen'){
+  const box=$('#pw-task');if(!box||box.hidden)return;
+  box.classList.remove('indeterminate');$('#pw-task-detail').textContent=detail;$('#pw-task-fill').style.width='100%';
+  clearTimeout(pwTaskTimer);pwTaskTimer=setTimeout(()=>{box.hidden=true},1100);
+}
+function taskFail(detail){
+  const box=$('#pw-task');if(!box||box.hidden)return;
+  box.classList.remove('indeterminate');$('#pw-task-title').textContent='Vorgang fehlgeschlagen';$('#pw-task-detail').textContent=String(detail||'Unbekannter Fehler').slice(0,220);$('#pw-task-fill').style.width='100%';
+  clearTimeout(pwTaskTimer);pwTaskTimer=setTimeout(()=>{box.hidden=true},4200);
+}
 
 // Profil, XP & Streaks verwalten
 function loadProfileMeta(){
@@ -536,6 +569,7 @@ function renderAIHub(){
     <div class="pw-box"><h3>KI-Packlisten-Generator</h3><p class="pw-muted">Erstellt komplette Packlisten inkl. Wettervorhersage und Mengen für Reiseziel & Anlass.</p><button class="pri" data-pw="generator">Generator starten</button></div>
     <div class="pw-box"><h3>KI-Outfitplaner</h3><p class="pw-muted">Plant passende Outfits für Reisedauer, Wetter und Aktivität und übernimmt sie direkt in deine Liste.</p><button class="pri" data-pw="outfit">Outfits planen</button></div>
     <div class="pw-box"><h3>KI-Reiseberater</h3><p class="pw-muted">Tipps zu Reiseziel, Steckdosen, Klima, Besonderheiten und smarten Packempfehlungen.</p><button class="pri" data-pw="advisor">Reiseberater öffnen</button></div>
+    <div class="pw-box"><h3>KI-Verbindungstest</h3><p class="pw-muted">Prüft, ob Firebase AI Logic erreichbar ist und eine gültige JSON-Antwort zurückkommt.</p><button class="pri" data-pw="aitest">KI jetzt testen</button></div>
     <div class="pw-box"><h3>Automatische Mengenberechnung</h3><p class="pw-muted">Berechnet passende Stückzahlen für Kleidung und Hygiene anhand der Reisedauer.</p><button class="pri" data-pw="quantities">Mengen berechnen</button></div>
     <div class="pw-box"><h3>Vergesslichkeits-Check</h3><p class="pw-muted">Analysiert deine bisherigen Listen & offenen Restposten und warnt vor Klassikern, die oft fehlen.</p><button class="pri" data-pw="forgotten">Check starten</button></div>
     <div class="pw-box"><h3>Foto-Inventar & Listenscan</h3><p class="pw-muted">Fotografiere handgeschriebene Listen oder einzelne Gegenstände für dein persönliches Inventar.</p><div class="pw-pill-row"><button class="pw-pill on" data-a="scan-open">Liste scannen</button><button class="pw-pill" data-a="inv-scan-open">Gegenstand fotografieren</button></div></div>
@@ -721,14 +755,20 @@ const loadZip=()=>window.JSZip?Promise.resolve(JSZip):new Promise((ok,no)=>{cons
 const safe=n=>n.replace(/[\\/:*?"<>|]+/g,'').trim();
 async function exportZip(arr,name){
   if(!arr.length)return toast('Noch keine Listen zum Sichern.');
+  taskStart('ZIP wird erstellt','Packlisten werden vorbereitet …');
   try{
     const z=new(await loadZip()),used={};
-    arr.forEach(l=>{let b=safe(l.title)||'Liste';used[b]=(used[b]||0)+1;if(used[b]>1)b+=` (${used[b]})`;
+    arr.forEach((l,index)=>{let b=safe(l.title)||'Liste';used[b]=(used[b]||0)+1;if(used[b]>1)b+=` (${used[b]})`;
       z.file(b+'.json',JSON.stringify({title:l.title,trip:l.trip||null,bags:l.bags||[],emergencyContacts:l.emergencyContacts||[],items:l.items.map(({t,c,bag,qty,done})=>({t,c,bag:bag||'',qty:qty||'',done}))},null,1));
-      z.file(b+'.txt',l.title+'\n\n'+l.items.map(i=>`[${i.done?'x':' '}] ${i.t}${i.c?` (${i.c})`:''}${i.bag?` [${i.bag}]`:''}`).join('\n'))});
-    const a=document.createElement('a');a.href=URL.createObjectURL(await z.generateAsync({type:'blob'}));
+      z.file(b+'.txt',l.title+'\n\n'+l.items.map(i=>`[${i.done?'x':' '}] ${i.t}${i.c?` (${i.c})`:''}${i.bag?` [${i.bag}]`:''}`).join('\n'));
+      taskStep(`Packliste ${index+1} von ${arr.length} vorbereitet`,Math.round((index+1)/arr.length*30));
+    });
+    taskStep('Dateien werden komprimiert …',30);
+    const blob=await z.generateAsync({type:'blob'},meta=>taskStep(`ZIP wird erstellt: ${Math.round(meta.percent)} %`,30+Math.round(meta.percent*.7)));
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);
     a.download=(safe(name)||'Packlisten')+'.zip';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
-  }catch(err){toast('ZIP nicht möglich: '+err.message)}
+    taskEnd('ZIP-Datei wurde erstellt.');
+  }catch(err){taskFail(err.message);toast('ZIP nicht möglich: '+err.message)}
 }
 const mk=(t,c,done)=>({id:uid(),t:String(t).trim(),c:String(c||'').trim(),done:!!done});
 function norm(o){
@@ -742,7 +782,9 @@ const textList=(name,txt)=>({title:name.replace(/\.[^.]+$/,''),items:txt.split(/
 const parse=(name,txt)=>{if(/\.json$/i.test(name)){try{return norm(JSON.parse(txt))}catch{return[]}}return[textList(name,txt)]};
 function scanStatus(title,detail,progress){
   $('#scan-status').textContent=title;$('#scan-detail').textContent=detail;
-  $('#scan-progress-fill').style.width=Math.max(0,Math.min(100,progress))+'%';
+  const track=$('#scan-progress');
+  if(progress===null){track.classList.add('indeterminate');$('#scan-progress-fill').style.width='34%'}
+  else{track.classList.remove('indeterminate');$('#scan-progress-fill').style.width=Math.max(0,Math.min(100,progress))+'%'}
 }
 async function imageFromFile(file){
   if(window.createImageBitmap){try{return await createImageBitmap(file,{imageOrientation:'from-image'})}catch{try{return await createImageBitmap(file)}catch{}}}
@@ -794,13 +836,13 @@ $('#scan').onchange=async e=>{
     const imagePart=await imageToAIpart(file);
     const availableCategories=categories.map(c=>String(c).trim()).filter(Boolean);
     const prompt=`Du bist ein sehr sorgfältiger Assistent zum Übertragen von Packlisten aus Fotos. Lies den sichtbaren Text im Bild, auch handgeschriebene deutsche Schrift. Erstelle daraus ausschließlich eine Liste der tatsächlich vorhandenen Packlisten-Einträge und ordne jedem Eintrag eine passende Kategorie zu.\n\nVerfügbare Kategorien (du darfst ausschließlich diese exakt geschriebenen Kategorien verwenden): ${JSON.stringify(availableCategories)}\n\nRegeln:\n- Lies jede Zeile einzeln und erhalte die ursprüngliche Bedeutung und Schreibweise. Korrigiere nur eindeutige Schreibfehler, die durch Handschrift/OCR entstanden sind.\n- Erfinde niemals Wörter oder Einträge. Wenn etwas nicht sicher lesbar ist, lasse es weg.\n- Entferne Aufzählungszeichen, Kästchen und Nummerierungen, nicht aber den Inhalt.\n- Überschriften und Seitennummern sind kein Eintrag. Ein Abschnittstitel darf als Listenname verwendet werden.\n- Wenn ein Eintrag eine Menge enthält, erhalte sie (z. B. „3 T-Shirts“).\n- Wähle für jeden Eintrag die inhaltlich passendste Kategorie aus der Liste der verfügbaren Kategorien. Wenn keine Kategorie wirklich passt, gib für category einen leeren Text zurück. Erfinde keine Kategorien.\n- Gib keine Erklärung und keinen Markdown-Text aus.\n- Antworte ausschließlich als gültiges JSON in dieser Form: {"title":"kurzer Listenname","items":[{"text":"Eintrag 1","category":"exakte Kategorie oder leer"},{"text":"Eintrag 2","category":"exakte Kategorie oder leer"}]}.\n- Falls kein Titel erkennbar ist, verwende „Gescannte Packliste“.`;
-    scanStatus('Handschrift wird gelesen …','Die KI versucht, Wörter im Zusammenhang zu verstehen.',48);
+    scanStatus('Handschrift wird gelesen …','Gemini analysiert das Foto. Die Dauer hängt von der Antwort des KI-Dienstes ab.',null);
     let result;
     try{
       result=await fb.aiModel.generateContent([imagePart,prompt]);
     }catch(primaryErr){
       const primaryMsg=String(primaryErr?.message||primaryErr).toLowerCase();
-      const isTemporaryLoad=primaryMsg.includes('high demand')||primaryMsg.includes('resource exhausted')||primaryMsg.includes(' 429 ')||primaryMsg.includes(' 500 ')||primaryMsg.includes('temporarily unavailable');
+      const isTemporaryLoad=primaryMsg.includes('high demand')||primaryMsg.includes('resource exhausted')||primaryMsg.includes(' 429 ')||primaryMsg.includes(' 500 ')||primaryMsg.includes(' 503 ')||primaryMsg.includes('temporarily unavailable')||primaryMsg.includes('overloaded');
       if(!isTemporaryLoad||!fb.aiFallbackModel)throw primaryErr;
       scanStatus('Hauptmodell ausgelastet …','Packwerk versucht automatisch ein zweites KI-Modell.',58);
       result=await fb.aiFallbackModel.generateContent([imagePart,prompt]);
@@ -824,12 +866,22 @@ $('#scan').onchange=async e=>{
 // Foto-Inventar Scanner
 $('#inv-scan').onchange=async e=>{
   const file=e.target.files?.[0];e.target.value='';if(!file)return;
-  toast('Gegenstand wird per KI erkannt …');
+  taskStart('Foto-Inventar','Foto wird vorbereitet …');
   try{
     if(!fb?.aiModel)throw new Error(fb?.aiSetupError||'KI nicht verfügbar.');
     const imagePart=await imageToAIpart(file);
+    taskStep('KI erkennt den Gegenstand und ordnet eine Kategorie zu …');
     const prompt=`Erkenne den abgebildeten Reisegegenstand auf dem Foto und ordne ihm eine der folgenden Kategorien zu: ${JSON.stringify(categories)}. Antworte ausschließlich als JSON: {"item":"Name des Gegenstands auf Deutsch","category":"exakte Kategorie oder leer"}.`;
-    const res=await fb.aiModel.generateContent([imagePart,prompt]);
+    let res;
+    try{res=await fb.aiModel.generateContent([imagePart,prompt])}
+    catch(primaryErr){
+      const msg=String(primaryErr?.message||primaryErr).toLowerCase();
+      const busy=['high demand','resource exhausted','429','500','503','temporarily unavailable','overloaded'].some(x=>msg.includes(x));
+      if(!busy||!fb.aiFallbackModel)throw primaryErr;
+      taskStep('Hauptmodell ausgelastet – zweites KI-Modell wird versucht …');
+      res=await fb.aiFallbackModel.generateContent([imagePart,prompt]);
+    }
+    taskStep('Ergebnis wird geprüft und gespeichert …',90);
     const data=pwJSON(res.response.text());
     const name=String(data.item||'').trim();
     if(!name)throw new Error('Kein Gegenstand eindeutig erkannt.');
@@ -839,32 +891,36 @@ $('#inv-scan').onchange=async e=>{
       pwSaveInventory();
       awardXP(15,'Foto-Inventar');
     }
-    pwInventory();
+    pwInventory();taskEnd('Gegenstand erkannt und im Inventar gespeichert.');
     toast(`Erkannt und im Inventar gespeichert: ${name}`);
-  }catch(err){toast('Foto-Inventar: '+err.message)}
+  }catch(err){taskFail(err.message);toast('Foto-Inventar: '+err.message)}
 };
 
 $('#imp').onchange=async e=>{
   const fs=[...e.target.files];e.target.value='';
   if(fb&&!user)return toast('Bitte melde dich zuerst an.');
+  taskStart('Import läuft',`${fs.length} Datei(en) werden gelesen …`);
   try{
     const got=[];
-    for(const f of fs){
+    for(let fi=0;fi<fs.length;fi++){
+      const f=fs[fi];taskStep(`Datei ${fi+1} von ${fs.length}: ${f.name}`,Math.round(fi/fs.length*65));
       if(/\.zip$/i.test(f.name)){
         const z=await(await loadZip()).loadAsync(f),es=Object.values(z.files).filter(x=>!x.dir&&!/(^|\/)(__MACOSX\/|\.)/.test(x.name));
         const js=new Set(es.filter(x=>/\.json$/i.test(x.name)).map(x=>x.name.replace(/\.json$/i,'')));
-        for(const x of es){
+        let ei=0;const eligible=es.filter(x=>{const ext=(x.name.match(/(\.[^./]+)?$/)?.[1]||'').toLowerCase(),base=x.name.replace(/\.[^.]+$/,'');return ['.json','.txt','.csv'].includes(ext)&&(ext==='.json'||!js.has(base))});
+        for(const x of eligible){
           const m=x.name.match(/^(.*?)(\.[^./]+)?$/),ext=(m[2]||'').toLowerCase();
           if(!['.json','.txt','.csv'].includes(ext)||(ext!=='.json'&&js.has(m[1])))continue;
-          got.push(...parse(x.name.split('/').pop(),await x.async('string')));
+          got.push(...parse(x.name.split('/').pop(),await x.async('string')));ei++;
+          taskStep(`ZIP-Inhalt ${ei} von ${eligible.length} gelesen`,Math.min(80,Math.round((fi+(ei/Math.max(1,eligible.length)))/fs.length*80)));
         }
       }else got.push(...parse(f.name,await f.text()));
     }
     const ok=got.filter(l=>l.items.length);
-    if(!ok.length)return toast('Keine Listen erkannt. Unterstützt: ZIP, JSON, TXT und CSV.');
-    ok.forEach(l=>{const n={id:uid(),title:l.title,trip:l.trip||null,bags:l.bags||[],emergencyContacts:l.emergencyContacts||[],created:Date.now()+lists.length,ownerId:user?.uid||'local',shared:false,items:l.items};lists.push(n);save(n);cur=n.id});
-    render();toast(ok.length===1?'1 Liste importiert':ok.length+' Listen importiert');
-  }catch(err){toast('Import fehlgeschlagen: '+err.message)}
+    if(!ok.length){taskEnd('Keine gültigen Packlisten gefunden.');return toast('Keine Listen erkannt. Unterstützt: ZIP, JSON, TXT und CSV.');}
+    ok.forEach((l,index)=>{const n={id:uid(),title:l.title,trip:l.trip||null,bags:l.bags||[],emergencyContacts:l.emergencyContacts||[],created:Date.now()+lists.length,ownerId:user?.uid||'local',shared:false,items:l.items};lists.push(n);save(n);cur=n.id;taskStep(`${index+1} von ${ok.length} Listen übernommen`,80+Math.round((index+1)/ok.length*20));});
+    taskEnd(`${ok.length} Packliste(n) importiert.`);render();toast(ok.length===1?'1 Liste importiert':ok.length+' Listen importiert');
+  }catch(err){taskFail(err.message);toast('Import fehlgeschlagen: '+err.message)}
 };
 
 function migrate(u){
@@ -891,6 +947,7 @@ document.addEventListener('click',e=>{
   const a=b.dataset.pw,targetList=b.dataset.id?lists.find(x=>x.id===b.dataset.id):L();
   if(a==='close'){pwClose();return}
   if(a==='generator')return pwGenerator();
+  if(a==='aitest')return pwAITest();
   if(a==='inventory')return pwInventory();
   if(a==='stats')return pwStats();
   if(a==='weather')return pwWeather();
@@ -934,20 +991,26 @@ function pwAI(){
   if(!fb?.aiModel)throw new Error(fb?.aiSetupError||'Die KI ist gerade nicht verfügbar. Prüfe Firebase AI Logic und App Check.');
   return fb.aiModel;
 }
-async function pwAsk(prompt){
-  const model=pwAI();
-  try{return (await model.generateContent(prompt)).response.text()}
-  catch(err){
-    const msg=String(err?.message||err).toLowerCase();
-    if(fb?.aiFallbackModel&&(msg.includes('429')||msg.includes('high demand')||msg.includes('resource exhausted')||msg.includes('temporarily unavailable')))
-      return (await fb.aiFallbackModel.generateContent(prompt)).response.text();
-    throw err;
-  }
+async function pwAsk(prompt,label='KI-Funktion'){
+  const model=pwAI();taskStart(label,'Anfrage wird an Firebase AI Logic gesendet …');
+  try{
+    let result;
+    try{result=await model.generateContent(prompt)}
+    catch(err){
+      const msg=String(err?.message||err).toLowerCase();
+      const busy=['429','500','503','high demand','resource exhausted','temporarily unavailable','overloaded','internal error'].some(x=>msg.includes(x));
+      if(!busy||!fb?.aiFallbackModel)throw err;
+      taskStep('Hauptmodell gerade ausgelastet – zweites KI-Modell wird versucht …');
+      result=await fb.aiFallbackModel.generateContent(prompt);
+    }
+    taskEnd('KI-Antwort erhalten. Ergebnis wird in Packwerk übernommen.');
+    return result.response.text();
+  }catch(err){taskFail(err.message||String(err));throw err}
 }
 function pwJSON(raw){
   let s=String(raw||'').trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'');
   const a=s.indexOf('{'),b=s.lastIndexOf('}');if(a>=0&&b>a)s=s.slice(a,b+1);
-  return JSON.parse(s);
+  try{return JSON.parse(s)}catch(err){taskFail('Die KI hat keine gültige JSON-Antwort geliefert. Bitte erneut versuchen.');throw new Error('Ungültige KI-Antwort: '+err.message)}
 }
 function pwAllowedCategory(value){
   const v=String(value||'').trim();
@@ -964,13 +1027,17 @@ function pwAddToList(items,list=L()){
   }
   save(list);return {added,dupes};
 }
-async function pwGetWeather(place){
-  const geo=await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(place)+'&count=1&language=de&format=json');
-  if(!geo.ok)throw new Error('Ortssuche fehlgeschlagen.');
-  const gj=await geo.json(),loc=gj.results?.[0];if(!loc)throw new Error('Ort nicht gefunden. Bitte Stadt und Land eingeben.');
-  const url=`https://api.open-meteo.com/v1/forecast?latitude=${loc.latitude}&longitude=${loc.longitude}&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&forecast_days=7&timezone=auto`;
-  const r=await fetch(url);if(!r.ok)throw new Error('Wetterdaten konnten nicht geladen werden.');
-  const d=await r.json();return {loc,d};
+async function pwGetWeather(place,showProgress=false){
+  if(showProgress)taskStart('Wetterdaten werden geladen','Reiseziel wird gesucht …');
+  try{
+    const geo=await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(place)+'&count=1&language=de&format=json');
+    if(!geo.ok)throw new Error('Ortssuche fehlgeschlagen.');
+    const gj=await geo.json(),loc=gj.results?.[0];if(!loc)throw new Error('Ort nicht gefunden. Bitte Stadt und Land eingeben.');
+    if(showProgress)taskStep('Wettervorhersage für '+loc.name+' wird abgerufen …',48);
+    const url=`https://api.open-meteo.com/v1/forecast?latitude=${loc.latitude}&longitude=${loc.longitude}&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&forecast_days=7&timezone=auto`;
+    const r=await fetch(url);if(!r.ok)throw new Error('Wetterdaten konnten nicht geladen werden.');
+    const d=await r.json();if(showProgress)taskEnd('Wetterdaten wurden geladen.');return {loc,d};
+  }catch(err){if(showProgress)taskFail(err.message);throw err}
 }
 function pwWeatherSummary(w){
   const d=w.d.daily,days=d.time.map((date,i)=>({date,max:d.temperature_2m_max[i],min:d.temperature_2m_min[i],rain:d.precipitation_probability_max[i],code:d.weather_code[i]}));
@@ -1040,6 +1107,22 @@ function pwTripModal(l){
   });
 }
 
+// Prüft die echte KI-Verbindung im laufenden Firebase-Projekt
+function pwAITest(){
+  pwOpen('KI-Verbindungstest',`<p>Dieser Test sendet eine kurze Anfrage an Firebase AI Logic. Er prüft die Verbindung, App-Check-Freigabe und das JSON-Antwortformat. Die einzelnen KI-Funktionen werden dadurch nicht vollständig durchgetestet.</p><div id="pw-ai-test-out" class="pw-result">Bereit für den Verbindungstest.</div>`,
+  'Verbindung testen',async()=>{
+    pwPrimary.disabled=true;const out=$('#pw-ai-test-out');out.textContent='Firebase AI Logic wird geprüft …';
+    try{
+      if(!fb)throw new Error('Firebase wurde nicht initialisiert. Prüfe CFG und die Internetverbindung.');
+      if(!fb.aiModel)throw new Error(fb.aiSetupError||'Das KI-Modell wurde nicht initialisiert.');
+      const raw=await pwAsk('Antworte ausschließlich mit gültigem JSON: {"status":"ok","message":"Packwerk KI erreichbar"}.','KI-Verbindungstest');
+      const data=pwJSON(raw);if(data.status!=='ok')throw new Error('Die KI hat keine erwartete Testantwort geliefert.');
+      out.textContent='Erfolgreich: Firebase AI Logic hat eine gültige JSON-Antwort geliefert. Hauptmodell oder Fallback-Modell ist erreichbar.';
+    }catch(err){out.textContent='Test fehlgeschlagen: '+(err.message||String(err));}
+    finally{pwPrimary.disabled=false;}
+  });
+}
+
 // KI-Outfitplaner
 async function pwOutfitPlanner(){
   const target=L()||lists[0];
@@ -1053,7 +1136,7 @@ async function pwOutfitPlanner(){
         let weather='Keine Wetterdaten.';
         if(place){try{weather=pwWeatherSummary(await pwGetWeather(place))}catch{}}
         const prompt=`Erstelle einen kompakten Outfitplan für ${days} Tage (${place||'Reise'}, Stil: ${style||'Alltag'}). Wetter:\n${weather}\nVorhandenes Inventar: ${JSON.stringify(inventory.map(x=>x.t))}. Antworte nur als JSON: {"plan":"Kurze Tagesübersicht","items":[{"text":"Kleidungsstück mit Menge","category":"Kleidung"}]}.`;
-        const data=pwJSON(await pwAsk(prompt));
+        const data=pwJSON(await pwAsk(prompt,'KI-Outfitplaner'));
         out.textContent=data.plan||'Outfitplan erstellt.';
         const chosenList=lists.find(x=>x.id===$('#of-list').value);
         if(chosenList&&Array.isArray(data.items)){
@@ -1075,7 +1158,7 @@ async function pwTravelAdvisor(){
       try{
         const place=$('#adv-place').value.trim(),type=$('#adv-type').value.trim();
         if(!place)throw new Error('Bitte ein Reiseziel eingeben.');
-        const data=pwJSON(await pwAsk(`Gib praktische Reisetipps für "${place}" (${type||'Urlaub'}) auf Deutsch: Klima, Steckdosen/Adapter, Gesundheit/Dokumente, lokale Besonderheiten und 5 konkrete Packempfehlungen. Antworte nur als JSON: {"advice":"Ausführlicher, gut strukturierter Ratgebertext","items":[{"text":"Empfohlener Gegenstand","category":"Sonstiges"}]}.`));
+        const data=pwJSON(await pwAsk(`Gib praktische Reisetipps für "${place}" (${type||'Urlaub'}) auf Deutsch: Klima, Steckdosen/Adapter, Gesundheit/Dokumente, lokale Besonderheiten und 5 konkrete Packempfehlungen. Antworte nur als JSON: {"advice":"Ausführlicher, gut strukturierter Ratgebertext","items":[{"text":"Empfohlener Gegenstand","category":"Sonstiges"}]}.` ,'KI-Reiseberater'));
         out.textContent=data.advice||'Keine Tipps verfügbar.';
         if(target&&Array.isArray(data.items)&&data.items.length){
           pwPrimary.textContent='Empfehlungen in aktive Liste übernehmen';
@@ -1096,7 +1179,7 @@ async function pwQuantityCalc(){
       pwPrimary.disabled=true;const out=$('#qty-out');out.textContent='Berechne passende Mengen …';
       try{
         const days=Number($('#qty-days').value)||7,wash=$('#qty-wash').value;
-        const data=pwJSON(await pwAsk(`Berechne für eine Reise von ${days} Tagen (${wash}) sinnvolle Mengen für diese Einträge: ${JSON.stringify(l.items.map(i=>({id:i.id,text:i.t})))}. Nur Einträge anpassen, bei denen eine Menge sinnvoll ist (z. B. T-Shirts, Socken, Unterwäsche). Antworte nur als JSON: {"updates":[{"id":"ID","qty":"z. B. 7x"}]}.`));
+        const data=pwJSON(await pwAsk(`Berechne für eine Reise von ${days} Tagen (${wash}) sinnvolle Mengen für diese Einträge: ${JSON.stringify(l.items.map(i=>({id:i.id,text:i.t})))}. Nur Einträge anpassen, bei denen eine Menge sinnvoll ist (z. B. T-Shirts, Socken, Unterwäsche). Antworte nur als JSON: {"updates":[{"id":"ID","qty":"z. B. 7x"}]}.` ,'Mengenberechnung'));
         let changed=0;
         (data.updates||[]).forEach(u=>{const it=l.items.find(x=>x.id===u.id);if(it&&u.qty){it.qty=String(u.qty);changed++}});
         save(l);out.textContent=`${changed} Einträge wurden mit passenden Mengenangaben versehen.`;pwPrimary.hidden=true;renderMain();
@@ -1113,7 +1196,7 @@ async function pwForgottenCheck(){
     pwPrimary.disabled=true;const out=$('#fg-out');out.textContent='KI vergleicht alle Listen …';
     try{
       const otherItems=lists.filter(x=>x.id!==target.id).flatMap(x=>x.items.map(i=>i.t));
-      const data=pwJSON(await pwAsk(`Aktuelle Liste "${target.title}": ${JSON.stringify(target.items.map(i=>i.t))}. Frühere Listen des Nutzers: ${JSON.stringify(otherItems.slice(0,80))}. Nenne bis zu 10 Dinge, die der Nutzer früher dabeihatte oder die bei Reisen häufig vergessen werden, aber aktuell fehlen. Antworte nur als JSON: {"forgotten":[{"text":"Gegenstand","category":"Sonstiges","reason":"Warum oft vergessen"}]}.`));
+      const data=pwJSON(await pwAsk(`Aktuelle Liste "${target.title}": ${JSON.stringify(target.items.map(i=>i.t))}. Frühere Listen des Nutzers: ${JSON.stringify(otherItems.slice(0,80))}. Nenne bis zu 10 Dinge, die der Nutzer früher dabeihatte oder die bei Reisen häufig vergessen werden, aber aktuell fehlen. Antworte nur als JSON: {"forgotten":[{"text":"Gegenstand","category":"Sonstiges","reason":"Warum oft vergessen"}]}.` ,'Vergesslichkeits-Check'));
       const arr=(data.forgotten||[]).filter(x=>!target.items.some(i=>pwNorm(i.t)===pwNorm(x.text)));
       if(!arr.length){out.textContent='Alles Wichtige scheint bereits auf deiner Liste zu stehen!';pwPrimary.hidden=true;return}
       out.innerHTML=arr.map((x,i)=>`<label class="pw-invrow"><input type="checkbox" class="fg-chk" data-i="${i}" checked><span><b>${esc(x.text)}</b><br><small>${esc(x.reason||'')}</small></span></label>`).join('');
@@ -1217,7 +1300,7 @@ async function pwGenerator(){
         let weatherText='Keine Wetterdaten verfügbar.';
         if(place){try{const w=await pwGetWeather(place);weatherText=pwWeatherSummary(w);$('#pw-weather-result').hidden=false;$('#pw-weather-result').textContent=weatherText}catch(err){weatherText='Wetter konnte nicht geladen werden: '+err.message}}
         const prompt=`Erstelle eine praktische Packliste auf Deutsch.\nReiseziel: ${place||'nicht angegeben'}\nDauer: ${days} Tage\nAnlass: ${purpose}\nReisedatum: ${date||'nicht angegeben'}\nZusatzwünsche: ${notes||'keine'}\nWettervorhersage:\n${weatherText}\nVerfügbare Kategorien (nur exakt diese verwenden): ${JSON.stringify(categories)}\nBerücksichtige Temperatur und Regenwahrscheinlichkeit, passe Kleidung und Ausrüstung daran an. Erfinde keine konkreten Buchungs- oder Reisedaten. Keine doppelten Einträge. Mengen bei Verbrauchsgegenständen sinnvoll angeben. Antworte nur als JSON: {"title":"Listenname","items":[{"text":"Gegenstand mit Menge","category":"exakte Kategorie oder leer"}]}.`;
-        const data=pwJSON(await pwAsk(prompt));if(!Array.isArray(data.items)||!data.items.length)throw new Error('Die KI hat keine Einträge geliefert.');
+        const data=pwJSON(await pwAsk(prompt,'KI-Packlisten-Generator'));if(!Array.isArray(data.items)||!data.items.length)throw new Error('Die KI hat keine Einträge geliefert.');
         const title=String(data.title||`${purpose} – ${place||'Packliste'}`).slice(0,80);
         const n={id:uid(),title,trip:{destination:place,days,startDate:date,endDate:''},created:Date.now(),ownerId:user?.uid||'local',shared:false,items:[]};
         lists.push(n);const result=pwAddToList(data.items,n);cur=n.id;awardXP(30,'KI-Packliste erstellt');pwClose();render();toast(`${result.added} Gegenstände erstellt${result.dupes?`, ${result.dupes} Duplikate ausgelassen`:''}.`);
@@ -1229,7 +1312,7 @@ async function pwWeather(){
   if(!L())return;
   pwOpen('Wetter am Reiseziel',`<p>Rufe die aktuelle 7-Tage-Vorhersage ab. Für längere Reisen ist sie eine Orientierung, keine Langzeitprognose.</p><label>Ort<input id="pw-weather-place" value="${esc(L().trip?.destination||'')}" placeholder="Stadt, Land"></label><div id="pw-weather-out" class="pw-result">Noch keine Wetterdaten geladen.</div>`,
   'Wetter abrufen',async()=>{
-    pwPrimary.disabled=true;try{const w=await pwGetWeather($('#pw-weather-place').value.trim());$('#pw-weather-out').textContent=pwWeatherSummary(w)}catch(err){$('#pw-weather-out').textContent=err.message}finally{pwPrimary.disabled=false}
+    pwPrimary.disabled=true;try{const w=await pwGetWeather($('#pw-weather-place').value.trim(),true);$('#pw-weather-out').textContent=pwWeatherSummary(w)}catch(err){$('#pw-weather-out').textContent=err.message}finally{pwPrimary.disabled=false}
   });
 }
 async function pwCheck(){
@@ -1238,7 +1321,7 @@ async function pwCheck(){
   'Liste prüfen',async()=>{
     pwPrimary.disabled=true;const out=$('#pw-check-out');out.textContent='Die KI prüft …';
     try{
-      const data=pwJSON(await pwAsk(`Prüfe diese Packliste auf wichtige fehlende Gegenstände. Reiseart/Listenname: ${l.title}. Vorhanden: ${JSON.stringify(l.items.map(i=>i.t))}. Verfügbare Kategorien: ${JSON.stringify(categories)}. Schlage nur sinnvolle, nicht bereits vorhandene Dinge vor und erfinde keine persönlichen Bedürfnisse. Antworte nur JSON: {"missing":[{"text":"Gegenstand","category":"exakte Kategorie oder leer","reason":"kurzer Grund"}]}. Maximal 15 Vorschläge.`));
+      const data=pwJSON(await pwAsk(`Prüfe diese Packliste auf wichtige fehlende Gegenstände. Reiseart/Listenname: ${l.title}. Vorhanden: ${JSON.stringify(l.items.map(i=>i.t))}. Verfügbare Kategorien: ${JSON.stringify(categories)}. Schlage nur sinnvolle, nicht bereits vorhandene Dinge vor und erfinde keine persönlichen Bedürfnisse. Antworte nur JSON: {"missing":[{"text":"Gegenstand","category":"exakte Kategorie oder leer","reason":"kurzer Grund"}]}. Maximal 15 Vorschläge.` ,'KI-Vollständigkeitsprüfung'));
       const arr=(data.missing||[]).filter(x=>!l.items.some(i=>pwNorm(i.t)===pwNorm(x.text)));
       if(!arr.length){out.textContent='Die KI hat keine offensichtlichen Lücken gefunden.';pwPrimary.hidden=true;return}
       out.innerHTML=arr.map((x,i)=>`<label class="pw-invrow"><input type="checkbox" class="pw-missing" data-i="${i}" checked><span><b>${esc(x.text)}</b><br><small>${esc(x.reason||'')} · ${esc(pwAllowedCategory(x.category)||'Ohne Kategorie')}</small></span></label>`).join('');
@@ -1258,7 +1341,7 @@ async function pwDuplicates(){
   'Duplikate suchen',async()=>{
     pwPrimary.disabled=true;const out=$('#pw-dup-out');out.textContent='Die KI vergleicht die Einträge …';
     try{
-      const data=pwJSON(await pwAsk(`Finde doppelte oder bedeutungsgleiche Einträge in dieser Packliste. Liste: ${JSON.stringify(l.items.map(i=>({id:i.id,text:i.t})))}. Fasse nur wirklich gleiche Dinge zusammen. Gib Paare als IDs aus; behalte jeweils den sinnvolleren oder ausführlicheren Eintrag. Antworte nur JSON: {"duplicates":[{"keepId":"ID","removeId":"ID","reason":"kurzer Grund"}]}.`));
+      const data=pwJSON(await pwAsk(`Finde doppelte oder bedeutungsgleiche Einträge in dieser Packliste. Liste: ${JSON.stringify(l.items.map(i=>({id:i.id,text:i.t})))}. Fasse nur wirklich gleiche Dinge zusammen. Gib Paare als IDs aus; behalte jeweils den sinnvolleren oder ausführlicheren Eintrag. Antworte nur JSON: {"duplicates":[{"keepId":"ID","removeId":"ID","reason":"kurzer Grund"}]}.` ,'KI-Duplikatprüfung'));
       const pairs=(data.duplicates||[]).filter(p=>l.items.some(i=>i.id===p.keepId)&&l.items.some(i=>i.id===p.removeId)&&p.keepId!==p.removeId);
       if(!pairs.length){out.textContent='Keine eindeutigen Duplikate gefunden.';pwPrimary.hidden=true;return}
       out.innerHTML=pairs.map((p,i)=>{
@@ -1281,7 +1364,7 @@ async function pwCategorize(){
     pwPrimary.disabled=true;const out=$('#pw-cat-out');
     try{
       const todo=l.items.filter(i=>!i.c);if(!todo.length){out.textContent='Alle Gegenstände haben bereits eine Kategorie.';pwPrimary.hidden=true;return}
-      const data=pwJSON(await pwAsk(`Ordne diese Gegenstände jeweils einer Kategorie aus der folgenden Liste zu. Nur exakte Kategorienamen verwenden; wenn nichts passt, leeren Text. Kategorien: ${JSON.stringify(categories)}. Gegenstände: ${JSON.stringify(todo.map(i=>({id:i.id,text:i.t})))}. Antworte nur JSON: {"items":[{"id":"ID","category":"exakter Kategoriename oder leer"}]}.`));
+      const data=pwJSON(await pwAsk(`Ordne diese Gegenstände jeweils einer Kategorie aus der folgenden Liste zu. Nur exakte Kategorienamen verwenden; wenn nichts passt, leeren Text. Kategorien: ${JSON.stringify(categories)}. Gegenstände: ${JSON.stringify(todo.map(i=>({id:i.id,text:i.t})))}. Antworte nur JSON: {"items":[{"id":"ID","category":"exakter Kategoriename oder leer"}]}.` ,'KI-Kategorisierung'));
       let count=0;(data.items||[]).forEach(x=>{const item=todo.find(i=>i.id===x.id),c=pwAllowedCategory(x.category);if(item&&c){item.c=c;count++}});
       save(l);out.textContent=`${count} Gegenstände wurden kategorisiert.`;pwPrimary.hidden=true;renderMain();
     }catch(err){out.textContent='Kategorisierung fehlgeschlagen: '+err.message}
