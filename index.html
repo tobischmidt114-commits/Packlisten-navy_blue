@@ -19,105 +19,165 @@
 -->
 <html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#3E5663">
+<meta name="theme-color" content="#26292E">
 <title>Packwerk – Packlisten</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%233E5663'/%3E%3Cpath d='M9 17l5 5 9-11' stroke='%239AC9E6' stroke-width='3' fill='none'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2326292E'/%3E%3Cpath d='M9 17l5 5 9-11' stroke='%23FF6A1A' stroke-width='3' fill='none'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&display=swap" rel="stylesheet">
 <style>
-:root{--navy:#3E5663;--deep:#273943;--cream:#FFF8EE;--sand:#E9DFCF;--mist:rgba(233,223,207,.5);--line:#E9DFCF;--sun:#9AC9E6;--ice:#C9E9FF;--steel:#C9E9FF;--mute:#566B77;--done:#8A9CA6;--pad:max(24px,calc((100vw - 1120px)/2))}
-body[data-theme="sunset"]{--navy:#5A3945;--deep:#3A222B;--cream:#FFF7F2;--sand:#F2DFD8;--mist:rgba(242,223,216,.55);--line:#E8CFC6;--sun:#F6A888;--ice:#FAD8C9;--steel:#FAD8C9;--mute:#6E515C}
-body[data-theme="forest"]{--navy:#2E4A3E;--deep:#1C3028;--cream:#F7FAF5;--sand:#DCE6DB;--mist:rgba(220,230,219,.55);--line:#CFDDD0;--sun:#8EC9A8;--ice:#C7E8D4;--steel:#C7E8D4;--mute:#4B665A}
-body[data-theme="sand"]{--navy:#4B433A;--deep:#2F2923;--cream:#FCF9F2;--sand:#EAE0CE;--mist:rgba(234,224,206,.55);--line:#DFD2BC;--sun:#DFB168;--ice:#F3DFBA;--steel:#F3DFBA;--mute:#685D51}
+:root{
+  --navy:#26292E;
+  --deep:#17191C;
+  --cream:#F3F4F6;
+  --sand:#D4D7DD;
+  --mist:rgba(113,118,126,.14);
+  --line:#D5D8DE;
+  --sun:#FF6A1A;
+  --ice:#E5E7EB;
+  --steel:#9CA3AF;
+  --mute:#5C626C;
+  --done:#8D939E;
+  --card-light:#E6E8EC;
+  --card-mid:#D6D9DF;
+  --card-accent:#FFE4D4;
+  --pad:max(24px,calc((100vw - 1120px)/2))
+}
+body[data-theme="sunset"]{
+  --navy:#2E2623;
+  --deep:#1C1614;
+  --cream:#F6F3F1;
+  --sand:#DFD6D0;
+  --mist:rgba(255,106,26,.11);
+  --line:#E2D5CD;
+  --sun:#FF7A2F;
+  --ice:#EDE4DE;
+  --steel:#A89A92;
+  --mute:#695C55;
+  --done:#9B8E87;
+  --card-light:#ECE4DF;
+  --card-mid:#DFD4CD;
+  --card-accent:#FFE2D1
+}
+body[data-theme="forest"]{
+  --navy:#232927;
+  --deep:#141817;
+  --cream:#F2F5F4;
+  --sand:#CFD8D5;
+  --mist:rgba(110,124,119,.14);
+  --line:#CFD8D4;
+  --sun:#FF6A1A;
+  --ice:#E1E8E5;
+  --steel:#95A19C;
+  --mute:#55615C;
+  --done:#86918C;
+  --card-light:#E3EAE7;
+  --card-mid:#D3DDD9;
+  --card-accent:#FFE4D4
+}
+body[data-theme="sand"]{
+  --navy:#2B2926;
+  --deep:#191816;
+  --cream:#F5F4F1;
+  --sand:#DDD9D0;
+  --mist:rgba(120,115,106,.14);
+  --line:#DCD7CD;
+  --sun:#F97316;
+  --ice:#E8E5DF;
+  --steel:#A39E93;
+  --mute:#615D54;
+  --done:#948F84;
+  --card-light:#EAE7E1;
+  --card-mid:#DBD7CE;
+  --card-accent:#FFE5D1
+}
 *{box-sizing:border-box;margin:0}
 html,body{background:var(--navy)}
 body{font:16px/1.5 'Bricolage Grotesque',system-ui,sans-serif;color:var(--navy);min-height:100vh;-webkit-tap-highlight-color:transparent;padding-bottom:76px}
 h1,h2,h3,.title,.logo{font-weight:800;font-stretch:85%;letter-spacing:-.025em}
 button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
-:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .lb,.pri b{display:none}
-#bar{position:sticky;top:0;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--navy);color:var(--cream);padding:calc(14px + env(safe-area-inset-top)) var(--pad) 14px;box-shadow:0 1px 0 rgba(255,248,238,.1)}
-#bar::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--ice) 0 25%,var(--sun) 25% 50%,var(--sand) 50% 75%,var(--cream) 75%)}
+#bar{position:sticky;top:0;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--navy);color:var(--cream);padding:calc(14px + env(safe-area-inset-top)) var(--pad) 14px;box-shadow:0 1px 0 rgba(255,255,255,.08)}
+#bar::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,var(--sun) 0 38%,rgba(255,255,255,.12) 38%)}
 .logo{display:flex;align-items:center;gap:10px;font-size:24px;color:var(--cream)}.logo svg{width:30px;height:30px}
 .who{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ice)}.who img{width:34px;height:34px;border-radius:50%}
-.out{border:1.5px solid rgba(255,255,255,.3);border-radius:999px;padding:7px 15px;color:var(--cream);transition:.2s}.out:hover{background:var(--cream);color:var(--navy)}
+.out{border:1.5px solid rgba(255,255,255,.24);border-radius:999px;padding:7px 15px;color:var(--cream);transition:.2s}.out:hover{background:var(--sun);border-color:var(--sun);color:var(--deep)}
 .g{display:flex;gap:10px;align-items:center;justify-content:center;background:var(--cream);color:var(--navy);border-radius:999px;padding:11px 18px;font-weight:700;width:100%}.g svg{width:18px}
 main{display:flex;flex-direction:column;min-height:calc(100dvh - 66px)}
-.band{position:relative;overflow:hidden;color:var(--cream);padding:clamp(18px,4vw,44px) var(--pad) 80px}
-.band::after{content:"";position:absolute;right:-60px;top:-140px;width:380px;height:380px;border-radius:50%;box-shadow:0 0 0 44px rgba(255,255,255,.035),0 0 0 100px rgba(255,255,255,.025);pointer-events:none}
+.band{position:relative;overflow:hidden;background:var(--navy);color:var(--cream);padding:clamp(22px,4vw,46px) var(--pad) 86px}
+.band::after{content:"";position:absolute;right:-70px;top:-140px;width:390px;height:390px;border-radius:50%;box-shadow:0 0 0 44px rgba(255,106,26,.08),0 0 0 104px rgba(255,255,255,.03);pointer-events:none}
 .band>*{position:relative;z-index:1}
-.back{display:inline-block;color:var(--steel);font-weight:500;margin-bottom:16px;padding:4px 0}.back:hover{color:var(--cream)}
-.sheet{flex:1;background:var(--cream);margin-top:-40px;border-radius:40px 40px 0 0;position:relative;padding:48px var(--pad) 120px}
-.sheet::before{content:"";position:absolute;left:var(--pad);right:var(--pad);top:16px;border-top:2px dashed var(--line)}
+.back{display:inline-block;color:var(--steel);font-weight:600;margin-bottom:16px;padding:4px 0}.back:hover{color:var(--sun)}
+.sheet{flex:1;background:var(--cream);margin-top:-42px;border-radius:36px 36px 0 0;position:relative;padding:48px var(--pad) 120px}
+.sheet::before{content:"";position:absolute;left:var(--pad);right:var(--pad);top:18px;border-top:1.5px solid var(--line)}
 .top{margin-bottom:28px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:24px}
-.card{position:relative;display:flex;flex-direction:column;gap:6px;align-items:stretch;text-align:left;min-height:200px;background:var(--sand);color:var(--deep);border-radius:24px;padding:58px 22px 22px;cursor:pointer;transition:transform .3s cubic-bezier(.3,1.5,.5,1),box-shadow .3s;outline:2px dashed rgba(62,86,99,.22);outline-offset:-10px}
-.card:nth-child(3n+1){transform:rotate(-.8deg)}.card:nth-child(3n+2){transform:rotate(.7deg);--bg:var(--ice);background:var(--bg)}.card:nth-child(3n+3){--bg:var(--sun);background:var(--bg)}
-.card::before{content:"";position:absolute;top:20px;left:50%;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:var(--cream);box-shadow:0 0 0 4px var(--navy),inset 0 2px 4px rgba(39,57,67,.3)}
-.card::after{content:"Nr. " attr(data-n);position:absolute;left:22px;top:20px;font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--deep)}
-.card:hover{transform:translateY(-8px) rotate(-1.5deg);box-shadow:0 22px 44px rgba(39,57,67,.18)}
-.card h3{font-size:27px;line-height:1.02;overflow-wrap:anywhere}
-.card small{color:var(--deep);font-size:15px}
-.card .chip{align-self:flex-start;background:var(--cream);border:0;color:var(--deep);font-weight:700}
-.strap{display:block;margin-top:auto;height:10px;border-radius:99px;background:var(--cream);overflow:hidden}.strap i{display:block;height:100%;background:var(--navy);border-radius:99px}
-.card.add{background:none;border:2px dashed var(--line);justify-content:center;align-items:center;text-align:center;color:var(--mute);font-weight:700;padding:22px;transform:none;outline:0}
-.card.add::before,.card.add::after{display:none}.card.add:hover{border-color:var(--navy);color:var(--navy)}
-.card .del{position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:11px;display:grid;place-items:center;color:var(--mute);background:rgba(255,255,255,.65);opacity:0;transition:.2s;z-index:2}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px}
+.card{position:relative;display:flex;flex-direction:column;gap:8px;align-items:stretch;text-align:left;min-height:205px;background:var(--card-light);color:var(--deep);border:1.5px solid var(--line);border-radius:26px;padding:56px 22px 22px;cursor:pointer;transition:transform .25s cubic-bezier(.3,1.4,.5,1),box-shadow .25s,border-color .2s}
+.card:nth-child(3n+2){background:var(--card-mid)}
+.card:nth-child(3n+3){background:var(--card-accent);border-color:rgba(255,106,26,.35)}
+.card::before{content:"";position:absolute;top:21px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--cream);box-shadow:0 0 0 3px var(--sun)}
+.card::after{content:"NR. " attr(data-n);position:absolute;left:22px;top:19px;font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--mute)}
+.card:hover{transform:translateY(-6px);border-color:var(--sun);box-shadow:0 20px 40px rgba(23,25,28,.14)}
+.card h3{font-size:26px;line-height:1.05;overflow-wrap:anywhere}
+.card small{color:var(--mute);font-size:14px;font-weight:600}
+.card .chip{align-self:flex-start;background:var(--sun);border:0;color:var(--deep);font-weight:800}
+.strap{display:block;margin-top:auto;height:9px;border-radius:99px;background:rgba(23,25,28,.12);overflow:hidden}.strap i{display:block;height:100%;background:var(--sun);border-radius:99px}
+.card.add{background:var(--cream);border:2px dashed var(--steel);justify-content:center;align-items:center;text-align:center;color:var(--mute);font-weight:700;padding:22px}.card.add::before,.card.add::after{display:none}.card.add:hover{border-color:var(--sun);color:var(--navy);background:rgba(255,106,26,.05)}
+.card .del{position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:11px;display:grid;place-items:center;color:var(--mute);background:rgba(255,255,255,.78);opacity:0;transition:.2s;z-index:2}
 .card:hover .del,.card:focus-within .del,.card .del:focus-visible{opacity:1}
-.card .del:hover{background:#ff6b6b;color:var(--cream);transform:scale(1.06)}
+.card .del:hover{background:var(--sun);color:var(--deep);transform:scale(1.06)}
 @media(hover:none){.card .del{opacity:1}}
-.sy.slow::before{background:#ff9f43;animation:pulse 1s infinite}.sy.off::before{background:var(--steel)}
+.sy.slow::before{background:#fb923c;animation:pulse 1s infinite}.sy.off::before{background:var(--steel)}
 .title{display:block;width:100%;border:0;background:none;color:var(--cream);font-size:clamp(40px,7vw,92px);line-height:1;padding:0 0 6px;border-bottom:3px solid transparent;caret-color:var(--sun)}
-.title:hover{border-bottom-color:rgba(255,255,255,.25)}.title:focus{border-bottom-color:var(--sun);outline:0}
+.title:hover{border-bottom-color:rgba(255,255,255,.22)}.title:focus{border-bottom-color:var(--sun);outline:0}
 .meta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:20px 0;color:var(--ice)}
-.chip{border:1.5px solid rgba(255,255,255,.3);border-radius:99px;padding:2px 12px;font-size:14px}
+.chip{border:1.5px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);border-radius:99px;padding:3px 12px;font-size:13px;font-weight:700}
 .sy::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--steel);margin-right:8px}
-.sy.ok::before{background:var(--sun)}.sy.wait::before{background:var(--cream);animation:pulse 1s infinite}.sy.err::before{background:#ff6b6b}
+.sy.ok::before{background:var(--sun)}.sy.wait::before{background:var(--cream);animation:pulse 1s infinite}.sy.err::before{background:#ef4444}
 @keyframes pulse{50%{opacity:.25}}
-.meta button{text-decoration:underline;color:var(--sun)}
-.bar{height:16px;border-radius:99px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.3) 0 8px,transparent 8px 16px) center/100% 2px no-repeat}
+.meta button{text-decoration:underline;color:var(--sun);font-weight:700}
+.bar{height:14px;border-radius:99px;background:rgba(255,255,255,.14)}
 .bar b{position:relative;display:block;height:100%;background:var(--sun);border-radius:99px;transition:width .7s cubic-bezier(.3,.9,.3,1)}
-.bar b::after{content:"";position:absolute;right:-4px;top:50%;width:24px;height:24px;margin-top:-12px;border-radius:8px;background:var(--cream);border:4px solid var(--sun);box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.bar b::after{content:"";position:absolute;right:-4px;top:50%;width:22px;height:22px;margin-top:-11px;border-radius:8px;background:var(--cream);border:4px solid var(--sun);box-shadow:0 2px 8px rgba(0,0,0,.35)}
 .bar b[style*="width:0%"]::after,.bar b[style*="width: 0%"]::after{display:none}
-.in{max-width:900px}
+.in{max-width:920px}
 .tools{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-bottom:18px}
-.seg{display:flex;flex-wrap:wrap;background:var(--mist);border-radius:999px;padding:4px}
-.seg button{padding:7px 15px;border-radius:999px;font-size:14px;font-weight:500;color:var(--mute)}
+.seg{display:flex;flex-wrap:wrap;background:var(--card-light);border:1px solid var(--line);border-radius:999px;padding:4px}
+.seg button{padding:7px 15px;border-radius:999px;font-size:14px;font-weight:600;color:var(--mute)}
 .seg button.on{background:var(--navy);color:var(--cream)}
-.act{display:flex;gap:6px;flex-wrap:wrap}
-.act button{padding:8px 15px;border-radius:999px;border:1.5px solid var(--line);font-size:14px;font-weight:600;transition:.15s}
-.act button:hover{border-color:var(--navy);background:var(--mist)}
-#add{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;padding:8px;background:var(--mist);border-radius:20px}
-#add input,#add select{flex:1 1 150px;border:0;border-radius:14px;padding:12px 14px;background:var(--cream);min-width:0}
-#add input:focus,#add select:focus{outline:2px solid var(--navy)}
+.act{display:flex;gap:8px;flex-wrap:wrap}
+.act button{padding:8px 15px;border-radius:999px;border:1.5px solid var(--line);background:var(--card-light);color:var(--navy);font-size:14px;font-weight:700;transition:.15s}
+.act button:hover{border-color:var(--sun);background:#fff}
+#add{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;padding:8px;background:var(--card-light);border:1.5px solid var(--line);border-radius:20px}
+#add input,#add select{flex:1 1 150px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:#fff;min-width:0;color:var(--deep)}
+#add input:focus,#add select:focus{outline:2px solid var(--sun);border-color:var(--sun)}
 .pri{background:var(--sun);color:var(--deep);border-radius:14px;padding:13px 22px;font-weight:800;transition:.15s}
-.pri:hover{filter:brightness(1.08)}
+.pri:hover{filter:brightness(1.06)}
 main ul{list-style:none;padding:0}
-li{display:flex;align-items:center;gap:12px;padding:14px 12px;margin:0 -12px;border-radius:14px;transition:background .15s}
-li+li{box-shadow:0 -1.5px 0 var(--mist)}
-li:hover{background:rgba(201,233,255,.4)}
+li{display:flex;align-items:center;gap:12px;padding:14px 14px;margin:0 0 8px;border-radius:16px;background:#fff;border:1px solid var(--line);transition:background .15s,border-color .15s}
+li:hover{border-color:var(--sun);background:#fafafa}
 li[draggable=true]{cursor:grab}
 li[draggable=true]::before{content:"⋮⋮";font-size:13px;letter-spacing:-4px;color:var(--steel);opacity:0;width:8px;margin-right:-6px;transition:.15s}
 li[draggable=true]:hover::before{opacity:1}
-.ck{flex:none;width:30px;height:30px;border-radius:10px;border:2.5px solid var(--navy);display:grid;place-items:center;transition:.2s;background:var(--cream)}
+.ck{flex:none;width:30px;height:30px;border-radius:10px;border:2.5px solid var(--navy);display:grid;place-items:center;transition:.2s;background:#fff}
 .ck.on{background:var(--sun);border-color:var(--sun);color:var(--deep)}
 .ck.on::after{content:"✓";font-weight:900;font-size:17px;animation:pop .3s cubic-bezier(.3,1.6,.5,1)}
 @keyframes pop{from{transform:scale(.2)}to{transform:scale(1)}}
-.t{flex:1;font-size:18px;font-weight:500;background:linear-gradient(currentColor,currentColor) 0 55%/0 2px no-repeat;transition:background-size .3s,color .3s}
+.t{flex:1;font-size:18px;font-weight:600;background:linear-gradient(currentColor,currentColor) 0 55%/0 2px no-repeat;transition:background-size .3s,color .3s}
 .t.x{background-size:100% 2px;color:var(--done)}
-li em{font-style:normal;color:var(--mute);font-size:13px;background:var(--mist);padding:2px 10px;border-radius:99px;white-space:nowrap}
-li em.t0{background:var(--ice);color:var(--deep)}li em.t1{background:var(--sun);color:var(--deep)}li em.t2{background:var(--sand);color:var(--deep)}
-li em.bag-tag{background:var(--navy);color:var(--cream);font-weight:600}
-.rm{color:var(--done);font-size:22px;line-height:1;padding:4px 9px;border-radius:9px}.rm:hover{background:var(--cream);color:var(--navy)}
-.grp{display:flex;justify-content:space-between;align-items:baseline;margin:30px 0 2px}
-.grp h3{font-size:20px}.grp small{color:var(--mute);font-variant-numeric:tabular-nums;font-weight:700}
+li em{font-style:normal;color:var(--mute);font-size:13px;font-weight:700;background:var(--card-light);padding:2px 10px;border-radius:99px;white-space:nowrap}
+li em.t0{background:var(--card-light);color:var(--navy)}li em.t1{background:var(--card-accent);color:var(--deep)}li em.t2{background:var(--card-mid);color:var(--deep)}
+li em.bag-tag{background:var(--navy);color:var(--cream);font-weight:700}
+.rm{color:var(--done);font-size:22px;line-height:1;padding:4px 9px;border-radius:9px}.rm:hover{background:var(--card-accent);color:var(--sun)}
+.grp{display:flex;justify-content:space-between;align-items:baseline;margin:28px 0 8px}
+.grp h3{font-size:20px}.grp small{color:var(--mute);font-variant-numeric:tabular-nums;font-weight:800}
 
 /* Neue moderne Floating-Navigation mit Animationen */
-#pw-nav{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:10;display:flex;align-items:center;gap:4px;background:rgba(39,57,67,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1.5px solid rgba(255,255,255,.16);border-radius:999px;padding:6px;box-shadow:0 16px 40px rgba(15,24,30,.38);max-width:calc(100vw - 20px)}
+#pw-nav{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:10;display:flex;align-items:center;gap:4px;background:rgba(28,30,34,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1.5px solid rgba(255,255,255,.14);border-radius:999px;padding:6px;box-shadow:0 16px 40px rgba(10,12,15,.42);max-width:calc(100vw - 20px)}
 #pw-nav button{position:relative;display:flex;align-items:center;gap:7px;padding:10px 15px;border-radius:999px;color:var(--ice);font-size:14px;font-weight:700;transition:transform .22s cubic-bezier(.3,1.5,.5,1),background .25s,color .25s;white-space:nowrap}
 #pw-nav button svg{width:18px;height:18px;flex:none;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
-#pw-nav button:hover{color:var(--cream);transform:translateY(-2px)}
-#pw-nav button.on{background:var(--sun);color:var(--deep);box-shadow:0 6px 18px rgba(0,0,0,.22)}
+#pw-nav button:hover{color:var(--sun);transform:translateY(-2px)}
+#pw-nav button.on{background:var(--sun);color:var(--deep);box-shadow:0 6px 18px rgba(255,106,26,.32)}
 #pw-nav button.on svg{transform:scale(1.12) rotate(-4deg)}
 @media(max-width:640px){
   #pw-nav{width:calc(100vw - 18px);justify-content:space-around;padding:5px 4px}
@@ -126,30 +186,31 @@ li em.bag-tag{background:var(--navy);color:var(--cream);font-weight:600}
 
 /* Dashboard, Hub & Profil Komponenten */
 .pw-grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:22px}
-.pw-box{background:white;border:1.5px solid var(--line);border-radius:24px;padding:20px;box-shadow:0 8px 24px rgba(39,57,67,.05);transition:transform .2s}
-.pw-box:hover{transform:translateY(-2px)}
+.pw-box{background:#fff;border:1.5px solid var(--line);border-radius:24px;padding:20px;box-shadow:0 8px 24px rgba(23,25,28,.05);transition:transform .2s,border-color .2s}
+.pw-box:hover{transform:translateY(-2px);border-color:rgba(255,106,26,.45)}
 .pw-box h3{font-size:21px;margin-bottom:6px;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .pw-ring-wrap{display:flex;align-items:center;gap:16px}
-.pw-ring{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:16px;color:var(--deep);flex:none}
+.pw-ring{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:16px;color:var(--deep);flex:none;position:relative}
+.pw-ring::after{content:"";position:absolute;inset:7px;border-radius:50%;background:#fff;z-index:0}
+.pw-ring span{position:relative;z-index:1}
 .pw-pill-row{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
-.pw-pill{border:1.5px solid var(--line);background:var(--cream);color:var(--navy);border-radius:999px;padding:6px 13px;font-size:13px;font-weight:700;transition:.15s}
-.pw-pill.on{background:var(--navy);color:var(--cream);border-color:var(--navy)}
-.pw-xpbar{height:12px;border-radius:999px;background:var(--mist);overflow:hidden;margin:10px 0 6px}
+.pw-pill{border:1.5px solid var(--line);background:var(--card-light);color:var(--navy);border-radius:999px;padding:6px 13px;font-size:13px;font-weight:700;transition:.15s}
+.pw-pill:hover{border-color:var(--sun)}
+.pw-pill.on{background:var(--sun);color:var(--deep);border-color:var(--sun)}
+.pw-xpbar{height:12px;border-radius:999px;background:var(--card-light);overflow:hidden;margin:10px 0 6px}
 .pw-xpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--navy),var(--sun));border-radius:999px;transition:width .5s ease}
 .pw-streak-days{display:flex;gap:6px;margin-top:10px}
-.pw-streak-days span{flex:1;text-align:center;padding:6px 0;border-radius:10px;font-size:12px;font-weight:800;background:var(--mist);color:var(--mute)}
+.pw-streak-days span{flex:1;text-align:center;padding:6px 0;border-radius:10px;font-size:12px;font-weight:800;background:var(--card-light);color:var(--mute)}
 .pw-streak-days span.on{background:var(--sun);color:var(--deep)}
-.pw-theme-dot{width:32px;height:32px;border-radius:50%;border:3px solid white;box-shadow:0 0 0 2px var(--line);transition:.2s}
-.pw-theme-dot.on{box-shadow:0 0 0 3px var(--navy);transform:scale(1.1)}
-.pw-flight-banner{background:var(--deep);color:var(--cream);border-radius:20px;padding:18px;margin-bottom:18px;border:2px solid var(--sun)}
+.pw-flight-banner{background:var(--navy);color:var(--cream);border-radius:20px;padding:18px;margin-bottom:18px;border:2px solid var(--sun)}
 .pw-flight-banner h4{font-size:18px;color:var(--sun);margin-bottom:6px}
 .pw-timeline{border-left:3px solid var(--sun);padding-left:16px;margin:12px 0 12px 8px;display:flex;flex-direction:column;gap:14px}
-.pw-tl-item{position:relative;background:white;border:1.5px solid var(--line);border-radius:18px;padding:15px}
-.pw-tl-item::before{content:"";position:absolute;left:-24px;top:20px;width:13px;height:13px;border-radius:50%;background:var(--navy);border:3px solid var(--sun)}
+.pw-tl-item{position:relative;background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:15px}
+.pw-tl-item::before{content:"";position:absolute;left:-24px;top:20px;width:13px;height:13px;border-radius:50%;background:var(--sun);border:3px solid #fff;box-shadow:0 0 0 2px var(--sun)}
 
 #land{position:fixed;inset:0;z-index:20;background:var(--navy);color:var(--cream);display:grid;grid-template-columns:1.15fr .85fr;align-items:center;gap:4vw;padding:6vw 8vw;overflow:hidden}
 #land[hidden]{display:none}
-#land::before{content:"";position:absolute;right:-120px;top:-160px;width:460px;height:460px;border-radius:50%;box-shadow:0 0 0 50px rgba(255,248,238,.035),0 0 0 120px rgba(255,248,238,.025);pointer-events:none}
+#land::before{content:"";position:absolute;right:-120px;top:-160px;width:460px;height:460px;border-radius:50%;box-shadow:0 0 0 50px rgba(255,106,26,.09),0 0 0 120px rgba(255,255,255,.03);pointer-events:none}
 #land h1{font-size:clamp(52px,8.6vw,132px);line-height:.94;max-width:11ch}
 .lead{max-width:40ch;margin:24px 0 34px;color:var(--ice);font-size:18px}
 #land .g{display:inline-flex;width:100%;background:var(--sun);color:var(--deep);padding:15px 28px;font-size:17px}
@@ -157,33 +218,33 @@ li em.bag-tag{background:var(--navy);color:var(--cream);font-weight:600}
 .authsep{display:flex;align-items:center;gap:12px;color:var(--steel);font-size:13px;text-transform:uppercase;letter-spacing:.08em}
 .authsep::before,.authsep::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.16)}
 .authform{display:flex;flex-direction:column;gap:10px}
-.authform input{width:100%;border:1.5px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:var(--cream);border-radius:14px;padding:13px 16px;font-size:16px;transition:.15s}
+.authform input{width:100%;border:1.5px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:var(--cream);border-radius:14px;padding:13px 16px;font-size:16px;transition:.15s}
 .authform input::placeholder{color:var(--steel)}
-.authform input:focus{outline:0;border-color:var(--sun);background:rgba(255,255,255,.13)}
+.authform input:focus{outline:0;border-color:var(--sun);background:rgba(255,255,255,.11)}
 .authrow{display:flex;gap:8px}
 .authrow button{flex:1;border-radius:14px;padding:13px 16px;font-weight:700;font-size:15px;transition:.15s}
-.authrow .sub{background:var(--cream);color:var(--navy)}.authrow .sub:hover{filter:brightness(1.06)}
-.authrow .reg{border:1.5px solid rgba(255,255,255,.3);color:var(--cream)}.authrow .reg:hover{background:rgba(255,255,255,.12)}
+.authrow .sub{background:var(--cream);color:var(--navy)}.authrow .sub:hover{background:#fff}
+.authrow .reg{border:1.5px solid rgba(255,255,255,.26);color:var(--cream)}.authrow .reg:hover{background:rgba(255,255,255,.1)}
 .hang{justify-self:center;width:min(310px,82vw);position:relative}
-.tag{width:100%;background:var(--cream);color:var(--navy);border-radius:22px;padding:58px 24px 20px;position:relative;transform:rotate(5deg);transform-origin:50% -100px;will-change:transform;box-shadow:0 30px 60px rgba(0,0,0,.35)}
-.tag::before{content:"";position:absolute;left:0;right:0;top:0;height:12px;border-radius:22px 22px 0 0;background:linear-gradient(90deg,var(--ice) 0 33%,var(--sun) 33% 66%,var(--sand) 66%)}
-.tag::after{content:"";display:block;height:26px;margin-top:14px;opacity:.5;background:repeating-linear-gradient(90deg,var(--navy) 0 2px,transparent 2px 5px,var(--navy) 5px 6px,transparent 6px 9px,var(--navy) 9px 12px,transparent 12px 14px)}
+.tag{width:100%;background:var(--cream);color:var(--navy);border-radius:22px;padding:58px 24px 20px;position:relative;transform:rotate(5deg);transform-origin:50% -100px;will-change:transform;box-shadow:0 30px 60px rgba(0,0,0,.45)}
+.tag::before{content:"";position:absolute;left:0;right:0;top:0;height:12px;border-radius:22px 22px 0 0;background:linear-gradient(90deg,var(--sun) 0 55%,var(--sand) 55%)}
+.tag::after{content:"";display:block;height:26px;margin-top:14px;opacity:.45;background:repeating-linear-gradient(90deg,var(--navy) 0 2px,transparent 2px 5px,var(--navy) 5px 6px,transparent 6px 9px,var(--navy) 9px 12px,transparent 12px 14px)}
 .hole{position:absolute;top:20px;left:50%;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:var(--navy);box-shadow:0 0 0 5px var(--sun)}
 .rope{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .tag h2{font-size:19px;margin-bottom:8px}
-.tag p{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1.5px solid var(--mist);cursor:pointer;font-weight:500;user-select:none}
+.tag p{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1.5px solid var(--line);cursor:pointer;font-weight:600;user-select:none}
 .tag p::before{content:"";flex:none;width:22px;height:22px;border-radius:7px;border:2.5px solid var(--navy);display:grid;place-items:center;font-size:14px;font-weight:900;line-height:1}
 .tag p.on{color:var(--done);text-decoration:line-through}
 .tag p.on::before{content:"✓";background:var(--sun);border-color:var(--sun);color:var(--deep)}
-#toast{position:fixed;left:50%;bottom:92px;transform:translate(-50%,180px);background:var(--deep);color:var(--ice);padding:12px 22px;border-radius:18px;max-width:min(92vw,520px);text-align:center;transition:.3s;z-index:40;box-shadow:0 12px 30px rgba(0,0,0,.3)}
+#toast{position:fixed;left:50%;bottom:92px;transform:translate(-50%,180px);background:var(--deep);color:var(--cream);border:1.5px solid var(--sun);padding:12px 22px;border-radius:18px;max-width:min(92vw,520px);text-align:center;transition:.3s;z-index:40;box-shadow:0 12px 30px rgba(0,0,0,.35)}
 #toast.on{transform:translate(-50%,0)}
 ::selection{background:var(--sun);color:var(--deep)}
 button:active{transform:scale(.97)}
-.hi{color:var(--ice);font-weight:500;margin-bottom:4px}
-.band>.stamp{position:absolute;right:var(--pad);top:34px;border:3px solid var(--ice);color:var(--ice);border-radius:14px;padding:4px 16px;font-weight:800;font-stretch:85%;font-size:24px;transform:rotate(-9deg);animation:stamp .55s cubic-bezier(.2,1.6,.4,1) both;box-shadow:inset 0 0 0 2px rgba(201,233,255,.3)}
+.hi{color:var(--sun);font-weight:700;margin-bottom:4px}
+.band>.stamp{position:absolute;right:var(--pad);top:34px;border:3px solid var(--sun);color:var(--sun);border-radius:14px;padding:4px 16px;font-weight:800;font-stretch:85%;font-size:24px;transform:rotate(-9deg);animation:stamp .55s cubic-bezier(.2,1.6,.4,1) both;box-shadow:inset 0 0 0 2px rgba(255,106,26,.22)}
 @keyframes stamp{from{transform:rotate(-9deg) scale(2.4);opacity:0}to{transform:rotate(-9deg) scale(1);opacity:1}}
 .seg::-webkit-scrollbar,.act::-webkit-scrollbar{display:none}
-#bar :focus-visible,.band :focus-visible,#land :focus-visible{outline-color:var(--ice)}
+#bar :focus-visible,.band :focus-visible,#land :focus-visible{outline-color:var(--sun)}
 
 @media(max-width:820px){
 .who span{display:none}
@@ -195,13 +256,13 @@ button:active{transform:scale(.97)}
 .card{min-height:170px;padding:50px 16px 16px;border-radius:20px}.card h3{font-size:20px}.card::after{left:16px;top:18px}
 .tools{flex-direction:column;gap:10px;overflow:hidden}
 .seg,.act{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -18px;padding:0 18px;gap:6px;width:calc(100% + 36px);max-width:100vw}
-.seg{background:none}.seg button,.act button{flex:none;white-space:nowrap;padding:9px 16px}.seg button{background:var(--mist)}.seg button.on{background:var(--navy)}
-#add{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:9;background:var(--cream);box-shadow:0 14px 40px rgba(24,36,43,.35),0 0 0 1.5px var(--line);border-radius:24px;padding:8px;flex-wrap:wrap;align-items:center;margin:0}
+.seg{background:none}.seg button,.act button{flex:none;white-space:nowrap;padding:9px 16px}.seg button{background:var(--card-light)}.seg button.on{background:var(--navy)}
+#add{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:9;background:#fff;box-shadow:0 14px 40px rgba(23,25,28,.28),0 0 0 1.5px var(--line);border-radius:24px;padding:8px;flex-wrap:wrap;align-items:center;margin:0}
 .lb{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--navy);color:var(--cream);flex:none}
-#add input[name=t]{background:var(--mist);padding:12px 14px;flex:1 1 0;min-width:0}
-#add select{order:3;flex:1 1 46%;min-width:0;border:1.5px solid var(--line);border-radius:12px;padding:10px;background:var(--cream);font-size:14px}
+#add input[name=t]{background:var(--card-light);padding:12px 14px;flex:1 1 0;min-width:0}
+#add select{order:3;flex:1 1 46%;min-width:0;border:1.5px solid var(--line);border-radius:12px;padding:10px;background:#fff;font-size:14px}
 .pri{flex:none}#add .pri{width:44px;height:44px;padding:0;display:grid;place-items:center}#add .pri b{display:block;font-size:26px;line-height:1}#add .pri span{display:none}
-li{min-height:60px;padding:12px 10px;margin:0 -10px}
+li{min-height:60px;padding:12px 10px}
 li[draggable=true]::before{display:none}
 .ck{width:32px;height:32px}.rm{font-size:26px;padding:6px 12px}
 #toast{bottom:calc(148px + env(safe-area-inset-bottom))}
@@ -216,24 +277,14 @@ li[draggable=true]::before{display:none}
 @media print{#bar,#pw-nav,.back,.top,.tools,#add,.rm,.bar,.chip,.meta button,#toast{display:none}html,body,main{background:var(--cream);padding:0}.band{color:#000;padding:0 0 12px}.band::after,.sheet::before{display:none}.title{color:#000;font-size:34px}.meta{color:#000}.sheet{margin:0;padding:0;border-radius:0}.ck,.ck.on{border-color:#000}.ck.on{background:var(--cream);color:#000}.t.x{color:#000}li{break-inside:avoid}li:hover{background:none}}
 @media(prefers-reduced-motion:reduce){.card,.card:hover,#pw-nav button{transition:none}.sy::before,.stamp{animation:none}}
 
-#scan-modal[hidden]{display:none}#scan-modal{position:fixed;inset:0;z-index:25;background:rgba(20,31,37,.72);display:grid;place-items:center;padding:18px}
-.scan-dialog{width:min(100%,620px);max-height:min(90dvh,850px);overflow:auto;background:var(--cream);color:var(--navy);border-radius:26px;padding:24px;box-shadow:0 24px 80px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:10px}
-.scan-dialog h2{font-size:28px}.scan-help{color:var(--mute);font-size:14px}.scan-dialog label{font-weight:700;margin-top:8px}.scan-dialog input,.scan-dialog textarea{width:100%;border:1.5px solid var(--line);border-radius:13px;background:#fff;padding:12px;color:var(--deep);font:inherit}.scan-dialog textarea{resize:vertical;min-height:180px;line-height:1.55}.scan-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:8px}.scan-actions>button:not(.pri){border:1.5px solid var(--line);border-radius:14px;padding:12px 18px}
-.scan-preview-wrap{display:grid;grid-template-columns:104px 1fr;gap:14px;align-items:center;background:var(--mist);border:1px solid var(--line);border-radius:16px;padding:10px;margin:4px 0 8px}
+#scan-modal[hidden]{display:none}#scan-modal{position:fixed;inset:0;z-index:25;background:rgba(15,17,20,.76);display:grid;place-items:center;padding:18px}
+.scan-dialog{width:min(100%,620px);max-height:min(90dvh,850px);overflow:auto;background:var(--cream);color:var(--navy);border-radius:26px;padding:24px;box-shadow:0 24px 80px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:10px}
+.scan-dialog h2{font-size:28px}.scan-help{color:var(--mute);font-size:14px}.scan-dialog label{font-weight:700;margin-top:8px}.scan-dialog input,.scan-dialog textarea{width:100%;border:1.5px solid var(--line);border-radius:13px;background:#fff;padding:12px;color:var(--deep);font:inherit}.scan-dialog textarea{resize:vertical;min-height:180px;line-height:1.55}.scan-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:8px}.scan-actions>button:not(.pri){border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:12px 18px}
+.scan-preview-wrap{display:grid;grid-template-columns:104px 1fr;gap:14px;align-items:center;background:var(--card-light);border:1px solid var(--line);border-radius:16px;padding:10px;margin:4px 0 8px}
 #scan-preview{width:104px;height:112px;object-fit:contain;background:#fff;border-radius:10px;border:1px solid var(--line)}
 .scan-preview-wrap strong,.scan-preview-wrap span{display:block}.scan-preview-wrap strong{font-size:14px}.scan-preview-wrap span{font-size:12px;color:var(--mute);margin-top:3px}
-.scan-progress{height:7px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:9px}.scan-progress i{display:block;width:0;height:100%;background:linear-gradient(90deg,var(--ice),var(--sun));border-radius:99px;transition:width .2s}
+.scan-progress{height:7px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:9px}.scan-progress i{display:block;width:0;height:100%;background:linear-gradient(90deg,var(--navy),var(--sun));border-radius:99px;transition:width .2s}
 #scan-create:disabled{opacity:.45;cursor:wait}
-/* Einheitliche Fortschrittsanzeige für längere Aufgaben */
-#pw-task[hidden]{display:none}
-#pw-task{position:fixed;z-index:60;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(620px,calc(100vw - 24px));padding:14px 16px;background:var(--cream);color:var(--deep);border:1.5px solid var(--line);border-radius:18px;box-shadow:0 16px 48px rgba(0,0,0,.28)}
-#pw-task strong{display:block;font-size:15px;margin-bottom:2px}
-#pw-task small{display:block;color:var(--mute);font-size:13px}
-.pw-task-track{height:8px;margin-top:10px;border-radius:99px;background:var(--sand);overflow:hidden}
-.pw-task-fill{height:100%;width:0;background:linear-gradient(90deg,var(--navy),var(--sun));border-radius:99px;transition:width .25s ease}
-#pw-task.indeterminate .pw-task-fill{width:34%!important;animation:pw-task-move 1.15s ease-in-out infinite}
-@keyframes pw-task-move{from{transform:translateX(-110%)}to{transform:translateX(310%)}}
-#scan-progress.indeterminate i{width:34%!important;animation:pw-task-move 1.15s ease-in-out infinite}
 
 .admin-nav{border:1.5px solid var(--sun);color:var(--sun);border-radius:999px;padding:7px 13px;font-weight:700}
 .admin-nav:hover{background:var(--sun);color:var(--deep)}
@@ -241,34 +292,34 @@ li[draggable=true]::before{display:none}
 .admin-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
 .admin-head h2{font-size:clamp(28px,5vw,42px)}
 .admin-tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 0 14px;margin-bottom:12px}
-.admin-tabs button{white-space:nowrap;border:1px solid var(--line);border-radius:999px;padding:9px 15px}
-.admin-tabs button.on{background:var(--navy);color:var(--cream)}
-.admin-panel{background:white;border:1px solid var(--line);border-radius:20px;padding:18px;overflow:auto}
+.admin-tabs button{white-space:nowrap;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:9px 15px;font-weight:700}
+.admin-tabs button.on{background:var(--sun);border-color:var(--sun);color:var(--deep)}
+.admin-panel{background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:18px;overflow:auto}
 .admin-table{width:100%;border-collapse:collapse;min-width:560px}.admin-table th,.admin-table td{text-align:left;padding:11px 9px;border-bottom:1px solid var(--line);vertical-align:middle}
 .admin-table th{font-size:13px;color:var(--mute)}
-.admin-table button,.admin-action{border:1px solid var(--line);border-radius:999px;padding:6px 11px;margin:2px}
-.admin-danger{color:#a33;border-color:#e6b8b8!important}
-.admin-form{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 16px}.admin-form input{border:1px solid var(--line);border-radius:12px;padding:11px;min-width:180px;flex:1}
-.admin-stat{background:var(--mist);padding:16px;border-radius:16px;min-width:130px;flex:1}.admin-stat strong{font-size:28px;display:block}
+.admin-table button,.admin-action{border:1.5px solid var(--line);background:var(--card-light);border-radius:999px;padding:6px 11px;margin:2px;font-weight:700}
+.admin-danger{color:#b91c1c;border-color:#fca5a5!important;background:#fef2f2!important}
+.admin-form{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 16px}.admin-form input{border:1.5px solid var(--line);border-radius:12px;padding:11px;min-width:180px;flex:1;background:#fff}
+.admin-stat{background:var(--card-light);border:1px solid var(--line);padding:16px;border-radius:16px;min-width:130px;flex:1}.admin-stat strong{font-size:28px;display:block;color:var(--sun)}
 .admin-stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
 .admin-note{color:var(--mute);font-size:14px;margin:8px 0}
 
 /* Packwerk Plus Modals */
-.pw-modal[hidden]{display:none}.pw-modal{position:fixed;inset:0;z-index:30;background:rgba(20,31,37,.76);display:grid;place-items:center;padding:14px}
-.pw-dialog{width:min(100%,740px);max-height:88dvh;overflow:auto;background:var(--cream);color:var(--navy);border-radius:24px;padding:22px;box-shadow:0 24px 80px #0005}
+.pw-modal[hidden]{display:none}.pw-modal{position:fixed;inset:0;z-index:30;background:rgba(15,17,20,.78);display:grid;place-items:center;padding:14px}
+.pw-dialog{width:min(100%,740px);max-height:88dvh;overflow:auto;background:var(--cream);color:var(--navy);border-radius:24px;padding:22px;box-shadow:0 24px 80px rgba(0,0,0,.4)}
 .pw-dialog h2{font-size:clamp(24px,5vw,34px);margin-bottom:8px}.pw-dialog p{color:var(--mute);margin:5px 0 12px}
 .pw-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
 .pw-fields label{display:flex;flex-direction:column;gap:5px;font-weight:700;font-size:14px}
-.pw-fields input,.pw-fields select,.pw-fields textarea,.pw-dialog input,.pw-dialog select,.pw-dialog textarea{min-width:0;width:100%;border:1.5px solid var(--line);border-radius:12px;padding:11px;background:white;color:var(--deep);font:inherit}
+.pw-fields input,.pw-fields select,.pw-fields textarea,.pw-dialog input,.pw-dialog select,.pw-dialog textarea{min-width:0;width:100%;border:1.5px solid var(--line);border-radius:12px;padding:11px;background:#fff;color:var(--deep);font:inherit}
 .pw-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:16px}
-.pw-actions button,.pw-chip{border:1.5px solid var(--line);border-radius:999px;padding:9px 14px;font-weight:700}
+.pw-actions button,.pw-chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:9px 14px;font-weight:700}
 .pw-actions .pri{border:0;border-radius:12px}
-.pw-result{white-space:pre-wrap;background:var(--mist);border-radius:14px;padding:13px;margin:10px 0;max-height:36vh;overflow:auto}
+.pw-result{white-space:pre-wrap;background:var(--card-light);border:1px solid var(--line);border-radius:14px;padding:13px;margin:10px 0;max-height:36vh;overflow:auto}
 .pw-statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0}
-.pw-stat{background:var(--mist);border-radius:16px;padding:14px}.pw-stat strong{font-size:28px;display:block}
+.pw-stat{background:var(--card-light);border:1px solid var(--line);border-radius:16px;padding:14px}.pw-stat strong{font-size:28px;display:block;color:var(--sun)}
 .pw-invrow{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
 .pw-invrow span{flex:1}.pw-muted{font-size:13px;color:var(--mute)}
-.pw-weather{background:var(--ice);border-radius:16px;padding:13px;margin:10px 0;color:var(--deep)}
+.pw-weather{background:var(--card-accent);border:1px solid rgba(255,106,26,.35);border-radius:16px;padding:13px;margin:10px 0;color:var(--deep)}
 @media(max-width:600px){.pw-dialog{padding:16px}.pw-fields{grid-template-columns:1fr}}
 </style></head>
 <body>
@@ -287,7 +338,7 @@ li[draggable=true]::before{display:none}
       </div>
     </form>
   </div></div>
-<div class="hang"><div class="tag" id="tag"><i class="hole"></i><h2>Wochenende am Meer</h2><p class="on">Reisepass</p><p class="on">Ladekabel</p><p>Sonnencreme</p><p>Badesachen</p></div><svg class="rope" aria-hidden="true"><path id="r1" fill="none" stroke="#E9DFCF" stroke-width="4" stroke-linecap="round"/><path id="r2" fill="none" stroke="#3E5663" stroke-opacity=".35" stroke-width="4" stroke-dasharray="3 6"/><circle id="nail" r="6" fill="#E9DFCF"/></svg></div>
+<div class="hang"><div class="tag" id="tag"><i class="hole"></i><h2>Wochenende am Meer</h2><p class="on">Reisepass</p><p class="on">Ladekabel</p><p>Sonnencreme</p><p>Badesachen</p></div><svg class="rope" aria-hidden="true"><path id="r1" fill="none" stroke="#D4D7DD" stroke-width="4" stroke-linecap="round"/><path id="r2" fill="none" stroke="#FF6A1A" stroke-opacity=".45" stroke-width="4" stroke-dasharray="3 6"/><circle id="nail" r="6" fill="#FF6A1A"/></svg></div>
 </section>
 <header id="bar"></header>
 <main id="main"></main>
@@ -299,7 +350,7 @@ li[draggable=true]::before{display:none}
   <form id="scan-review-form" class="scan-dialog">
     <h2 id="scan-title">Erkannte Packliste</h2>
     <p class="scan-help">Die KI liest das Foto direkt – auch Handschrift. Prüfe das Ergebnis vor dem Erstellen.</p>
-    <div class="scan-preview-wrap"><img id="scan-preview" alt="Vorschau des gescannten Blatts"><div><strong id="scan-status">Bild wird vorbereitet …</strong><span id="scan-detail">Bitte einen Moment warten.</span><div class="scan-progress" id="scan-progress"><i id="scan-progress-fill"></i></div></div></div>
+    <div class="scan-preview-wrap"><img id="scan-preview" alt="Vorschau des gescannten Blatts"><div><strong id="scan-status">Bild wird vorbereitet …</strong><span id="scan-detail">Bitte einen Moment warten.</span><div class="scan-progress"><i id="scan-progress-fill"></i></div></div></div>
     <label for="scan-list-title">Listenname</label>
     <input id="scan-list-title" name="title" required value="Gescannte Packliste">
     <label for="scan-text">Erkannte Einträge</label>
@@ -309,7 +360,6 @@ li[draggable=true]::before{display:none}
   </form>
 </div>
 <div id="toast"></div>
-<div id="pw-task" hidden role="status" aria-live="polite" aria-atomic="true"><strong id="pw-task-title">Packwerk arbeitet …</strong><small id="pw-task-detail">Bitte warten.</small><div class="pw-task-track"><div class="pw-task-fill" id="pw-task-fill"></div></div></div>
 
 <div id="pw-modal" class="pw-modal" hidden role="dialog" aria-modal="true" aria-labelledby="pw-title">
   <section class="pw-dialog">
@@ -347,30 +397,7 @@ function setSync(v){sync=v;clearTimeout(wd);
   document.querySelectorAll('.sy').forEach(e=>{e.className='chip sy '+v;e.textContent=SY[v]})}
 const L=()=>lists.find(l=>l.id===cur);
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t.h);t.h=setTimeout(()=>t.classList.remove('on'),Math.max(2600,m.length*70))};
-let pwTaskTimer=null;
-function taskStart(title,detail='Bitte warten …'){
-  clearTimeout(pwTaskTimer);const box=$('#pw-task');if(!box)return;
-  $('#pw-task-title').textContent=title;$('#pw-task-detail').textContent=detail;
-  box.hidden=false;box.classList.add('indeterminate');$('#pw-task-fill').style.width='34%';
-}
-function taskStep(detail,progress=null){
-  const box=$('#pw-task');if(!box||box.hidden)return;
-  $('#pw-task-detail').textContent=detail;
-  if(progress===null){box.classList.add('indeterminate');$('#pw-task-fill').style.width='34%'}
-  else{box.classList.remove('indeterminate');$('#pw-task-fill').style.width=Math.max(0,Math.min(100,progress))+'%'}
-}
-function taskEnd(detail='Abgeschlossen'){
-  const box=$('#pw-task');if(!box||box.hidden)return;
-  box.classList.remove('indeterminate');$('#pw-task-detail').textContent=detail;$('#pw-task-fill').style.width='100%';
-  clearTimeout(pwTaskTimer);pwTaskTimer=setTimeout(()=>{box.hidden=true},1100);
-}
-function taskFail(detail){
-  const box=$('#pw-task');if(!box||box.hidden)return;
-  box.classList.remove('indeterminate');$('#pw-task-title').textContent='Vorgang fehlgeschlagen';$('#pw-task-detail').textContent=String(detail||'Unbekannter Fehler').slice(0,220);$('#pw-task-fill').style.width='100%';
-  clearTimeout(pwTaskTimer);pwTaskTimer=setTimeout(()=>{box.hidden=true},4200);
-}
 
-// Profil, XP & Streaks verwalten
 function loadProfileMeta(){
   try{
     const saved=JSON.parse(localStorage.getItem('packwerk_profile_meta')||'{}');
@@ -388,7 +415,7 @@ function saveProfileMeta(){
 function awardXP(points,reason=''){
   profileMeta.xp=(profileMeta.xp||0)+points;
   const today=new Date().toISOString().slice(0,10);
-  const dow=(new Date().getDay()+6)%7; // Mo=0 .. So=6
+  const dow=(new Date().getDay()+6)%7;
   if(!Array.isArray(profileMeta.activeWeek)||profileMeta.activeWeek.length!==7)profileMeta.activeWeek=[0,0,0,0,0,0,0];
   profileMeta.activeWeek[dow]=1;
   if(profileMeta.lastActiveDay!==today){
@@ -422,9 +449,9 @@ function calcSmartPackScore(l){
   const d=l.items.filter(i=>i.done).length;
   const catCount=l.items.filter(i=>i.c).length;
   const bagCount=l.items.filter(i=>i.bag).length;
-  let score=Math.round((d/n)*55); // bis 55 Pkt Fortschritt
-  score+=Math.round((catCount/n)*20); // bis 20 Pkt Kategorisierung
-  score+=(l.bags&&l.bags.length?10:Math.round((bagCount/n)*10)); // bis 10 Pkt Gepäckstruktur
+  let score=Math.round((d/n)*55);
+  score+=Math.round((catCount/n)*20);
+  score+=(l.bags&&l.bags.length?10:Math.round((bagCount/n)*10));
   if(l.trip?.destination||l.trip?.startDate)score+=8;
   if((l.emergencyContacts||[]).length>0)score+=7;
   return Math.min(100,score);
@@ -455,7 +482,7 @@ const sorted=l=>{
   return a;
 };
 
-const LOGO='<svg viewBox="0 0 32 32"><path fill="#FFF8EE" d="M16 1l13 6v20a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7z"/><circle cx="16" cy="9" r="3" style="fill:var(--sun)"/></svg>';
+const LOGO='<svg viewBox="0 0 32 32"><path fill="#F3F4F6" d="M16 1l13 6v20a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7z"/><circle cx="16" cy="9" r="3" style="fill:var(--sun)"/></svg>';
 const ICON='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>';
 const TRASH='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6h14z"/></svg>';
 
@@ -537,11 +564,11 @@ function renderHome(){
   if(nextTrip){
     const diff=Math.ceil((new Date(nextTrip.trip.startDate+'T12:00:00')-new Date())/86400000);
     const when=diff>0?`in ${diff} ${diff===1?'Tag':'Tagen'}`:diff===0?'Heute!':'Läuft / Vergangen';
-    tripBanner=`<div class="pw-box" style="margin-bottom:20px;background:white"><h3><span>Nächste Reise: ${esc(nextTrip.title)}</span><span class="chip" style="color:var(--navy);border-color:var(--line)">${when}</span></h3><p class="pw-muted">${nextTrip.trip.destination?esc(nextTrip.trip.destination)+' · ':''}${new Date(nextTrip.trip.startDate+'T12:00:00').toLocaleDateString('de-DE')} · Smart-Pack-Score: <b>${calcSmartPackScore(nextTrip)}/100</b></p><div class="pw-pill-row"><button class="pw-pill on" data-a="sel" data-id="${nextTrip.id}">Liste öffnen</button><button class="pw-pill" data-pw="trip-edit" data-id="${nextTrip.id}">Reisedaten bearbeiten</button></div></div>`;
+    tripBanner=`<div class="pw-box" style="margin-bottom:20px;background:#fff"><h3><span>Nächste Reise: ${esc(nextTrip.title)}</span><span class="chip" style="background:var(--card-accent);color:var(--deep);border-color:rgba(255,106,26,.35)">${when}</span></h3><p class="pw-muted">${nextTrip.trip.destination?esc(nextTrip.trip.destination)+' · ':''}${new Date(nextTrip.trip.startDate+'T12:00:00').toLocaleDateString('de-DE')} · Smart-Pack-Score: <b>${calcSmartPackScore(nextTrip)}/100</b></p><div class="pw-pill-row"><button class="pw-pill on" data-a="sel" data-id="${nextTrip.id}">Liste öffnen</button><button class="pw-pill" data-pw="trip-edit" data-id="${nextTrip.id}">Reisedaten bearbeiten</button></div></div>`;
   }
   $('#main').innerHTML=`<div class="band">${nm?`<p class="hi">Hallo ${esc(nm)}</p>`:''}<h1 class="title">Deine Packlisten</h1>${siteSettings.notice?`<p class="hi">${esc(siteSettings.notice)}</p>`:''}<div class="meta"><span>${n} ${n===1?'Liste':'Listen'}</span><span class="chip">Level ${Math.floor((profileMeta.xp||0)/250)+1} · ${profileMeta.streak||0}d Streak</span>${syncChip()}</div></div>
   <div class="sheet">${tripBanner}<div class="act top"><button class="pri" data-a="new">Neue Liste</button><button data-a="scan-open">Liste scannen</button><button data-pw="voice">Spracheingabe</button><button data-a="imp">Importieren</button><button data-a="zipall">Alle als ZIP</button><button data-pw="generator">KI-Generator</button><button data-pw="inventory">Inventar</button></div>
-  <div class="pw-grid-2"><div class="pw-box"><div class="pw-ring-wrap"><div class="pw-ring" style="background:conic-gradient(var(--sun) ${pct*3.6}deg,var(--mist) 0deg)">${pct}%</div><div><h3>Gesamtfortschritt</h3><p class="pw-muted">${packed} von ${allItems.length} Gegenständen über alle Listen eingepackt.</p></div></div></div><div class="pw-box"><h3>Schnellstart</h3><div class="pw-pill-row"><button class="pw-pill" data-pw="outfit">KI-Outfitplaner</button><button class="pw-pill" data-pw="advisor">KI-Reiseberater</button><button class="pw-pill" data-pw="forgotten">Vergesslichkeits-Check</button><button class="pw-pill" data-pw="review">Packwerk-Rückblick</button></div></div></div>
+  <div class="pw-grid-2"><div class="pw-box"><div class="pw-ring-wrap"><div class="pw-ring" style="background:conic-gradient(var(--sun) ${pct*3.6}deg,var(--card-light) 0deg)"><span>${pct}%</span></div><div><h3>Gesamtfortschritt</h3><p class="pw-muted">${packed} von ${allItems.length} Gegenständen über alle Listen eingepackt.</p></div></div></div><div class="pw-box"><h3>Schnellstart</h3><div class="pw-pill-row"><button class="pw-pill" data-pw="outfit">KI-Outfitplaner</button><button class="pw-pill" data-pw="advisor">KI-Reiseberater</button><button class="pw-pill" data-pw="forgotten">Vergesslichkeits-Check</button><button class="pw-pill" data-pw="review">Packwerk-Rückblick</button></div></div></div>
   <div class="grid">${lists.map((l,ix)=>{const t=l.items.length,d=l.items.filter(i=>i.done).length,own=!l.ext;
     return `<div class="card" role="button" tabindex="0" data-n="${String(ix+1).padStart(2,'0')}" data-a="sel" data-id="${l.id}">${own?`<button type="button" class="del" data-a="delcard" data-id="${l.id}" aria-label="Liste löschen" title="Liste löschen">${TRASH}</button>`:''}<h3>${esc(l.title)}</h3><small>${d} von ${t} gepackt${l.trip?.destination?' · '+esc(l.trip.destination):''}</small>${t&&d===t?'<span class="chip">Alles gepackt</span>':''}<span class="strap"><i style="width:${t?Math.round(d/t*100):0}%"></i></span></div>`}).join('')}
   <button class="card add" data-a="new">Neue Liste anlegen</button></div></div>`;
@@ -555,7 +582,7 @@ function renderTrips(){
   <div class="pw-timeline">${sortedTrips.length?sortedTrips.map(l=>{
     const t=l.items.length,d=l.items.filter(i=>i.done).length,score=calcSmartPackScore(l);
     const bags=(l.bags||[]).length,ec=(l.emergencyContacts||[]).length;
-    return `<div class="pw-tl-item"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><h3>${esc(l.title)}</h3><span class="chip" style="color:var(--navy);border-color:var(--line)">Score ${score}/100</span></div>
+    return `<div class="pw-tl-item"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><h3>${esc(l.title)}</h3><span class="chip" style="background:var(--card-accent);color:var(--deep);border-color:rgba(255,106,26,.35)">Score ${score}/100</span></div>
     <p class="pw-muted">${l.trip?.destination?`Ziel: <b>${esc(l.trip.destination)}</b> · `:''}${l.trip?.startDate?`Start: <b>${new Date(l.trip.startDate+'T12:00:00').toLocaleDateString('de-DE')}</b>`:'Noch kein Reisedatum'} · ${d}/${t} gepackt · ${bags} Gepäckstücke · ${ec} Notfallkontakte</p>
     <div class="pw-pill-row"><button class="pw-pill on" data-a="sel" data-id="${l.id}">Packliste öffnen</button><button class="pw-pill" data-pw="trip-edit" data-id="${l.id}">Reisedaten & Notfallkontakte</button><button class="pw-pill" data-pw="bags-edit" data-id="${l.id}">Gepäck & Packwürfel</button></div></div>`;
   }).join(''):'<p class="pw-muted">Noch keine Reisen vorhanden.</p>'}</div></div>`;
@@ -569,7 +596,6 @@ function renderAIHub(){
     <div class="pw-box"><h3>KI-Packlisten-Generator</h3><p class="pw-muted">Erstellt komplette Packlisten inkl. Wettervorhersage und Mengen für Reiseziel & Anlass.</p><button class="pri" data-pw="generator">Generator starten</button></div>
     <div class="pw-box"><h3>KI-Outfitplaner</h3><p class="pw-muted">Plant passende Outfits für Reisedauer, Wetter und Aktivität und übernimmt sie direkt in deine Liste.</p><button class="pri" data-pw="outfit">Outfits planen</button></div>
     <div class="pw-box"><h3>KI-Reiseberater</h3><p class="pw-muted">Tipps zu Reiseziel, Steckdosen, Klima, Besonderheiten und smarten Packempfehlungen.</p><button class="pri" data-pw="advisor">Reiseberater öffnen</button></div>
-    <div class="pw-box"><h3>KI-Verbindungstest</h3><p class="pw-muted">Prüft, ob Firebase AI Logic erreichbar ist und eine gültige JSON-Antwort zurückkommt.</p><button class="pri" data-pw="aitest">KI jetzt testen</button></div>
     <div class="pw-box"><h3>Automatische Mengenberechnung</h3><p class="pw-muted">Berechnet passende Stückzahlen für Kleidung und Hygiene anhand der Reisedauer.</p><button class="pri" data-pw="quantities">Mengen berechnen</button></div>
     <div class="pw-box"><h3>Vergesslichkeits-Check</h3><p class="pw-muted">Analysiert deine bisherigen Listen & offenen Restposten und warnt vor Klassikern, die oft fehlen.</p><button class="pri" data-pw="forgotten">Check starten</button></div>
     <div class="pw-box"><h3>Foto-Inventar & Listenscan</h3><p class="pw-muted">Fotografiere handgeschriebene Listen oder einzelne Gegenstände für dein persönliches Inventar.</p><div class="pw-pill-row"><button class="pw-pill on" data-a="scan-open">Liste scannen</button><button class="pw-pill" data-a="inv-scan-open">Gegenstand fotografieren</button></div></div>
@@ -583,13 +609,13 @@ function renderProfile(){
   const xp=profileMeta.xp||0,level=Math.floor(xp/250)+1,inLvl=xp%250;
   const achievements=calcAchievements(),unlocked=achievements.filter(a=>a.ok).length;
   const weekLabels=['M','D','M','D','F','S','S'];
-  const themes=[['classic','Packwerk Klassik','#3E5663'],['sunset','Abendrot','#5A3945'],['forest','Waldgrün','#2E4A3E'],['sand','Wüstensand','#4B433A']];
+  const themes=[['classic','Grau & Orange','#26292E'],['sunset','Warmes Graphit','#2E2623'],['forest','Schiefer & Orange','#232927'],['sand','Stein & Bernstein','#2B2926']];
   $('#main').innerHTML=`<div class="band"><h1 class="title">Profil & Design</h1><div class="meta"><span>Level ${level} · ${xp} XP</span><span class="chip">${profileMeta.streak||0} Tage Streak</span></div></div>
   <div class="sheet"><div class="pw-grid-2">
     <div class="pw-box"><h3>Packwerk-Level ${level}</h3><p class="pw-muted">${inLvl} / 250 XP bis Level ${level+1}</p><div class="pw-xpbar"><i style="width:${Math.round(inLvl/250*100)}%"></i></div><p class="pw-muted">Du erhältst XP beim Anlegen von Listen, Abhaken von Gegenständen und Nutzen der KI-Tools.</p></div>
     <div class="pw-box"><h3>Pack-Streak: ${profileMeta.streak||0} Tage</h3><p class="pw-muted">Aktive Wochentage</p><div class="pw-streak-days">${weekLabels.map((lbl,i)=>`<span class="${profileMeta.activeWeek?.[i]?'on':''}">${lbl}</span>`).join('')}</div></div>
     <div class="pw-box"><h3>Erfolge (${unlocked}/${achievements.length})</h3>${achievements.map(a=>`<div class="pw-invrow"><span>${a.ok?'🏆':'🔒'} ${esc(a.title)}</span><small class="pw-muted">${a.ok?'Freigeschaltet':'Offen'}</small></div>`).join('')}</div>
-    <div class="pw-box"><h3>Eigene Designs</h3><p class="pw-muted">Wähle dein Farbschema für Packwerk:</p><div class="pw-pill-row">${themes.map(([k,name,col])=>`<button type="button" class="pw-pill ${(profileMeta.theme||'classic')===k?'on':''}" data-theme-set="${k}" style="display:inline-flex;align-items:center;gap:8px"><i style="width:14px;height:14px;border-radius:50%;background:${col};display:inline-block"></i>${name}</button>`).join('')}</div>
+    <div class="pw-box"><h3>Eigene Designs</h3><p class="pw-muted">Wähle dein Farbschema für Packwerk:</p><div class="pw-pill-row">${themes.map(([k,name,col])=>`<button type="button" class="pw-pill ${(profileMeta.theme||'classic')===k?'on':''}" data-theme-set="${k}" style="display:inline-flex;align-items:center;gap:8px"><i style="width:14px;height:14px;border-radius:50%;background:${col};border:2px solid var(--sun);display:inline-block"></i>${name}</button>`).join('')}</div>
     <h3 style="margin-top:18px">Dokumenten-Tresor & Rückblick</h3><div class="pw-pill-row"><button class="pw-pill on" data-pw="vault">Reisepass-Tresor (${(profileMeta.vault||[]).length})</button><button class="pw-pill" data-pw="review">Packwerk-Rückblick</button><button class="pw-pill" data-pw="stats">Statistiken</button></div></div>
   </div></div>`;
 }
@@ -755,20 +781,14 @@ const loadZip=()=>window.JSZip?Promise.resolve(JSZip):new Promise((ok,no)=>{cons
 const safe=n=>n.replace(/[\\/:*?"<>|]+/g,'').trim();
 async function exportZip(arr,name){
   if(!arr.length)return toast('Noch keine Listen zum Sichern.');
-  taskStart('ZIP wird erstellt','Packlisten werden vorbereitet …');
   try{
     const z=new(await loadZip()),used={};
-    arr.forEach((l,index)=>{let b=safe(l.title)||'Liste';used[b]=(used[b]||0)+1;if(used[b]>1)b+=` (${used[b]})`;
+    arr.forEach(l=>{let b=safe(l.title)||'Liste';used[b]=(used[b]||0)+1;if(used[b]>1)b+=` (${used[b]})`;
       z.file(b+'.json',JSON.stringify({title:l.title,trip:l.trip||null,bags:l.bags||[],emergencyContacts:l.emergencyContacts||[],items:l.items.map(({t,c,bag,qty,done})=>({t,c,bag:bag||'',qty:qty||'',done}))},null,1));
-      z.file(b+'.txt',l.title+'\n\n'+l.items.map(i=>`[${i.done?'x':' '}] ${i.t}${i.c?` (${i.c})`:''}${i.bag?` [${i.bag}]`:''}`).join('\n'));
-      taskStep(`Packliste ${index+1} von ${arr.length} vorbereitet`,Math.round((index+1)/arr.length*30));
-    });
-    taskStep('Dateien werden komprimiert …',30);
-    const blob=await z.generateAsync({type:'blob'},meta=>taskStep(`ZIP wird erstellt: ${Math.round(meta.percent)} %`,30+Math.round(meta.percent*.7)));
-    const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+      z.file(b+'.txt',l.title+'\n\n'+l.items.map(i=>`[${i.done?'x':' '}] ${i.t}${i.c?` (${i.c})`:''}${i.bag?` [${i.bag}]`:''}`).join('\n'))});
+    const a=document.createElement('a');a.href=URL.createObjectURL(await z.generateAsync({type:'blob'}));
     a.download=(safe(name)||'Packlisten')+'.zip';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
-    taskEnd('ZIP-Datei wurde erstellt.');
-  }catch(err){taskFail(err.message);toast('ZIP nicht möglich: '+err.message)}
+  }catch(err){toast('ZIP nicht möglich: '+err.message)}
 }
 const mk=(t,c,done)=>({id:uid(),t:String(t).trim(),c:String(c||'').trim(),done:!!done});
 function norm(o){
@@ -782,9 +802,7 @@ const textList=(name,txt)=>({title:name.replace(/\.[^.]+$/,''),items:txt.split(/
 const parse=(name,txt)=>{if(/\.json$/i.test(name)){try{return norm(JSON.parse(txt))}catch{return[]}}return[textList(name,txt)]};
 function scanStatus(title,detail,progress){
   $('#scan-status').textContent=title;$('#scan-detail').textContent=detail;
-  const track=$('#scan-progress');
-  if(progress===null){track.classList.add('indeterminate');$('#scan-progress-fill').style.width='34%'}
-  else{track.classList.remove('indeterminate');$('#scan-progress-fill').style.width=Math.max(0,Math.min(100,progress))+'%'}
+  $('#scan-progress-fill').style.width=Math.max(0,Math.min(100,progress))+'%';
 }
 async function imageFromFile(file){
   if(window.createImageBitmap){try{return await createImageBitmap(file,{imageOrientation:'from-image'})}catch{try{return await createImageBitmap(file)}catch{}}}
@@ -836,13 +854,13 @@ $('#scan').onchange=async e=>{
     const imagePart=await imageToAIpart(file);
     const availableCategories=categories.map(c=>String(c).trim()).filter(Boolean);
     const prompt=`Du bist ein sehr sorgfältiger Assistent zum Übertragen von Packlisten aus Fotos. Lies den sichtbaren Text im Bild, auch handgeschriebene deutsche Schrift. Erstelle daraus ausschließlich eine Liste der tatsächlich vorhandenen Packlisten-Einträge und ordne jedem Eintrag eine passende Kategorie zu.\n\nVerfügbare Kategorien (du darfst ausschließlich diese exakt geschriebenen Kategorien verwenden): ${JSON.stringify(availableCategories)}\n\nRegeln:\n- Lies jede Zeile einzeln und erhalte die ursprüngliche Bedeutung und Schreibweise. Korrigiere nur eindeutige Schreibfehler, die durch Handschrift/OCR entstanden sind.\n- Erfinde niemals Wörter oder Einträge. Wenn etwas nicht sicher lesbar ist, lasse es weg.\n- Entferne Aufzählungszeichen, Kästchen und Nummerierungen, nicht aber den Inhalt.\n- Überschriften und Seitennummern sind kein Eintrag. Ein Abschnittstitel darf als Listenname verwendet werden.\n- Wenn ein Eintrag eine Menge enthält, erhalte sie (z. B. „3 T-Shirts“).\n- Wähle für jeden Eintrag die inhaltlich passendste Kategorie aus der Liste der verfügbaren Kategorien. Wenn keine Kategorie wirklich passt, gib für category einen leeren Text zurück. Erfinde keine Kategorien.\n- Gib keine Erklärung und keinen Markdown-Text aus.\n- Antworte ausschließlich als gültiges JSON in dieser Form: {"title":"kurzer Listenname","items":[{"text":"Eintrag 1","category":"exakte Kategorie oder leer"},{"text":"Eintrag 2","category":"exakte Kategorie oder leer"}]}.\n- Falls kein Titel erkennbar ist, verwende „Gescannte Packliste“.`;
-    scanStatus('Handschrift wird gelesen …','Gemini analysiert das Foto. Die Dauer hängt von der Antwort des KI-Dienstes ab.',null);
+    scanStatus('Handschrift wird gelesen …','Die KI versucht, Wörter im Zusammenhang zu verstehen.',48);
     let result;
     try{
       result=await fb.aiModel.generateContent([imagePart,prompt]);
     }catch(primaryErr){
       const primaryMsg=String(primaryErr?.message||primaryErr).toLowerCase();
-      const isTemporaryLoad=primaryMsg.includes('high demand')||primaryMsg.includes('resource exhausted')||primaryMsg.includes(' 429 ')||primaryMsg.includes(' 500 ')||primaryMsg.includes(' 503 ')||primaryMsg.includes('temporarily unavailable')||primaryMsg.includes('overloaded');
+      const isTemporaryLoad=primaryMsg.includes('high demand')||primaryMsg.includes('resource exhausted')||primaryMsg.includes(' 429 ')||primaryMsg.includes(' 500 ')||primaryMsg.includes('temporarily unavailable');
       if(!isTemporaryLoad||!fb.aiFallbackModel)throw primaryErr;
       scanStatus('Hauptmodell ausgelastet …','Packwerk versucht automatisch ein zweites KI-Modell.',58);
       result=await fb.aiFallbackModel.generateContent([imagePart,prompt]);
@@ -863,25 +881,14 @@ $('#scan').onchange=async e=>{
   }
 };
 
-// Foto-Inventar Scanner
 $('#inv-scan').onchange=async e=>{
   const file=e.target.files?.[0];e.target.value='';if(!file)return;
-  taskStart('Foto-Inventar','Foto wird vorbereitet …');
+  toast('Gegenstand wird per KI erkannt …');
   try{
     if(!fb?.aiModel)throw new Error(fb?.aiSetupError||'KI nicht verfügbar.');
     const imagePart=await imageToAIpart(file);
-    taskStep('KI erkennt den Gegenstand und ordnet eine Kategorie zu …');
     const prompt=`Erkenne den abgebildeten Reisegegenstand auf dem Foto und ordne ihm eine der folgenden Kategorien zu: ${JSON.stringify(categories)}. Antworte ausschließlich als JSON: {"item":"Name des Gegenstands auf Deutsch","category":"exakte Kategorie oder leer"}.`;
-    let res;
-    try{res=await fb.aiModel.generateContent([imagePart,prompt])}
-    catch(primaryErr){
-      const msg=String(primaryErr?.message||primaryErr).toLowerCase();
-      const busy=['high demand','resource exhausted','429','500','503','temporarily unavailable','overloaded'].some(x=>msg.includes(x));
-      if(!busy||!fb.aiFallbackModel)throw primaryErr;
-      taskStep('Hauptmodell ausgelastet – zweites KI-Modell wird versucht …');
-      res=await fb.aiFallbackModel.generateContent([imagePart,prompt]);
-    }
-    taskStep('Ergebnis wird geprüft und gespeichert …',90);
+    const res=await fb.aiModel.generateContent([imagePart,prompt]);
     const data=pwJSON(res.response.text());
     const name=String(data.item||'').trim();
     if(!name)throw new Error('Kein Gegenstand eindeutig erkannt.');
@@ -891,36 +898,32 @@ $('#inv-scan').onchange=async e=>{
       pwSaveInventory();
       awardXP(15,'Foto-Inventar');
     }
-    pwInventory();taskEnd('Gegenstand erkannt und im Inventar gespeichert.');
+    pwInventory();
     toast(`Erkannt und im Inventar gespeichert: ${name}`);
-  }catch(err){taskFail(err.message);toast('Foto-Inventar: '+err.message)}
+  }catch(err){toast('Foto-Inventar: '+err.message)}
 };
 
 $('#imp').onchange=async e=>{
   const fs=[...e.target.files];e.target.value='';
   if(fb&&!user)return toast('Bitte melde dich zuerst an.');
-  taskStart('Import läuft',`${fs.length} Datei(en) werden gelesen …`);
   try{
     const got=[];
-    for(let fi=0;fi<fs.length;fi++){
-      const f=fs[fi];taskStep(`Datei ${fi+1} von ${fs.length}: ${f.name}`,Math.round(fi/fs.length*65));
+    for(const f of fs){
       if(/\.zip$/i.test(f.name)){
         const z=await(await loadZip()).loadAsync(f),es=Object.values(z.files).filter(x=>!x.dir&&!/(^|\/)(__MACOSX\/|\.)/.test(x.name));
         const js=new Set(es.filter(x=>/\.json$/i.test(x.name)).map(x=>x.name.replace(/\.json$/i,'')));
-        let ei=0;const eligible=es.filter(x=>{const ext=(x.name.match(/(\.[^./]+)?$/)?.[1]||'').toLowerCase(),base=x.name.replace(/\.[^.]+$/,'');return ['.json','.txt','.csv'].includes(ext)&&(ext==='.json'||!js.has(base))});
-        for(const x of eligible){
+        for(const x of es){
           const m=x.name.match(/^(.*?)(\.[^./]+)?$/),ext=(m[2]||'').toLowerCase();
           if(!['.json','.txt','.csv'].includes(ext)||(ext!=='.json'&&js.has(m[1])))continue;
-          got.push(...parse(x.name.split('/').pop(),await x.async('string')));ei++;
-          taskStep(`ZIP-Inhalt ${ei} von ${eligible.length} gelesen`,Math.min(80,Math.round((fi+(ei/Math.max(1,eligible.length)))/fs.length*80)));
+          got.push(...parse(x.name.split('/').pop(),await x.async('string')));
         }
       }else got.push(...parse(f.name,await f.text()));
     }
     const ok=got.filter(l=>l.items.length);
-    if(!ok.length){taskEnd('Keine gültigen Packlisten gefunden.');return toast('Keine Listen erkannt. Unterstützt: ZIP, JSON, TXT und CSV.');}
-    ok.forEach((l,index)=>{const n={id:uid(),title:l.title,trip:l.trip||null,bags:l.bags||[],emergencyContacts:l.emergencyContacts||[],created:Date.now()+lists.length,ownerId:user?.uid||'local',shared:false,items:l.items};lists.push(n);save(n);cur=n.id;taskStep(`${index+1} von ${ok.length} Listen übernommen`,80+Math.round((index+1)/ok.length*20));});
-    taskEnd(`${ok.length} Packliste(n) importiert.`);render();toast(ok.length===1?'1 Liste importiert':ok.length+' Listen importiert');
-  }catch(err){taskFail(err.message);toast('Import fehlgeschlagen: '+err.message)}
+    if(!ok.length)return toast('Keine Listen erkannt. Unterstützt: ZIP, JSON, TXT und CSV.');
+    ok.forEach(l=>{const n={id:uid(),title:l.title,trip:l.trip||null,bags:l.bags||[],emergencyContacts:l.emergencyContacts||[],created:Date.now()+lists.length,ownerId:user?.uid||'local',shared:false,items:l.items};lists.push(n);save(n);cur=n.id});
+    render();toast(ok.length===1?'1 Liste importiert':ok.length+' Listen importiert');
+  }catch(err){toast('Import fehlgeschlagen: '+err.message)}
 };
 
 function migrate(u){
@@ -947,7 +950,6 @@ document.addEventListener('click',e=>{
   const a=b.dataset.pw,targetList=b.dataset.id?lists.find(x=>x.id===b.dataset.id):L();
   if(a==='close'){pwClose();return}
   if(a==='generator')return pwGenerator();
-  if(a==='aitest')return pwAITest();
   if(a==='inventory')return pwInventory();
   if(a==='stats')return pwStats();
   if(a==='weather')return pwWeather();
@@ -991,26 +993,20 @@ function pwAI(){
   if(!fb?.aiModel)throw new Error(fb?.aiSetupError||'Die KI ist gerade nicht verfügbar. Prüfe Firebase AI Logic und App Check.');
   return fb.aiModel;
 }
-async function pwAsk(prompt,label='KI-Funktion'){
-  const model=pwAI();taskStart(label,'Anfrage wird an Firebase AI Logic gesendet …');
-  try{
-    let result;
-    try{result=await model.generateContent(prompt)}
-    catch(err){
-      const msg=String(err?.message||err).toLowerCase();
-      const busy=['429','500','503','high demand','resource exhausted','temporarily unavailable','overloaded','internal error'].some(x=>msg.includes(x));
-      if(!busy||!fb?.aiFallbackModel)throw err;
-      taskStep('Hauptmodell gerade ausgelastet – zweites KI-Modell wird versucht …');
-      result=await fb.aiFallbackModel.generateContent(prompt);
-    }
-    taskEnd('KI-Antwort erhalten. Ergebnis wird in Packwerk übernommen.');
-    return result.response.text();
-  }catch(err){taskFail(err.message||String(err));throw err}
+async function pwAsk(prompt){
+  const model=pwAI();
+  try{return (await model.generateContent(prompt)).response.text()}
+  catch(err){
+    const msg=String(err?.message||err).toLowerCase();
+    if(fb?.aiFallbackModel&&(msg.includes('429')||msg.includes('high demand')||msg.includes('resource exhausted')||msg.includes('temporarily unavailable')))
+      return (await fb.aiFallbackModel.generateContent(prompt)).response.text();
+    throw err;
+  }
 }
 function pwJSON(raw){
   let s=String(raw||'').trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'');
   const a=s.indexOf('{'),b=s.lastIndexOf('}');if(a>=0&&b>a)s=s.slice(a,b+1);
-  try{return JSON.parse(s)}catch(err){taskFail('Die KI hat keine gültige JSON-Antwort geliefert. Bitte erneut versuchen.');throw new Error('Ungültige KI-Antwort: '+err.message)}
+  return JSON.parse(s);
 }
 function pwAllowedCategory(value){
   const v=String(value||'').trim();
@@ -1027,24 +1023,19 @@ function pwAddToList(items,list=L()){
   }
   save(list);return {added,dupes};
 }
-async function pwGetWeather(place,showProgress=false){
-  if(showProgress)taskStart('Wetterdaten werden geladen','Reiseziel wird gesucht …');
-  try{
-    const geo=await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(place)+'&count=1&language=de&format=json');
-    if(!geo.ok)throw new Error('Ortssuche fehlgeschlagen.');
-    const gj=await geo.json(),loc=gj.results?.[0];if(!loc)throw new Error('Ort nicht gefunden. Bitte Stadt und Land eingeben.');
-    if(showProgress)taskStep('Wettervorhersage für '+loc.name+' wird abgerufen …',48);
-    const url=`https://api.open-meteo.com/v1/forecast?latitude=${loc.latitude}&longitude=${loc.longitude}&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&forecast_days=7&timezone=auto`;
-    const r=await fetch(url);if(!r.ok)throw new Error('Wetterdaten konnten nicht geladen werden.');
-    const d=await r.json();if(showProgress)taskEnd('Wetterdaten wurden geladen.');return {loc,d};
-  }catch(err){if(showProgress)taskFail(err.message);throw err}
+async function pwGetWeather(place){
+  const geo=await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(place)+'&count=1&language=de&format=json');
+  if(!geo.ok)throw new Error('Ortssuche fehlgeschlagen.');
+  const gj=await geo.json(),loc=gj.results?.[0];if(!loc)throw new Error('Ort nicht gefunden. Bitte Stadt und Land eingeben.');
+  const url=`https://api.open-meteo.com/v1/forecast?latitude=${loc.latitude}&longitude=${loc.longitude}&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&forecast_days=7&timezone=auto`;
+  const r=await fetch(url);if(!r.ok)throw new Error('Wetterdaten konnten nicht geladen werden.');
+  const d=await r.json();return {loc,d};
 }
 function pwWeatherSummary(w){
   const d=w.d.daily,days=d.time.map((date,i)=>({date,max:d.temperature_2m_max[i],min:d.temperature_2m_min[i],rain:d.precipitation_probability_max[i],code:d.weather_code[i]}));
   return `${w.loc.name}${w.loc.country?`, ${w.loc.country}`:''}\n`+days.map(x=>`${new Date(x.date+'T12:00:00').toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit'})}: ${Math.round(x.min)}–${Math.round(x.max)} °C, Regenrisiko ${x.rain??'–'} %`).join('\n');
 }
 
-// Gepäckstücke & Packwürfel-System
 function pwBagsModal(l){
   if(!l)return;
   l.bags=l.bags||[];
@@ -1052,7 +1043,7 @@ function pwBagsModal(l){
   pwOpen('Gepäckstücke & Packwürfel',`<p>Teile „${esc(l.title)}“ in mehrere Gepäckstücke oder Packwürfel auf und ordne deine Einträge zu.</p>
     <div class="pw-pill-row">${presets.map(p=>`<button type="button" class="pw-pill" data-bag-preset="${esc(p)}">+ ${esc(p)}</button>`).join('')}</div>
     <form id="pw-bag-form" class="admin-form"><input name="bagname" placeholder="Eigenes Gepäckstück / Packwürfel" required><button class="pri">Hinzufügen</button></form>
-    <div>${l.bags.length?l.bags.map((b,i)=>`<span class="chip" style="display:inline-flex;align-items:center;gap:8px;margin:4px;color:var(--navy);border-color:var(--line)">${esc(b)} <button type="button" data-bag-del="${i}">×</button></span>`).join(''):'<p class="pw-muted">Noch keine Gepäckstücke angelegt.</p>'}</div>
+    <div>${l.bags.length?l.bags.map((b,i)=>`<span class="chip" style="display:inline-flex;align-items:center;gap:8px;margin:4px;background:var(--card-light);color:var(--navy);border-color:var(--line)">${esc(b)} <button type="button" data-bag-del="${i}">×</button></span>`).join(''):'<p class="pw-muted">Noch keine Gepäckstücke angelegt.</p>'}</div>
     <h3 style="margin-top:16px">Einträge zuordnen</h3>
     <div>${l.items.length?l.items.map(item=>`<div class="pw-invrow"><span>${esc(item.t)}</span><select data-item-bag="${item.id}" style="max-width:210px"><option value="">Ohne Zuordnung</option>${l.bags.map(b=>`<option value="${esc(b)}" ${item.bag===b?'selected':''}>${esc(b)}</option>`).join('')}</select></div>`).join(''):'<p class="pw-muted">Diese Liste enthält noch keine Einträge.</p>'}</div>`);
   $('#pw-bag-form').onsubmit=e=>{
@@ -1074,7 +1065,6 @@ function pwBagsModal(l){
   });
 }
 
-// Reisedaten & Offline-Notfallkontakte
 function pwTripModal(l){
   if(!l)return;
   l.trip=l.trip||{destination:'',startDate:'',endDate:'',days:7};
@@ -1107,23 +1097,6 @@ function pwTripModal(l){
   });
 }
 
-// Prüft die echte KI-Verbindung im laufenden Firebase-Projekt
-function pwAITest(){
-  pwOpen('KI-Verbindungstest',`<p>Dieser Test sendet eine kurze Anfrage an Firebase AI Logic. Er prüft die Verbindung, App-Check-Freigabe und das JSON-Antwortformat. Die einzelnen KI-Funktionen werden dadurch nicht vollständig durchgetestet.</p><div id="pw-ai-test-out" class="pw-result">Bereit für den Verbindungstest.</div>`,
-  'Verbindung testen',async()=>{
-    pwPrimary.disabled=true;const out=$('#pw-ai-test-out');out.textContent='Firebase AI Logic wird geprüft …';
-    try{
-      if(!fb)throw new Error('Firebase wurde nicht initialisiert. Prüfe CFG und die Internetverbindung.');
-      if(!fb.aiModel)throw new Error(fb.aiSetupError||'Das KI-Modell wurde nicht initialisiert.');
-      const raw=await pwAsk('Antworte ausschließlich mit gültigem JSON: {"status":"ok","message":"Packwerk KI erreichbar"}.','KI-Verbindungstest');
-      const data=pwJSON(raw);if(data.status!=='ok')throw new Error('Die KI hat keine erwartete Testantwort geliefert.');
-      out.textContent='Erfolgreich: Firebase AI Logic hat eine gültige JSON-Antwort geliefert. Hauptmodell oder Fallback-Modell ist erreichbar.';
-    }catch(err){out.textContent='Test fehlgeschlagen: '+(err.message||String(err));}
-    finally{pwPrimary.disabled=false;}
-  });
-}
-
-// KI-Outfitplaner
 async function pwOutfitPlanner(){
   const target=L()||lists[0];
   pwOpen('KI-Outfitplaner',`<p>Plant Outfits passend zu Wetter, Reisedauer und vorhandener Kleidung im Inventar.</p>
@@ -1136,7 +1109,7 @@ async function pwOutfitPlanner(){
         let weather='Keine Wetterdaten.';
         if(place){try{weather=pwWeatherSummary(await pwGetWeather(place))}catch{}}
         const prompt=`Erstelle einen kompakten Outfitplan für ${days} Tage (${place||'Reise'}, Stil: ${style||'Alltag'}). Wetter:\n${weather}\nVorhandenes Inventar: ${JSON.stringify(inventory.map(x=>x.t))}. Antworte nur als JSON: {"plan":"Kurze Tagesübersicht","items":[{"text":"Kleidungsstück mit Menge","category":"Kleidung"}]}.`;
-        const data=pwJSON(await pwAsk(prompt,'KI-Outfitplaner'));
+        const data=pwJSON(await pwAsk(prompt));
         out.textContent=data.plan||'Outfitplan erstellt.';
         const chosenList=lists.find(x=>x.id===$('#of-list').value);
         if(chosenList&&Array.isArray(data.items)){
@@ -1147,7 +1120,6 @@ async function pwOutfitPlanner(){
     });
 }
 
-// KI-Reiseberater
 async function pwTravelAdvisor(){
   const target=L()||lists[0];
   pwOpen('KI-Reiseberater',`<p>Tipps zu Reiseziel, Steckdosen, Klima, Besonderheiten und sinnvollen Packempfehlungen.</p>
@@ -1158,7 +1130,7 @@ async function pwTravelAdvisor(){
       try{
         const place=$('#adv-place').value.trim(),type=$('#adv-type').value.trim();
         if(!place)throw new Error('Bitte ein Reiseziel eingeben.');
-        const data=pwJSON(await pwAsk(`Gib praktische Reisetipps für "${place}" (${type||'Urlaub'}) auf Deutsch: Klima, Steckdosen/Adapter, Gesundheit/Dokumente, lokale Besonderheiten und 5 konkrete Packempfehlungen. Antworte nur als JSON: {"advice":"Ausführlicher, gut strukturierter Ratgebertext","items":[{"text":"Empfohlener Gegenstand","category":"Sonstiges"}]}.` ,'KI-Reiseberater'));
+        const data=pwJSON(await pwAsk(`Gib praktische Reisetipps für "${place}" (${type||'Urlaub'}) auf Deutsch: Klima, Steckdosen/Adapter, Gesundheit/Dokumente, lokale Besonderheiten und 5 konkrete Packempfehlungen. Antworte nur als JSON: {"advice":"Ausführlicher, gut strukturierter Ratgebertext","items":[{"text":"Empfohlener Gegenstand","category":"Sonstiges"}]}.`));
         out.textContent=data.advice||'Keine Tipps verfügbar.';
         if(target&&Array.isArray(data.items)&&data.items.length){
           pwPrimary.textContent='Empfehlungen in aktive Liste übernehmen';
@@ -1168,7 +1140,6 @@ async function pwTravelAdvisor(){
     });
 }
 
-// Automatische Mengenberechnung
 async function pwQuantityCalc(){
   const l=L()||lists[0];
   if(!l)return toast('Bitte lege zuerst eine Packliste an.');
@@ -1179,7 +1150,7 @@ async function pwQuantityCalc(){
       pwPrimary.disabled=true;const out=$('#qty-out');out.textContent='Berechne passende Mengen …';
       try{
         const days=Number($('#qty-days').value)||7,wash=$('#qty-wash').value;
-        const data=pwJSON(await pwAsk(`Berechne für eine Reise von ${days} Tagen (${wash}) sinnvolle Mengen für diese Einträge: ${JSON.stringify(l.items.map(i=>({id:i.id,text:i.t})))}. Nur Einträge anpassen, bei denen eine Menge sinnvoll ist (z. B. T-Shirts, Socken, Unterwäsche). Antworte nur als JSON: {"updates":[{"id":"ID","qty":"z. B. 7x"}]}.` ,'Mengenberechnung'));
+        const data=pwJSON(await pwAsk(`Berechne für eine Reise von ${days} Tagen (${wash}) sinnvolle Mengen für diese Einträge: ${JSON.stringify(l.items.map(i=>({id:i.id,text:i.t})))}. Nur Einträge anpassen, bei denen eine Menge sinnvoll ist (z. B. T-Shirts, Socken, Unterwäsche). Antworte nur als JSON: {"updates":[{"id":"ID","qty":"z. B. 7x"}]}.`));
         let changed=0;
         (data.updates||[]).forEach(u=>{const it=l.items.find(x=>x.id===u.id);if(it&&u.qty){it.qty=String(u.qty);changed++}});
         save(l);out.textContent=`${changed} Einträge wurden mit passenden Mengenangaben versehen.`;pwPrimary.hidden=true;renderMain();
@@ -1187,7 +1158,6 @@ async function pwQuantityCalc(){
     });
 }
 
-// Vergesslichkeits-Check
 async function pwForgottenCheck(){
   const target=L()||lists[0];
   if(!target)return toast('Keine aktive Liste vorhanden.');
@@ -1196,7 +1166,7 @@ async function pwForgottenCheck(){
     pwPrimary.disabled=true;const out=$('#fg-out');out.textContent='KI vergleicht alle Listen …';
     try{
       const otherItems=lists.filter(x=>x.id!==target.id).flatMap(x=>x.items.map(i=>i.t));
-      const data=pwJSON(await pwAsk(`Aktuelle Liste "${target.title}": ${JSON.stringify(target.items.map(i=>i.t))}. Frühere Listen des Nutzers: ${JSON.stringify(otherItems.slice(0,80))}. Nenne bis zu 10 Dinge, die der Nutzer früher dabeihatte oder die bei Reisen häufig vergessen werden, aber aktuell fehlen. Antworte nur als JSON: {"forgotten":[{"text":"Gegenstand","category":"Sonstiges","reason":"Warum oft vergessen"}]}.` ,'Vergesslichkeits-Check'));
+      const data=pwJSON(await pwAsk(`Aktuelle Liste "${target.title}": ${JSON.stringify(target.items.map(i=>i.t))}. Frühere Listen des Nutzers: ${JSON.stringify(otherItems.slice(0,80))}. Nenne bis zu 10 Dinge, die der Nutzer früher dabeihatte oder die bei Reisen häufig vergessen werden, aber aktuell fehlen. Antworte nur als JSON: {"forgotten":[{"text":"Gegenstand","category":"Sonstiges","reason":"Warum oft vergessen"}]}.`));
       const arr=(data.forgotten||[]).filter(x=>!target.items.some(i=>pwNorm(i.t)===pwNorm(x.text)));
       if(!arr.length){out.textContent='Alles Wichtige scheint bereits auf deiner Liste zu stehen!';pwPrimary.hidden=true;return}
       out.innerHTML=arr.map((x,i)=>`<label class="pw-invrow"><input type="checkbox" class="fg-chk" data-i="${i}" checked><span><b>${esc(x.text)}</b><br><small>${esc(x.reason||'')}</small></span></label>`).join('');
@@ -1209,7 +1179,6 @@ async function pwForgottenCheck(){
   });
 }
 
-// Sprachsteuerung
 function pwVoiceControl(){
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   const target=L()||lists[0];
@@ -1230,7 +1199,6 @@ function pwVoiceControl(){
   rec.start();
 }
 
-// Dokumenten-Tresor (lokal verschlüsselt via Web Crypto AES-GCM)
 async function pwVaultEncrypt(secretText,pin){
   const enc=new TextEncoder();
   const salt=crypto.getRandomValues(new Uint8Array(16));
@@ -1275,7 +1243,6 @@ function pwVaultModal(){
   });
 }
 
-// Packwerk-Rückblick
 function pwReviewModal(){
   const allItems=lists.flatMap(l=>l.items||[]);
   const packed=allItems.filter(i=>i.done);
@@ -1300,7 +1267,7 @@ async function pwGenerator(){
         let weatherText='Keine Wetterdaten verfügbar.';
         if(place){try{const w=await pwGetWeather(place);weatherText=pwWeatherSummary(w);$('#pw-weather-result').hidden=false;$('#pw-weather-result').textContent=weatherText}catch(err){weatherText='Wetter konnte nicht geladen werden: '+err.message}}
         const prompt=`Erstelle eine praktische Packliste auf Deutsch.\nReiseziel: ${place||'nicht angegeben'}\nDauer: ${days} Tage\nAnlass: ${purpose}\nReisedatum: ${date||'nicht angegeben'}\nZusatzwünsche: ${notes||'keine'}\nWettervorhersage:\n${weatherText}\nVerfügbare Kategorien (nur exakt diese verwenden): ${JSON.stringify(categories)}\nBerücksichtige Temperatur und Regenwahrscheinlichkeit, passe Kleidung und Ausrüstung daran an. Erfinde keine konkreten Buchungs- oder Reisedaten. Keine doppelten Einträge. Mengen bei Verbrauchsgegenständen sinnvoll angeben. Antworte nur als JSON: {"title":"Listenname","items":[{"text":"Gegenstand mit Menge","category":"exakte Kategorie oder leer"}]}.`;
-        const data=pwJSON(await pwAsk(prompt,'KI-Packlisten-Generator'));if(!Array.isArray(data.items)||!data.items.length)throw new Error('Die KI hat keine Einträge geliefert.');
+        const data=pwJSON(await pwAsk(prompt));if(!Array.isArray(data.items)||!data.items.length)throw new Error('Die KI hat keine Einträge geliefert.');
         const title=String(data.title||`${purpose} – ${place||'Packliste'}`).slice(0,80);
         const n={id:uid(),title,trip:{destination:place,days,startDate:date,endDate:''},created:Date.now(),ownerId:user?.uid||'local',shared:false,items:[]};
         lists.push(n);const result=pwAddToList(data.items,n);cur=n.id;awardXP(30,'KI-Packliste erstellt');pwClose();render();toast(`${result.added} Gegenstände erstellt${result.dupes?`, ${result.dupes} Duplikate ausgelassen`:''}.`);
@@ -1312,7 +1279,7 @@ async function pwWeather(){
   if(!L())return;
   pwOpen('Wetter am Reiseziel',`<p>Rufe die aktuelle 7-Tage-Vorhersage ab. Für längere Reisen ist sie eine Orientierung, keine Langzeitprognose.</p><label>Ort<input id="pw-weather-place" value="${esc(L().trip?.destination||'')}" placeholder="Stadt, Land"></label><div id="pw-weather-out" class="pw-result">Noch keine Wetterdaten geladen.</div>`,
   'Wetter abrufen',async()=>{
-    pwPrimary.disabled=true;try{const w=await pwGetWeather($('#pw-weather-place').value.trim(),true);$('#pw-weather-out').textContent=pwWeatherSummary(w)}catch(err){$('#pw-weather-out').textContent=err.message}finally{pwPrimary.disabled=false}
+    pwPrimary.disabled=true;try{const w=await pwGetWeather($('#pw-weather-place').value.trim());$('#pw-weather-out').textContent=pwWeatherSummary(w)}catch(err){$('#pw-weather-out').textContent=err.message}finally{pwPrimary.disabled=false}
   });
 }
 async function pwCheck(){
@@ -1321,7 +1288,7 @@ async function pwCheck(){
   'Liste prüfen',async()=>{
     pwPrimary.disabled=true;const out=$('#pw-check-out');out.textContent='Die KI prüft …';
     try{
-      const data=pwJSON(await pwAsk(`Prüfe diese Packliste auf wichtige fehlende Gegenstände. Reiseart/Listenname: ${l.title}. Vorhanden: ${JSON.stringify(l.items.map(i=>i.t))}. Verfügbare Kategorien: ${JSON.stringify(categories)}. Schlage nur sinnvolle, nicht bereits vorhandene Dinge vor und erfinde keine persönlichen Bedürfnisse. Antworte nur JSON: {"missing":[{"text":"Gegenstand","category":"exakte Kategorie oder leer","reason":"kurzer Grund"}]}. Maximal 15 Vorschläge.` ,'KI-Vollständigkeitsprüfung'));
+      const data=pwJSON(await pwAsk(`Prüfe diese Packliste auf wichtige fehlende Gegenstände. Reiseart/Listenname: ${l.title}. Vorhanden: ${JSON.stringify(l.items.map(i=>i.t))}. Verfügbare Kategorien: ${JSON.stringify(categories)}. Schlage nur sinnvolle, nicht bereits vorhandene Dinge vor und erfinde keine persönlichen Bedürfnisse. Antworte nur JSON: {"missing":[{"text":"Gegenstand","category":"exakte Kategorie oder leer","reason":"kurzer Grund"}]}. Maximal 15 Vorschläge.`));
       const arr=(data.missing||[]).filter(x=>!l.items.some(i=>pwNorm(i.t)===pwNorm(x.text)));
       if(!arr.length){out.textContent='Die KI hat keine offensichtlichen Lücken gefunden.';pwPrimary.hidden=true;return}
       out.innerHTML=arr.map((x,i)=>`<label class="pw-invrow"><input type="checkbox" class="pw-missing" data-i="${i}" checked><span><b>${esc(x.text)}</b><br><small>${esc(x.reason||'')} · ${esc(pwAllowedCategory(x.category)||'Ohne Kategorie')}</small></span></label>`).join('');
@@ -1341,7 +1308,7 @@ async function pwDuplicates(){
   'Duplikate suchen',async()=>{
     pwPrimary.disabled=true;const out=$('#pw-dup-out');out.textContent='Die KI vergleicht die Einträge …';
     try{
-      const data=pwJSON(await pwAsk(`Finde doppelte oder bedeutungsgleiche Einträge in dieser Packliste. Liste: ${JSON.stringify(l.items.map(i=>({id:i.id,text:i.t})))}. Fasse nur wirklich gleiche Dinge zusammen. Gib Paare als IDs aus; behalte jeweils den sinnvolleren oder ausführlicheren Eintrag. Antworte nur JSON: {"duplicates":[{"keepId":"ID","removeId":"ID","reason":"kurzer Grund"}]}.` ,'KI-Duplikatprüfung'));
+      const data=pwJSON(await pwAsk(`Finde doppelte oder bedeutungsgleiche Einträge in dieser Packliste. Liste: ${JSON.stringify(l.items.map(i=>({id:i.id,text:i.t})))}. Fasse nur wirklich gleiche Dinge zusammen. Gib Paare als IDs aus; behalte jeweils den sinnvolleren oder ausführlicheren Eintrag. Antworte nur JSON: {"duplicates":[{"keepId":"ID","removeId":"ID","reason":"kurzer Grund"}]}.`));
       const pairs=(data.duplicates||[]).filter(p=>l.items.some(i=>i.id===p.keepId)&&l.items.some(i=>i.id===p.removeId)&&p.keepId!==p.removeId);
       if(!pairs.length){out.textContent='Keine eindeutigen Duplikate gefunden.';pwPrimary.hidden=true;return}
       out.innerHTML=pairs.map((p,i)=>{
@@ -1364,7 +1331,7 @@ async function pwCategorize(){
     pwPrimary.disabled=true;const out=$('#pw-cat-out');
     try{
       const todo=l.items.filter(i=>!i.c);if(!todo.length){out.textContent='Alle Gegenstände haben bereits eine Kategorie.';pwPrimary.hidden=true;return}
-      const data=pwJSON(await pwAsk(`Ordne diese Gegenstände jeweils einer Kategorie aus der folgenden Liste zu. Nur exakte Kategorienamen verwenden; wenn nichts passt, leeren Text. Kategorien: ${JSON.stringify(categories)}. Gegenstände: ${JSON.stringify(todo.map(i=>({id:i.id,text:i.t})))}. Antworte nur JSON: {"items":[{"id":"ID","category":"exakter Kategoriename oder leer"}]}.` ,'KI-Kategorisierung'));
+      const data=pwJSON(await pwAsk(`Ordne diese Gegenstände jeweils einer Kategorie aus der folgenden Liste zu. Nur exakte Kategorienamen verwenden; wenn nichts passt, leeren Text. Kategorien: ${JSON.stringify(categories)}. Gegenstände: ${JSON.stringify(todo.map(i=>({id:i.id,text:i.t})))}. Antworte nur JSON: {"items":[{"id":"ID","category":"exakter Kategoriename oder leer"}]}.`));
       let count=0;(data.items||[]).forEach(x=>{const item=todo.find(i=>i.id===x.id),c=pwAllowedCategory(x.category);if(item&&c){item.c=c;count++}});
       save(l);out.textContent=`${count} Gegenstände wurden kategorisiert.`;pwPrimary.hidden=true;renderMain();
     }catch(err){out.textContent='Kategorisierung fehlgeschlagen: '+err.message}
