@@ -6,188 +6,254 @@
 -->
 <html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#FAFAFA">
+<meta name="theme-color" content="#F4F4F5">
 <title>Packwerk – Packlisten</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='10' fill='%2318191B'/%3E%3Cpath d='M9 17l5 5 9-11' stroke='%23FF6A1A' stroke-width='3.2' fill='none'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#FAFAFA;
-  --stage:#E8E9EC;
-  --stage-alt:#DFDFE3;
+  --bg:#F4F4F5;
+  --stage:#E6E7EA;
+  --stage-alt:#DCDDE1;
   --surface:#FFFFFF;
-  --ink:#17181A;
-  --ink-soft:#4A4E55;
-  --mute:#737882;
-  --line:#DCDDE1;
+  --ink:#141517;
+  --ink-soft:#4B5058;
+  --mute:#747A84;
+  --line:#D8DADF;
   --sun:#FF6A1A;
-  --sun-soft:#FFE9DC;
-  --sun-glow:rgba(255,106,26,.28);
-  --done:#9CA1AA;
+  --sun-hover:#EA580C;
+  --sun-soft:#FFF0E6;
+  --sun-glow:rgba(255,106,26,.22);
+  --done:#9CA3AF;
   --pad:max(20px,calc((100vw - 1220px)/2))
 }
 body[data-theme="warm"]{
-  --bg:#F8F7F5;
-  --stage:#EAE6E1;
-  --stage-alt:#E0DBD4;
+  --bg:#F5F3F0;
+  --stage:#E8E4DE;
+  --stage-alt:#DDD8D0;
   --surface:#FFFFFF;
-  --ink:#1B1918;
-  --ink-soft:#544F4B;
-  --mute:#7D7771;
-  --line:#DFDBD4;
+  --ink:#181615;
+  --ink-soft:#524D48;
+  --mute:#7B756F;
+  --line:#DCD6CE;
   --sun:#FF6A1A;
-  --sun-soft:#FFE7D9
+  --sun-hover:#EA580C;
+  --sun-soft:#FFEFE5
 }
 body[data-theme="cool"]{
-  --bg:#F5F7F9;
-  --stage:#E3E7EC;
-  --stage-alt:#D7DDE4;
+  --bg:#F1F4F7;
+  --stage:#E1E6EC;
+  --stage-alt:#D4DBE3;
   --surface:#FFFFFF;
-  --ink:#15181C;
-  --ink-soft:#47505A;
-  --mute:#707A86;
-  --line:#D6DCE3;
-  --sun:#FF5E14;
-  --sun-soft:#FFE6DA
+  --ink:#13161A;
+  --ink-soft:#464F59;
+  --mute:#6E7884;
+  --line:#D3DAE2;
+  --sun:#FF6214;
+  --sun-hover:#E65100;
+  --sun-soft:#FFEFE6
 }
 body[data-theme="contrast"]{
-  --bg:#F2F2F3;
-  --stage:#E2E2E5;
-  --stage-alt:#D5D5DA;
+  --bg:#EFEFF1;
+  --stage:#DFDFE3;
+  --stage-alt:#D1D1D6;
   --surface:#FFFFFF;
-  --ink:#111112;
-  --ink-soft:#3C3C40;
-  --mute:#696970;
-  --line:#CECED4;
+  --ink:#0F1011;
+  --ink-soft:#3A3B40;
+  --mute:#65676E;
+  --line:#C9CAD0;
   --sun:#FF6A1A;
-  --sun-soft:#FFE4D4
+  --sun-hover:#DC5206;
+  --sun-soft:#FFECE0
 }
 *{box-sizing:border-box;margin:0}
 html,body{background:var(--bg);color:var(--ink)}
-body{font:15px/1.5 'Inter',system-ui,-apple-system,sans-serif;min-height:100vh;-webkit-tap-highlight-color:transparent;padding-bottom:92px}
+body{font:15px/1.5 'Inter',system-ui,-apple-system,sans-serif;min-height:100vh;-webkit-tap-highlight-color:transparent;padding-bottom:64px}
 h1,h2,h3,.title,.logo{font-weight:800;letter-spacing:-.035em}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
 :focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .lb,.pri b{display:none}
 
-/* Floating Pill Topbar wie im Screenshot */
-#bar{position:sticky;top:0;z-index:12;padding:calc(12px + env(safe-area-inset-top)) var(--pad) 10px;background:linear-gradient(180deg,var(--bg) 72%,rgba(250,250,250,0))}
-.bar-pill{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:8px 10px 8px 18px;box-shadow:0 10px 30px rgba(23,24,26,.06)}
-.logo{display:flex;align-items:center;gap:10px;font-size:19px;color:var(--ink)}.logo svg{width:28px;height:28px}
-.who{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--ink-soft)}.who img{width:30px;height:30px;border-radius:50%}
-.out,.admin-nav{background:var(--ink);color:#fff;border-radius:999px;padding:8px 16px;font-size:13px;font-weight:700;transition:.2s}
-.out:hover,.admin-nav:hover{background:var(--sun);color:#fff}
+/* Feststehende Topbar oben (immer sichtbar) */
+#bar{
+  position:fixed;
+  top:0;left:0;right:0;
+  z-index:20;
+  padding:calc(12px + env(safe-area-inset-top)) var(--pad) 12px;
+  background:var(--bg);
+  border-bottom:1px solid var(--line);
+  box-shadow:0 4px 20px rgba(20,21,23,.05);
+}
+.bar-inner{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  background:var(--surface);border:1px solid var(--line);border-radius:999px;
+  padding:7px 10px 7px 16px;box-shadow:0 2px 10px rgba(20,21,23,.03);
+}
+.logo{display:flex;align-items:center;gap:10px;font-size:18px;color:var(--ink);flex:none}
+.logo svg{width:28px;height:28px}
+.top-nav{display:flex;align-items:center;gap:4px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.top-nav::-webkit-scrollbar{display:none}
+.top-nav button{
+  padding:7px 14px;border-radius:999px;font-size:13px;font-weight:700;
+  color:var(--ink-soft);white-space:nowrap;transition:background .2s,color .2s,transform .15s;
+}
+.top-nav button:hover{color:var(--ink);background:var(--stage)}
+.top-nav button.on{background:var(--sun);color:#fff;box-shadow:0 4px 12px var(--sun-glow)}
+.who{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--ink-soft);flex:none}
+.who img{width:30px;height:30px;border-radius:50%}
+.out,.admin-nav{background:var(--ink);color:#fff;border-radius:999px;padding:7px 15px;font-size:12.5px;font-weight:700;transition:.2s}
+.out:hover{background:var(--sun);color:#fff}
 .admin-nav{background:var(--sun);color:#fff}
+.admin-nav:hover{background:var(--sun-hover)}
 .g{display:flex;gap:10px;align-items:center;justify-content:center;background:var(--ink);color:#fff;border-radius:999px;padding:13px 20px;font-weight:700;width:100%}.g svg{width:18px}
 
-/* Haupt-Container & Hellgraue Showcase-Stage (HorizonX / Atomic Stil) */
-main{display:flex;flex-direction:column;padding:6px var(--pad) 24px}
-.stage-wrap{position:relative;display:grid;grid-template-columns:28px 1fr 28px;gap:14px;align-items:stretch}
-.stage-peek{background:var(--stage);border-radius:28px;opacity:.65;transition:.25s}
-.stage-peek:hover{opacity:1;background:var(--stage-alt)}
-.stage{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--stage) 0%,var(--stage-alt) 100%);border-radius:36px;padding:clamp(22px,3.2vw,38px);min-height:430px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 20px 50px rgba(23,24,26,.06);border:1px solid rgba(255,255,255,.7)}
-.stage::before{content:"";position:absolute;right:-60px;bottom:-90px;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(255,106,26,.16) 0%,rgba(255,106,26,0) 70%);pointer-events:none}
-.stage>*{position:relative;z-index:1}
+/* Haupt-Container mit Platz für die feststehende Topbar */
+main{display:flex;flex-direction:column;padding:calc(82px + env(safe-area-inset-top)) var(--pad) 28px}
 
-/* Top-Row innerhalb der hellgrauen Stage: Brand-Tag links, weiße Pill-Tabs Mitte, runde Icon-Buttons rechts */
-.stage-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:26px}
+/* Seiten-Wechsel-Animation auf der Startseite */
+@keyframes pageFadeIn{
+  from{opacity:0;transform:translateY(12px) scale(.992)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes slideSwap{
+  from{opacity:0;transform:translateX(18px)}
+  to{opacity:1;transform:translateX(0)}
+}
+.page-enter{animation:pageFadeIn .32s cubic-bezier(.22,1,.36,1) both}
+.slide-enter{animation:slideSwap .3s cubic-bezier(.22,1,.36,1) both}
+
+/* Hellgraue Showcase-Stage (ohne Farbverläufe) */
+.stage-wrap{position:relative;display:grid;grid-template-columns:26px 1fr 26px;gap:14px;align-items:stretch}
+.stage-peek{background:var(--stage);border-radius:28px;border:1px solid var(--line);opacity:.72;transition:.2s}
+.stage-peek:hover{opacity:1;background:var(--stage-alt)}
+.stage{
+  position:relative;overflow:hidden;
+  background:var(--stage);
+  border-radius:34px;padding:clamp(22px,3.2vw,38px);min-height:390px;
+  display:flex;flex-direction:column;justify-content:space-between;
+  border:1px solid var(--line);box-shadow:0 12px 32px rgba(20,21,23,.05);
+}
+
+.stage-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:24px}
 .brand-kicker{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ink)}
 .brand-kicker i{width:9px;height:9px;border-radius:50%;background:var(--sun);display:inline-block}
-.stage-pills{display:inline-flex;align-items:center;gap:4px;background:var(--surface);border-radius:999px;padding:5px;box-shadow:0 6px 20px rgba(23,24,26,.06);max-width:100%;overflow-x:auto;scrollbar-width:none}
-.stage-pills::-webkit-scrollbar{display:none}
-.stage-pills button{padding:7px 15px;border-radius:999px;font-size:13px;font-weight:600;color:var(--ink-soft);white-space:nowrap;transition:.2s}
-.stage-pills button:hover{color:var(--ink)}
-.stage-pills button.on{background:var(--ink);color:#fff}
 .stage-icons{display:flex;align-items:center;gap:8px}
-.round-btn{width:38px;height:38px;border-radius:50%;background:var(--surface);color:var(--ink);display:grid;place-items:center;box-shadow:0 6px 18px rgba(23,24,26,.06);transition:.2s}
-.round-btn:hover{background:var(--sun);color:#fff;transform:translateY(-2px)}
+.round-btn{width:38px;height:38px;border-radius:50%;background:var(--surface);border:1px solid var(--line);color:var(--ink);display:grid;place-items:center;transition:.2s}
+.round-btn:hover{background:var(--sun);border-color:var(--sun);color:#fff;transform:translateY(-2px)}
 
-/* Split-Hero wie in den Screenshots (links fette Headline + Beschreibung + CTA-Pills, rechts KPI / Mini-Vorschau-Kachel) */
 .hero-split{display:grid;grid-template-columns:1.25fr .75fr;gap:28px;align-items:end;margin:auto 0}
-.hero-kicker-metric{display:inline-flex;align-items:baseline;gap:10px;margin-bottom:14px}
+.hero-kicker-metric{display:inline-flex;align-items:baseline;gap:10px;margin-bottom:12px}
 .hero-kicker-metric strong{font-size:clamp(28px,4vw,42px);font-weight:800;color:var(--ink);letter-spacing:-.04em}
 .hero-kicker-metric strong span{color:var(--sun)}
-.hero-kicker-metric small{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);max-width:18ch;line-height:1.2}
-.hero-title{font-size:clamp(34px,5.4vw,66px);line-height:.98;text-transform:uppercase;color:var(--ink);margin-bottom:14px}
-.hero-sub{max-width:48ch;color:var(--ink-soft);font-size:14px;line-height:1.55;margin-bottom:22px}
+.hero-kicker-metric small{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);max-width:20ch;line-height:1.2}
+.hero-title{font-size:clamp(32px,5.2vw,62px);line-height:.98;text-transform:uppercase;color:var(--ink);margin-bottom:14px}
+.hero-sub{max-width:50ch;color:var(--ink-soft);font-size:14.5px;line-height:1.55;margin-bottom:22px}
 .hero-ctas{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.pill-white{background:var(--surface);color:var(--ink);border-radius:999px;padding:12px 22px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;box-shadow:0 8px 22px rgba(23,24,26,.07);transition:.2s}
-.pill-white:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(23,24,26,.12)}
+.pill-white{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:12px 22px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;transition:.2s}
+.pill-white:hover{border-color:var(--ink);transform:translateY(-2px)}
 .pill-dark{background:var(--ink);color:#fff;border-radius:999px;padding:12px 22px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;transition:.2s}
 .pill-dark:hover{background:var(--sun);color:#fff;transform:translateY(-2px)}
-.pill-orange{background:var(--sun);color:#fff;border-radius:999px;padding:12px 22px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;box-shadow:0 8px 24px var(--sun-glow);transition:.2s}
-.pill-orange:hover{filter:brightness(1.06);transform:translateY(-2px)}
+.pill-orange{background:var(--sun);color:#fff;border-radius:999px;padding:12px 22px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;box-shadow:0 6px 18px var(--sun-glow);transition:.2s}
+.pill-orange:hover{background:var(--sun-hover);transform:translateY(-2px)}
 
-/* Rechte Mini-Vorschau-Kachel + Index 01 / 04 wie im Screenshot */
 .hero-side{display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;gap:18px}
-.preview-card{width:100%;max-width:250px;background:var(--surface);border-radius:22px;padding:14px;box-shadow:0 16px 36px rgba(23,24,26,.10);border:1px solid var(--line);text-align:left;transition:.25s}
-.preview-card:hover{transform:translateY(-4px);border-color:var(--sun)}
+.preview-card{width:100%;max-width:255px;background:var(--surface);border-radius:22px;padding:14px;border:1px solid var(--line);text-align:left;transition:.22s}
+.preview-card:hover{transform:translateY(-3px);border-color:var(--sun)}
 .preview-card-top{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;color:var(--ink);margin-bottom:10px}
-.preview-card-box{background:linear-gradient(135deg,#25272B,#151619);color:#fff;border-radius:16px;padding:14px;position:relative;overflow:hidden}
-.preview-card-box::after{content:"";position:absolute;right:-16px;bottom:-16px;width:72px;height:72px;border-radius:50%;background:var(--sun);opacity:.85}
+.preview-card-box{background:var(--ink);color:#fff;border-radius:16px;padding:14px}
 .preview-card-box strong{display:block;font-size:24px;color:var(--sun);line-height:1.1}
-.preview-card-box span{font-size:12px;color:#E5E7EB;position:relative;z-index:1}
-.hero-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:22px;padding-top:14px;border-top:1px solid rgba(23,24,26,.08);font-size:12px;font-weight:700;color:var(--mute)}
+.preview-card-box span{font-size:12px;color:#E5E7EB}
+.hero-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:22px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;font-weight:700;color:var(--mute)}
 .slide-index{font-variant-numeric:tabular-nums;font-weight:800;color:var(--ink);letter-spacing:.08em}
 
-/* Carousel-Indicator-Pill unter der Stage wie im Screenshot (< • — • >) */
 .carousel-bar{display:flex;align-items:center;justify-content:center;gap:10px;margin:16px 0 26px}
-.carousel-arrow{width:34px;height:34px;border-radius:50%;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;font-weight:800;color:var(--ink);box-shadow:0 4px 12px rgba(23,24,26,.05)}
+.carousel-arrow{width:34px;height:34px;border-radius:50%;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;font-weight:800;color:var(--ink);transition:.18s}
 .carousel-arrow:hover{border-color:var(--sun);color:var(--sun)}
-.carousel-dots{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:10px 16px;box-shadow:0 4px 14px rgba(23,24,26,.04)}
+.carousel-dots{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:10px 16px}
 .carousel-dots button{width:7px;height:7px;border-radius:999px;background:#C5C8D0;transition:.25s}
-.carousel-dots button.on{width:22px;background:var(--ink)}
+.carousel-dots button.on{width:22px;background:var(--sun)}
 
-/* Content-Sektion unter der Stage */
-.sheet{max-width:1160px;width:100%;margin:0 auto;padding:6px 0 90px}
+/* Content-Sektion & Packlisten-Karten mit neuen klaren Farben (Hellgrau & Orange) */
+.sheet{max-width:1160px;width:100%;margin:0 auto;padding:6px 0 40px}
 .sec-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:10px 0 18px}
 .sec-head h2{font-size:24px;text-transform:uppercase;letter-spacing:-.02em}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:18px}
-.card{position:relative;display:flex;flex-direction:column;gap:10px;align-items:stretch;text-align:left;min-height:200px;background:var(--stage);color:var(--ink);border:1px solid var(--line);border-radius:28px;padding:52px 22px 22px;cursor:pointer;transition:transform .25s cubic-bezier(.3,1.4,.5,1),box-shadow .25s,border-color .2s,background .2s}
-.card:nth-child(3n+2){background:var(--surface)}
-.card:nth-child(3n+3){background:linear-gradient(145deg,var(--stage),var(--sun-soft));border-color:rgba(255,106,26,.3)}
-.card::before{content:"";position:absolute;top:22px;right:22px;width:10px;height:10px;border-radius:50%;background:var(--sun)}
-.card::after{content:"0" attr(data-n) " / LISTE";position:absolute;left:22px;top:19px;font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--mute)}
-.card:hover{transform:translateY(-5px);border-color:var(--sun);box-shadow:0 18px 36px rgba(23,24,26,.09)}
-.card h3{font-size:23px;line-height:1.1;overflow-wrap:anywhere}
+
+.card{
+  position:relative;display:flex;flex-direction:column;gap:10px;align-items:stretch;text-align:left;
+  min-height:200px;background:var(--surface);color:var(--ink);
+  border:1.5px solid var(--line);border-radius:26px;padding:52px 22px 22px;cursor:pointer;
+  transition:transform .24s cubic-bezier(.22,1,.36,1),box-shadow .24s,border-color .2s;
+}
+.card:nth-child(4n+1){background:var(--surface);border-color:var(--line)}
+.card:nth-child(4n+2){background:var(--stage);border-color:var(--line)}
+.card:nth-child(4n+3){background:var(--sun-soft);border-color:rgba(255,106,26,.35)}
+.card:nth-child(4n){background:var(--stage-alt);border-color:var(--line)}
+
+.card-badge{
+  position:absolute;top:18px;left:22px;
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--ink-soft);
+}
+.card-badge i{width:9px;height:9px;border-radius:50%;background:var(--sun);display:inline-block}
+.card:nth-child(4n+2) .card-badge i{background:var(--ink)}
+.card:nth-child(4n+3) .card-badge i{background:var(--sun)}
+.card:nth-child(4n) .card-badge i{background:var(--sun-hover)}
+
+.card:hover{transform:translateY(-4px);border-color:var(--sun);box-shadow:0 14px 28px rgba(20,21,23,.08)}
+.card h3{font-size:22px;line-height:1.12;overflow-wrap:anywhere}
 .card small{color:var(--ink-soft);font-size:13px;font-weight:600}
-.card .chip{align-self:flex-start;background:var(--ink);border:0;color:#fff;font-weight:700}
-.strap{display:block;margin-top:auto;height:7px;border-radius:99px;background:rgba(23,24,26,.1);overflow:hidden}.strap i{display:block;height:100%;background:var(--sun);border-radius:99px}
-.card.add{background:var(--surface);border:2px dashed #C7CBD3;justify-content:center;align-items:center;text-align:center;color:var(--ink-soft);font-weight:700;padding:22px}.card.add::before,.card.add::after{display:none}.card.add:hover{border-color:var(--sun);color:var(--sun);background:var(--sun-soft)}
-.card .del{position:absolute;top:14px;right:40px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:var(--mute);background:rgba(255,255,255,.9);opacity:0;transition:.2s;z-index:2}
+.card .chip{align-self:flex-start;background:var(--sun);border:0;color:#fff;font-weight:700}
+.strap{display:block;margin-top:auto;height:7px;border-radius:99px;background:rgba(20,21,23,.12);overflow:hidden}
+.strap i{display:block;height:100%;background:var(--sun);border-radius:99px}
+.card:nth-child(4n+2) .strap i{background:var(--ink)}
+
+.card.add{
+  background:var(--surface);border:2px dashed #BFC4CE;
+  justify-content:center;align-items:center;text-align:center;
+  color:var(--ink-soft);font-weight:700;padding:22px;
+}
+.card.add:hover{border-color:var(--sun);color:var(--sun);background:var(--sun-soft)}
+
+.card .del{
+  position:absolute;top:14px;right:16px;width:32px;height:32px;border-radius:50%;
+  display:grid;place-items:center;color:var(--ink-soft);background:var(--surface);
+  border:1px solid var(--line);opacity:0;transition:.2s;z-index:2;
+}
 .card:hover .del,.card:focus-within .del,.card .del:focus-visible{opacity:1}
-.card .del:hover{background:var(--sun);color:#fff}
+.card .del:hover{background:var(--sun);border-color:var(--sun);color:#fff}
 @media(hover:none){.card .del{opacity:1}}
 
 /* Listenansicht & Packen */
-.back{display:inline-flex;align-items:center;gap:6px;background:var(--surface);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:700;color:var(--ink);box-shadow:0 4px 12px rgba(23,24,26,.05)}.back:hover{background:var(--ink);color:#fff}
-.title{display:block;width:100%;border:0;background:none;color:var(--ink);font-size:clamp(32px,5.5vw,64px);line-height:1.02;text-transform:uppercase;padding:4px 0;border-bottom:2px solid transparent;caret-color:var(--sun)}
-.title:hover{border-bottom-color:rgba(23,24,26,.18)}.title:focus{border-bottom-color:var(--sun);outline:0}
+.back{display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:700;color:var(--ink)}.back:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
+.title{display:block;width:100%;border:0;background:none;color:var(--ink);font-size:clamp(32px,5.5vw,60px);line-height:1.02;text-transform:uppercase;padding:4px 0;border-bottom:2px solid transparent;caret-color:var(--sun)}
+.title:hover{border-bottom-color:rgba(20,21,23,.18)}.title:focus{border-bottom-color:var(--sun);outline:0}
 .meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0;color:var(--ink-soft);font-size:13px;font-weight:600}
 .chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 12px;font-size:12px;font-weight:700;color:var(--ink)}
 .sy::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#A1A6B0;margin-right:7px}
 .sy.ok::before{background:var(--sun)}.sy.wait::before{background:var(--ink);animation:pulse 1s infinite}.sy.err::before{background:#ef4444}.sy.slow::before{background:#fb923c;animation:pulse 1s infinite}
 @keyframes pulse{50%{opacity:.25}}
 .meta button{color:var(--sun);font-weight:700;text-decoration:underline}
-.bar{height:10px;border-radius:999px;background:rgba(23,24,26,.12);overflow:hidden;margin-top:8px}
-.bar b{display:block;height:100%;background:linear-gradient(90deg,var(--ink),var(--sun));border-radius:999px;transition:width .6s cubic-bezier(.3,.9,.3,1)}
+.bar{height:10px;border-radius:999px;background:rgba(20,21,23,.12);overflow:hidden;margin-top:8px}
+.bar b{display:block;height:100%;background:var(--sun);border-radius:999px;transition:width .6s cubic-bezier(.3,.9,.3,1)}
 .in{max-width:960px;margin:0 auto}
 .tools{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin:18px 0}
-.seg{display:flex;flex-wrap:wrap;background:var(--stage);border-radius:999px;padding:4px}
+.seg{display:flex;flex-wrap:wrap;background:var(--stage);border:1px solid var(--line);border-radius:999px;padding:4px}
 .seg button{padding:7px 14px;border-radius:999px;font-size:13px;font-weight:700;color:var(--ink-soft)}
 .seg button.on{background:var(--ink);color:#fff}
 .act{display:flex;gap:8px;flex-wrap:wrap}
 .act button{padding:8px 15px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:13px;font-weight:700;transition:.15s}
 .act button:hover{border-color:var(--sun);color:var(--sun)}
 .act button.pri{background:var(--sun);border-color:var(--sun);color:#fff}
-.act button.pri:hover{filter:brightness(1.06);color:#fff}
-#add{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;padding:8px;background:var(--stage);border-radius:22px}
+.act button.pri:hover{background:var(--sun-hover);border-color:var(--sun-hover);color:#fff}
+#add{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;padding:8px;background:var(--stage);border:1px solid var(--line);border-radius:22px}
 #add input,#add select{flex:1 1 150px;border:1px solid var(--line);border-radius:14px;padding:11px 14px;background:var(--surface);min-width:0;color:var(--ink)}
 #add input:focus,#add select:focus{outline:2px solid var(--sun);border-color:var(--sun)}
 .pri{background:var(--sun);color:#fff;border-radius:14px;padding:12px 20px;font-weight:800;transition:.15s}
-.pri:hover{filter:brightness(1.06)}
+.pri:hover{background:var(--sun-hover)}
 main ul{list-style:none;padding:0}
 li{display:flex;align-items:center;gap:12px;padding:13px 16px;margin:0 0 8px;border-radius:18px;background:var(--surface);border:1px solid var(--line);transition:.15s}
 li:hover{border-color:var(--sun);transform:translateX(2px)}
@@ -206,33 +272,17 @@ li em.t1{background:var(--sun-soft);color:var(--ink)}li em.bag-tag{background:va
 .grp{display:flex;justify-content:space-between;align-items:baseline;margin:24px 0 8px}
 .grp h3{font-size:17px;text-transform:uppercase;letter-spacing:.03em}.grp small{color:var(--mute);font-weight:800}
 
-/* Schwebende Pill-Navigation unten */
-#pw-nav{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:14;display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:999px;padding:6px;box-shadow:0 16px 40px rgba(23,24,26,.14);max-width:calc(100vw - 20px)}
-#pw-nav button{display:flex;align-items:center;gap:7px;padding:10px 16px;border-radius:999px;color:var(--ink-soft);font-size:13px;font-weight:700;transition:transform .22s cubic-bezier(.3,1.5,.5,1),background .2s,color .2s;white-space:nowrap}
-#pw-nav button svg{width:17px;height:17px;flex:none;transition:transform .22s}
-#pw-nav button:hover{color:var(--ink);transform:translateY(-2px)}
-#pw-nav button.on{background:var(--ink);color:#fff;box-shadow:0 6px 16px rgba(23,24,26,.22)}
-#pw-nav button.on svg{color:var(--sun);transform:scale(1.1)}
-@media(max-width:640px){
-  #pw-nav{width:calc(100vw - 18px);justify-content:space-around;padding:5px 4px}
-  #pw-nav button{flex-direction:column;gap:2px;padding:7px 8px;font-size:11px;border-radius:18px}
-}
-
 /* Dashboard, Hub & Profil Komponenten */
 .pw-grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px;margin-bottom:22px}
-.pw-box{background:var(--surface);border:1px solid var(--line);border-radius:26px;padding:22px;box-shadow:0 8px 24px rgba(23,24,26,.04);transition:transform .2s,border-color .2s}
+.pw-box{background:var(--surface);border:1px solid var(--line);border-radius:26px;padding:22px;transition:transform .2s,border-color .2s}
 .pw-box:hover{transform:translateY(-2px);border-color:var(--sun)}
 .pw-box h3{font-size:19px;margin-bottom:6px;display:flex;align-items:center;justify-content:space-between;gap:8px}
-.pw-ring-wrap{display:flex;align-items:center;gap:16px}
-.pw-ring{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:16px;color:var(--ink);flex:none;position:relative}
-.pw-ring::after{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--surface);z-index:0}
-.pw-ring span{position:relative;z-index:1}
 .pw-pill-row{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
 .pw-pill{border:1px solid var(--line);background:var(--stage);color:var(--ink);border-radius:999px;padding:7px 14px;font-size:12px;font-weight:700;transition:.15s}
 .pw-pill:hover{border-color:var(--sun);color:var(--sun)}
 .pw-pill.on{background:var(--sun);color:#fff;border-color:var(--sun)}
 .pw-xpbar{height:10px;border-radius:999px;background:var(--stage);overflow:hidden;margin:10px 0 6px}
-.pw-xpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--ink),var(--sun));border-radius:999px;transition:width .5s ease}
+.pw-xpbar i{display:block;height:100%;background:var(--sun);border-radius:999px;transition:width .5s ease}
 .pw-streak-days{display:flex;gap:6px;margin-top:10px}
 .pw-streak-days span{flex:1;text-align:center;padding:6px 0;border-radius:10px;font-size:12px;font-weight:800;background:var(--stage);color:var(--mute)}
 .pw-streak-days span.on{background:var(--sun);color:#fff}
@@ -242,11 +292,11 @@ li em.t1{background:var(--sun-soft);color:var(--ink)}li em.bag-tag{background:va
 .pw-tl-item{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:18px}
 .pw-tl-item::before{content:"";position:absolute;left:-25px;top:22px;width:12px;height:12px;border-radius:50%;background:var(--sun);border:3px solid var(--bg);box-shadow:0 0 0 2px var(--sun)}
 
-/* Login / Landing ebenfalls im hellgrauen & orangen Showcase-Stil */
+/* Login / Landing */
 #land{position:fixed;inset:0;z-index:25;background:var(--bg);color:var(--ink);display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:3vw;padding:4vw 6vw;overflow-y:auto}
 #land[hidden]{display:none}
-.land-card{background:linear-gradient(135deg,var(--stage),var(--stage-alt));border-radius:36px;padding:clamp(28px,4vw,52px);border:1px solid #fff;box-shadow:0 24px 60px rgba(23,24,26,.08)}
-#land h1{font-size:clamp(42px,6.5vw,86px);line-height:.95;text-transform:uppercase;margin:12px 0 18px}
+.land-card{background:var(--stage);border-radius:36px;padding:clamp(28px,4vw,52px);border:1px solid var(--line);box-shadow:0 18px 44px rgba(20,21,23,.07)}
+#land h1{font-size:clamp(42px,6.5vw,82px);line-height:.95;text-transform:uppercase;margin:12px 0 18px}
 .lead{max-width:42ch;margin:0 0 28px;color:var(--ink-soft);font-size:16px}
 #land .g{background:var(--sun);color:#fff;padding:14px 24px;font-size:15px}
 .authbox{max-width:400px;display:flex;flex-direction:column;gap:12px}
@@ -259,8 +309,8 @@ li em.t1{background:var(--sun-soft);color:var(--ink)}li em.bag-tag{background:va
 .authrow button{flex:1;border-radius:999px;padding:12px 16px;font-weight:700;font-size:14px}
 .authrow .sub{background:var(--ink);color:#fff}.authrow .reg{background:var(--surface);border:1px solid var(--line);color:var(--ink)}
 .hang{justify-self:center;width:min(320px,84vw);position:relative}
-.tag{width:100%;background:var(--surface);color:var(--ink);border-radius:28px;padding:54px 24px 22px;position:relative;transform:rotate(4deg);transform-origin:50% -100px;will-change:transform;box-shadow:0 24px 60px rgba(23,24,26,.14);border:1px solid var(--line)}
-.tag::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;border-radius:28px 28px 0 0;background:linear-gradient(90deg,var(--sun) 0 55%,var(--ink) 55%)}
+.tag{width:100%;background:var(--surface);color:var(--ink);border-radius:28px;padding:54px 24px 22px;position:relative;transform:rotate(4deg);transform-origin:50% -100px;will-change:transform;box-shadow:0 20px 50px rgba(20,21,23,.12);border:1px solid var(--line)}
+.tag::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;border-radius:28px 28px 0 0;background:var(--sun)}
 .hole{position:absolute;top:20px;left:50%;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:var(--stage);box-shadow:0 0 0 4px var(--sun)}
 .rope{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .tag h2{font-size:18px;margin-bottom:8px;text-transform:uppercase}
@@ -269,11 +319,14 @@ li em.t1{background:var(--sun-soft);color:var(--ink)}li em.bag-tag{background:va
 .tag p.on{color:var(--done);text-decoration:line-through}
 .tag p.on::before{content:"✓";background:var(--sun);border-color:var(--sun);color:#fff}
 
-#toast{position:fixed;left:50%;bottom:92px;transform:translate(-50%,180px);background:var(--ink);color:#fff;border:1.5px solid var(--sun);padding:12px 22px;border-radius:999px;max-width:min(92vw,520px);text-align:center;transition:.3s;z-index:40;box-shadow:0 12px 30px rgba(0,0,0,.25);font-size:14px;font-weight:600}
+#toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,160px);background:var(--ink);color:#fff;border:1.5px solid var(--sun);padding:12px 22px;border-radius:999px;max-width:min(92vw,520px);text-align:center;transition:.3s;z-index:40;box-shadow:0 12px 30px rgba(0,0,0,.22);font-size:14px;font-weight:600}
 #toast.on{transform:translate(-50%,0)}
 .stamp{display:inline-block;background:var(--sun);color:#fff;border-radius:999px;padding:4px 12px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
 
 @media(max-width:860px){
+  .bar-inner{flex-wrap:wrap;border-radius:24px;padding:8px 12px}
+  .top-nav{order:3;width:100%;border-top:1px solid var(--line);padding-top:6px;margin-top:2px}
+  main{padding-top:calc(112px + env(safe-area-inset-top))}
   .stage-wrap{grid-template-columns:1fr}
   .stage-peek{display:none}
   .stage{border-radius:28px;min-height:auto;padding:20px}
@@ -282,17 +335,17 @@ li em.t1{background:var(--sun-soft);color:var(--ink)}li em.bag-tag{background:va
   .preview-card{max-width:none}
   .who span{display:none}
   .grid{grid-template-columns:1fr 1fr;gap:12px}
-  .card{min-height:175px;padding:46px 15px 16px;border-radius:22px}.card h3{font-size:18px}.card::after{left:15px;top:17px}
-  #add{position:fixed;left:12px;right:12px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:13;background:var(--surface);box-shadow:0 14px 40px rgba(23,24,26,.22),0 0 0 1px var(--line);border-radius:24px;padding:8px;margin:0}
+  .card{min-height:175px;padding:46px 15px 16px;border-radius:22px}.card h3{font-size:18px}.card-badge{left:15px;top:16px}
+  #add{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:13;background:var(--surface);box-shadow:0 12px 32px rgba(20,21,23,.18),0 0 0 1px var(--line);border-radius:24px;padding:8px;margin:0}
   .lb{display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:var(--ink);color:#fff;flex:none}
   #add input[name=t]{background:var(--stage);padding:11px 14px;flex:1 1 0;min-width:0}
   #add select{order:3;flex:1 1 46%;min-width:0;padding:9px;font-size:13px}
   #add .pri{width:42px;height:42px;padding:0;display:grid;place-items:center}#add .pri b{display:block;font-size:24px;line-height:1}#add .pri span{display:none}
-  #toast{bottom:calc(148px + env(safe-area-inset-bottom))}
+  #toast{bottom:calc(78px + env(safe-area-inset-bottom))}
   #land{grid-template-columns:1fr;padding:20px 16px 90px}
   .hang{order:-1;width:min(220px,62vw);margin:36px auto 12px}
 }
-@media print{#bar,#pw-nav,.carousel-bar,.stage-peek,.back,.tools,#add,.rm,.bar,.chip,.meta button,#toast{display:none}body,main{background:#fff;padding:0}.stage{background:#fff;box-shadow:none;border:0;padding:0}.title{font-size:32px}li{break-inside:avoid}}
+@media print{#bar,.carousel-bar,.stage-peek,.back,.tools,#add,.rm,.bar,.chip,.meta button,#toast{display:none}body,main{background:#fff;padding:0}.stage{background:#fff;box-shadow:none;border:0;padding:0}.title{font-size:32px}li{break-inside:avoid}}
 
 #scan-modal[hidden],.pw-modal[hidden]{display:none}
 #scan-modal,.pw-modal{position:fixed;inset:0;z-index:30;background:rgba(17,18,20,.65);backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px}
@@ -313,7 +366,7 @@ li em.t1{background:var(--sun-soft);color:var(--ink)}li em.bag-tag{background:va
 .pw-stat{background:var(--stage);border-radius:18px;padding:14px}.pw-stat strong{font-size:26px;display:block;color:var(--sun)}
 .pw-invrow{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}.pw-invrow span{flex:1}
 .pw-weather{background:var(--sun-soft);border:1px solid rgba(255,106,26,.3);border-radius:16px;padding:13px;margin:8px 0}
-.admin-wrap{max-width:1160px;margin:0 auto;padding:16px 0 90px}
+.admin-wrap{max-width:1160px;margin:0 auto;padding:16px 0 60px}
 .admin-tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 0 14px}
 .admin-tabs button{white-space:nowrap;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 15px;font-weight:700}
 .admin-tabs button.on{background:var(--ink);border-color:var(--ink);color:#fff}
@@ -348,7 +401,6 @@ li em.t1{background:var(--sun-soft);color:var(--ink)}li em.bag-tag{background:va
 </section>
 <header id="bar"></header>
 <main id="main"></main>
-<nav id="pw-nav" aria-label="Hauptnavigation"></nav>
 <input type="file" id="imp" accept=".zip,.json,.txt,.csv" multiple hidden>
 <input type="file" id="scan" accept="image/*" capture="environment" hidden>
 <input type="file" id="inv-scan" accept="image/*" capture="environment" hidden>
@@ -389,6 +441,7 @@ const QP=new URLSearchParams(location.search),SH=QP.get('l'),SHU=QP.get('u');
 let adminOpen=false;
 let navTab='home';
 let heroSlide=0;
+let slideAnimDir=1;
 let bagFilter='all';
 let flightMode=false;
 let lists=[],cur=null,user=null,fb=null,sort='manual',drag=0,unsub=null,prev={},sync='ok',pend=0,first=1,isAdmin=false,adminTab='overview',adminData={users:[],lists:[],activity:[]},categories=['Kleidung','Hygiene','Technik','Dokumente','Sonstiges'],siteSettings={notice:''},inventory=[];
@@ -485,7 +538,7 @@ const sorted=l=>{
   return a;
 };
 
-const LOGO='<svg viewBox="0 0 32 32"><rect width="32" height="32" rx="10" fill="#17181A"/><path d="M9.5 16.5l4.5 4.5 8.5-10" stroke="#FF6A1A" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const LOGO='<svg viewBox="0 0 32 32"><rect width="32" height="32" rx="10" fill="#141517"/><path d="M9.5 16.5l4.5 4.5 8.5-10" stroke="#FF6A1A" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const ICON='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>';
 const TRASH='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6h14z"/></svg>';
 
@@ -513,37 +566,30 @@ async function loadAdminData(){
 }
 function updateCategoryOptions(){const d=$('#cats');if(d)d.innerHTML=categories.map(c=>`<option value="${esc(c)}">`).join('')}
 
-function renderNav(){
-  const nav=$('#pw-nav');
-  if(fb&&!user){nav.hidden=true;return}
-  nav.hidden=false;
-  const active=adminOpen?'':(cur?'pack':navTab);
-  const items=[
-    ['home','Home','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>'],
-    ['trips','Reisen','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>'],
-    ['pack','Packen','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>'],
-    ['ai','KI-Hub','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z"/></svg>'],
-    ['profile','Profil','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.8-4 14.2-4 16 0"/></svg>']
-  ];
-  nav.innerHTML=items.map(([k,label,svg])=>`<button type="button" class="${active===k?'on':''}" data-nav="${k}">${svg}<span>${label}</span></button>`).join('');
-}
-
 function renderSide(){
   const uname=user?(user.displayName||user.email||'Konto'):'';
-  $('#bar').innerHTML=`<div class="bar-pill"><button class="logo" data-a="home">${LOGO}Packwerk</button><div class="who">${user?`${isAdmin?'<button class="admin-nav" data-a="admin-open">Admin</button>':''}${user.photoURL?`<img src="${esc(user.photoURL)}" referrerpolicy="no-referrer" alt="">`:''}<span>${esc(uname)}</span><button class="out" data-a="out">Abmelden</button>`:fb?`<button class="out" data-a="openauth">Anmelden</button>`:'<span>Demo-Modus</span>'}</div></div>`;
-}
-
-function stageHeader(activePill){
-  const pills=[
-    ['home','Übersicht'],
+  const activeNav=adminOpen?'':(cur?'lists':navTab);
+  // Logisch sortierte Navigation: Start -> Packlisten -> Reisen -> KI-Studio -> Inventar -> Profil
+  const navOrder=[
+    ['home','Start'],
+    ['lists','Packlisten'],
     ['trips','Reisen'],
-    ['pack','Packen'],
-    ['ai','KI-Tools'],
+    ['ai','KI-Studio'],
+    ['inventory','Inventar'],
     ['profile','Profil']
   ];
+  $('#bar').innerHTML=`<div class="bar-inner">
+    <button class="logo" data-a="home">${LOGO}Packwerk</button>
+    <nav class="top-nav" aria-label="Hauptnavigation">
+      ${navOrder.map(([k,lbl])=>`<button type="button" class="${activeNav===k?'on':''}" data-nav="${k}">${lbl}</button>`).join('')}
+    </nav>
+    <div class="who">${user?`${isAdmin?'<button class="admin-nav" data-a="admin-open">Admin</button>':''}${user.photoURL?`<img src="${esc(user.photoURL)}" referrerpolicy="no-referrer" alt="">`:''}<span>${esc(uname)}</span><button class="out" data-a="out">Abmelden</button>`:fb?`<button class="out" data-a="openauth">Anmelden</button>`:'<span>Demo-Modus</span>'}</div>
+  </div>`;
+}
+
+function stageHeader(label){
   return `<div class="stage-head">
-    <span class="brand-kicker"><i></i> PACKWERK</span>
-    <div class="stage-pills">${pills.map(([k,lbl])=>`<button type="button" class="${activePill===k?'on':''}" data-nav="${k}">${lbl}</button>`).join('')}</div>
+    <span class="brand-kicker"><i></i> PACKWERK · ${esc(label)}</span>
     <div class="stage-icons">
       <button type="button" class="round-btn" data-a="scan-open" title="Liste scannen" aria-label="Liste scannen"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2"/><line x1="4" y1="12" x2="20" y2="12"/></svg></button>
       <button type="button" class="round-btn" data-pw="voice" title="Sprachsteuerung" aria-label="Sprachsteuerung"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
@@ -551,8 +597,35 @@ function stageHeader(activePill){
   </div>`;
 }
 
+function listsGridHtml(showHeader=true){
+  const n=lists.length;
+  return `${showHeader?`<div class="sec-head">
+    <h2>Deine Packlisten (${n})</h2>
+    <div class="act">
+      <button class="pri" data-a="new">+ Neue Liste</button>
+      <button data-a="scan-open">Liste scannen</button>
+      <button data-a="imp">Import</button>
+      <button data-a="zipall">ZIP-Backup</button>
+    </div>
+  </div>`:''}
+  <div class="grid">${lists.map((l,ix)=>{
+    const t=l.items.length,d=l.items.filter(i=>i.done).length,own=!l.ext;
+    const pct=t?Math.round(d/t*100):0;
+    return `<div class="card" role="button" tabindex="0" data-a="sel" data-id="${l.id}">
+      <span class="card-badge"><i></i>LISTE 0${ix+1}</span>
+      ${own?`<button type="button" class="del" data-a="delcard" data-id="${l.id}" aria-label="Liste löschen" title="Liste löschen">${TRASH}</button>`:''}
+      <h3>${esc(l.title)}</h3>
+      <small>${d} von ${t} gepackt (${pct}%)${l.trip?.destination?' · '+esc(l.trip.destination):''}</small>
+      ${t&&d===t?'<span class="chip">Alles gepackt</span>':''}
+      <span class="strap"><i style="width:${pct}%"></i></span>
+    </div>`;
+  }).join('')}
+  <button class="card add" data-a="new">+ Neue Packliste anlegen</button></div>`;
+}
+
 function renderHome(){
-  const n=lists.length,nm=user?(user.displayName||user.email||'').split(/[ @]/)[0]:'';document.title='Packwerk';
+  const n=lists.length,nm=user?(user.displayName||user.email||'').split(/[ @]/)[0]:'';
+  document.title='Packwerk';
   const allItems=lists.flatMap(l=>l.items||[]),packed=allItems.filter(i=>i.done).length,pct=allItems.length?Math.round(packed/allItems.length*100):0;
   const nextTrip=[...lists].filter(l=>l.trip?.startDate).sort((a,b)=>a.trip.startDate.localeCompare(b.trip.startDate))[0]||lists[0];
   const slides=[
@@ -581,9 +654,9 @@ function renderHome(){
     {
       metric:`LVL <span>${Math.floor((profileMeta.xp||0)/250)+1}</span>`,
       metricLabel:`${profileMeta.streak||0} TAGE PACK-STREAK`,
-      title:'KI-HUB, FOTO-SCAN & TRESOR',
+      title:'KI-STUDIO, FOTO-SCAN & TRESOR',
       sub:'Fotografiere handgeschriebene Listen oder Gegenstände, plane Outfits per KI und sichere Ausweisdaten verschlüsselt in deinem Dokumenten-Tresor.',
-      cta1:['KI-Hub starten','data-nav="ai"','pill-white'],
+      cta1:['KI-Studio öffnen','data-nav="ai"','pill-white'],
       cta2:['Liste scannen','data-a="scan-open"','pill-orange'],
       cardTitle:'Erfahrungspunkte',
       cardBig:`${profileMeta.xp||0} XP`,
@@ -592,55 +665,66 @@ function renderHome(){
   ];
   const s=slides[heroSlide%slides.length];
   $('#main').innerHTML=`
-  <div class="stage-wrap">
-    <button type="button" class="stage-peek" data-slide="-1" aria-label="Vorherige Folie"></button>
-    <section class="stage">
-      ${stageHeader('home')}
-      <div class="hero-split">
-        <div>
-          <div class="hero-kicker-metric"><strong>${s.metric}</strong><small>${s.metricLabel}</small></div>
-          <h1 class="hero-title">${s.title}</h1>
-          <p class="hero-sub">${s.sub}</p>
-          <div class="hero-ctas">
-            <button type="button" class="${s.cta1[2]}" ${s.cta1[1]}>${s.cta1[0]}</button>
-            <button type="button" class="${s.cta2[2]}" ${s.cta2[1]}>${s.cta2[0]}</button>
+  <div class="page-enter">
+    <div class="stage-wrap">
+      <button type="button" class="stage-peek" data-slide="-1" aria-label="Vorherige Folie"></button>
+      <section class="stage slide-enter" key="${heroSlide}">
+        ${stageHeader('ÜBERSICHT')}
+        <div class="hero-split">
+          <div>
+            <div class="hero-kicker-metric"><strong>${s.metric}</strong><small>${s.metricLabel}</small></div>
+            <h1 class="hero-title">${s.title}</h1>
+            <p class="hero-sub">${s.sub}</p>
+            <div class="hero-ctas">
+              <button type="button" class="${s.cta1[2]}" ${s.cta1[1]}>${s.cta1[0]}</button>
+              <button type="button" class="${s.cta2[2]}" ${s.cta2[1]}>${s.cta2[0]}</button>
+            </div>
+          </div>
+          <div class="hero-side">
+            <button type="button" class="preview-card" ${nextTrip?`data-a="sel" data-id="${nextTrip.id}"`:'data-a="new"'}>
+              <div class="preview-card-top"><span>${s.cardTitle}</span><span>↗</span></div>
+              <div class="preview-card-box"><strong>${s.cardBig}</strong><span>${s.cardSub}</span></div>
+            </button>
           </div>
         </div>
-        <div class="hero-side">
-          <button type="button" class="preview-card" ${nextTrip?`data-a="sel" data-id="${nextTrip.id}"`:'data-a="new"'}>
-            <div class="preview-card-top"><span>${s.cardTitle}</span><span>↗</span></div>
-            <div class="preview-card-box"><strong>${s.cardBig}</strong><span>${s.cardSub}</span></div>
-          </button>
+        <div class="hero-foot">
+          <div>${syncChip()} ${siteSettings.notice?`<span class="chip" style="background:var(--sun-soft)">${esc(siteSettings.notice)}</span>`:''}</div>
+          <span class="slide-index">0${(heroSlide%slides.length)+1} / 0${slides.length}</span>
         </div>
-      </div>
-      <div class="hero-foot">
-        <div>${syncChip()} ${siteSettings.notice?`<span class="chip" style="background:var(--sun-soft)">${esc(siteSettings.notice)}</span>`:''}</div>
-        <span class="slide-index">0${(heroSlide%slides.length)+1} / 0${slides.length}</span>
-      </div>
-    </section>
-    <button type="button" class="stage-peek" data-slide="1" aria-label="Nächste Folie"></button>
-  </div>
-  <div class="carousel-bar">
-    <button type="button" class="carousel-arrow" data-slide="-1" aria-label="Zurück">‹</button>
-    <div class="carousel-dots">${slides.map((_,idx)=>`<button type="button" class="${idx===(heroSlide%slides.length)?'on':''}" data-slide-to="${idx}" aria-label="Folie ${idx+1}"></button>`).join('')}</div>
-    <button type="button" class="carousel-arrow" data-slide="1" aria-label="Weiter">›</button>
-  </div>
-  <div class="sheet">
-    <div class="sec-head">
-      <h2>Deine Packlisten</h2>
-      <div class="act">
-        <button class="pri" data-a="new">+ Neue Liste</button>
-        <button data-a="scan-open">Liste scannen</button>
-        <button data-pw="voice">Sprache</button>
-        <button data-pw="inventory">Inventar</button>
-        <button data-a="imp">Import</button>
-        <button data-a="zipall">ZIP-Backup</button>
-      </div>
+      </section>
+      <button type="button" class="stage-peek" data-slide="1" aria-label="Nächste Folie"></button>
     </div>
-    <div class="grid">${lists.map((l,ix)=>{const t=l.items.length,d=l.items.filter(i=>i.done).length,own=!l.ext;
-      return `<div class="card" role="button" tabindex="0" data-n="${ix+1}" data-a="sel" data-id="${l.id}">${own?`<button type="button" class="del" data-a="delcard" data-id="${l.id}" aria-label="Liste löschen" title="Liste löschen">${TRASH}</button>`:''}<h3>${esc(l.title)}</h3><small>${d} von ${t} gepackt${l.trip?.destination?' · '+esc(l.trip.destination):''}</small>${t&&d===t?'<span class="chip">Alles gepackt</span>':''}<span class="strap"><i style="width:${t?Math.round(d/t*100):0}%"></i></span></div>`}).join('')}
-      <button class="card add" data-a="new">+ Neue Packliste anlegen</button>
+    <div class="carousel-bar">
+      <button type="button" class="carousel-arrow" data-slide="-1" aria-label="Zurück">‹</button>
+      <div class="carousel-dots">${slides.map((_,idx)=>`<button type="button" class="${idx===(heroSlide%slides.length)?'on':''}" data-slide-to="${idx}" aria-label="Folie ${idx+1}"></button>`).join('')}</div>
+      <button type="button" class="carousel-arrow" data-slide="1" aria-label="Weiter">›</button>
     </div>
+    <div class="sheet">${listsGridHtml(true)}</div>
+  </div>`;
+}
+
+function renderListsOverview(){
+  document.title='Packlisten | Packwerk';
+  $('#main').innerHTML=`
+  <div class="page-enter">
+    <div class="stage-wrap"><div></div>
+      <section class="stage" style="min-height:auto">
+        ${stageHeader('PACKLISTEN')}
+        <div class="hero-split">
+          <div>
+            <div class="hero-kicker-metric"><strong>${lists.length}<span>×</span></strong><small>PACKLISTEN VERFÜGBAR</small></div>
+            <h1 class="hero-title">ALLE PACKLISTEN</h1>
+            <p class="hero-sub">Wähle eine Packliste zum Abhaken, Sortieren und Aufteilen auf Gepäckstücke – oder lege direkt eine neue an.</p>
+            <div class="hero-ctas">
+              <button type="button" class="pill-orange" data-a="new">+ Neue Packliste</button>
+              <button type="button" class="pill-white" data-a="scan-open">Liste scannen</button>
+              <button type="button" class="pill-dark" data-a="imp">Importieren</button>
+            </div>
+          </div>
+        </div>
+      </section><div></div>
+    </div>
+    <div class="sheet" style="margin-top:24px">${listsGridHtml(false)}</div>
   </div>`;
 }
 
@@ -648,63 +732,102 @@ function renderTrips(){
   document.title='Reisen | Packwerk';
   const sortedTrips=[...lists].sort((a,b)=>(a.trip?.startDate||'9999').localeCompare(b.trip?.startDate||'9999'));
   $('#main').innerHTML=`
-  <div class="stage-wrap"><div></div>
-    <section class="stage" style="min-height:auto">
-      ${stageHeader('trips')}
-      <div class="hero-split">
-        <div>
-          <div class="hero-kicker-metric"><strong>${lists.length}<span>×</span></strong><small>GEPLANTE REISEN & LISTEN</small></div>
-          <h1 class="hero-title">REISE-DASHBOARD</h1>
-          <p class="hero-sub">Zeitplan, Countdowns, Gepäckstücke und deine Offline-Notfallkontakte für jede Reise an einem Ort.</p>
-          <div class="hero-ctas">
-            <button type="button" class="pill-white" data-a="new">Neue Reise anlegen</button>
-            <button type="button" class="pill-dark" data-pw="generator">Reise mit KI planen</button>
+  <div class="page-enter">
+    <div class="stage-wrap"><div></div>
+      <section class="stage" style="min-height:auto">
+        ${stageHeader('REISEN')}
+        <div class="hero-split">
+          <div>
+            <div class="hero-kicker-metric"><strong>${lists.length}<span>×</span></strong><small>GEPLANTE REISEN & LISTEN</small></div>
+            <h1 class="hero-title">REISE-DASHBOARD</h1>
+            <p class="hero-sub">Zeitplan, Countdowns, Gepäckstücke und deine Offline-Notfallkontakte für jede Reise an einem Ort.</p>
+            <div class="hero-ctas">
+              <button type="button" class="pill-white" data-a="new">Neue Reise anlegen</button>
+              <button type="button" class="pill-dark" data-pw="generator">Reise mit KI planen</button>
+            </div>
           </div>
         </div>
-      </div>
-    </section><div></div>
-  </div>
-  <div class="sheet" style="margin-top:24px">
-    <div class="pw-timeline">${sortedTrips.length?sortedTrips.map(l=>{
-      const t=l.items.length,d=l.items.filter(i=>i.done).length,score=calcSmartPackScore(l);
-      const bags=(l.bags||[]).length,ec=(l.emergencyContacts||[]).length;
-      return `<div class="pw-tl-item"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><h3>${esc(l.title)}</h3><span class="chip" style="background:var(--sun-soft)">Score ${score}/100</span></div>
-      <p class="pw-muted">${l.trip?.destination?`Ziel: <b>${esc(l.trip.destination)}</b> · `:''}${l.trip?.startDate?`Start: <b>${new Date(l.trip.startDate+'T12:00:00').toLocaleDateString('de-DE')}</b>`:'Noch kein Reisedatum'} · ${d}/${t} gepackt · ${bags} Gepäckstücke · ${ec} Notfallkontakte</p>
-      <div class="pw-pill-row"><button class="pw-pill on" data-a="sel" data-id="${l.id}">Packliste öffnen</button><button class="pw-pill" data-pw="trip-edit" data-id="${l.id}">Reisedaten & Notfallkontakte</button><button class="pw-pill" data-pw="bags-edit" data-id="${l.id}">Gepäck & Packwürfel</button></div></div>`;
-    }).join(''):'<p class="pw-muted">Noch keine Reisen vorhanden.</p>'}</div>
+      </section><div></div>
+    </div>
+    <div class="sheet" style="margin-top:24px">
+      <div class="pw-timeline">${sortedTrips.length?sortedTrips.map(l=>{
+        const t=l.items.length,d=l.items.filter(i=>i.done).length,score=calcSmartPackScore(l);
+        const bags=(l.bags||[]).length,ec=(l.emergencyContacts||[]).length;
+        return `<div class="pw-tl-item"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><h3>${esc(l.title)}</h3><span class="chip" style="background:var(--sun-soft)">Score ${score}/100</span></div>
+        <p class="pw-muted">${l.trip?.destination?`Ziel: <b>${esc(l.trip.destination)}</b> · `:''}${l.trip?.startDate?`Start: <b>${new Date(l.trip.startDate+'T12:00:00').toLocaleDateString('de-DE')}</b>`:'Noch kein Reisedatum'} · ${d}/${t} gepackt · ${bags} Gepäckstücke · ${ec} Notfallkontakte</p>
+        <div class="pw-pill-row"><button class="pw-pill on" data-a="sel" data-id="${l.id}">Packliste öffnen</button><button class="pw-pill" data-pw="trip-edit" data-id="${l.id}">Reisedaten & Notfallkontakte</button><button class="pw-pill" data-pw="bags-edit" data-id="${l.id}">Gepäck & Packwürfel</button></div></div>`;
+      }).join(''):'<p class="pw-muted">Noch keine Reisen vorhanden.</p>'}</div>
+    </div>
   </div>`;
 }
 
 function renderAIHub(){
-  document.title='KI-Hub | Packwerk';
+  document.title='KI-Studio | Packwerk';
   const l=L()||lists[0];
   $('#main').innerHTML=`
-  <div class="stage-wrap"><div></div>
-    <section class="stage" style="min-height:auto">
-      ${stageHeader('ai')}
-      <div class="hero-split">
-        <div>
-          <div class="hero-kicker-metric"><strong>AI<span>+</span></strong><small>SMART PACKING STUDIO</small></div>
-          <h1 class="hero-title">PACKWERK KI-HUB</h1>
-          <p class="hero-sub">Wetterbasierte Packlisten, KI-Outfitplaner, Foto-Inventar, Handschrift-Scanner und Sprachsteuerung.</p>
-          <div class="hero-ctas">
-            <button type="button" class="pill-orange" data-pw="generator">KI-Generator starten</button>
-            <button type="button" class="pill-white" data-a="scan-open">Liste scannen</button>
+  <div class="page-enter">
+    <div class="stage-wrap"><div></div>
+      <section class="stage" style="min-height:auto">
+        ${stageHeader('KI-STUDIO')}
+        <div class="hero-split">
+          <div>
+            <div class="hero-kicker-metric"><strong>AI<span>+</span></strong><small>SMART PACKING STUDIO</small></div>
+            <h1 class="hero-title">PACKWERK KI-STUDIO</h1>
+            <p class="hero-sub">Wetterbasierte Packlisten, KI-Outfitplaner, Foto-Inventar, Handschrift-Scanner und Sprachsteuerung.</p>
+            <div class="hero-ctas">
+              <button type="button" class="pill-orange" data-pw="generator">KI-Generator starten</button>
+              <button type="button" class="pill-white" data-a="scan-open">Liste scannen</button>
+            </div>
           </div>
         </div>
+      </section><div></div>
+    </div>
+    <div class="sheet" style="margin-top:24px"><div class="pw-grid-2">
+      <div class="pw-box"><h3>KI-Packlisten-Generator</h3><p class="pw-muted">Erstellt komplette Packlisten inkl. Wettervorhersage und Mengen für Reiseziel & Anlass.</p><button class="pri" data-pw="generator">Generator starten</button></div>
+      <div class="pw-box"><h3>KI-Outfitplaner</h3><p class="pw-muted">Plant passende Outfits für Reisedauer, Wetter und Aktivität und übernimmt sie direkt in deine Liste.</p><button class="pri" data-pw="outfit">Outfits planen</button></div>
+      <div class="pw-box"><h3>KI-Reiseberater</h3><p class="pw-muted">Tipps zu Reiseziel, Steckdosen, Klima, Besonderheiten und smarten Packempfehlungen.</p><button class="pri" data-pw="advisor">Reiseberater öffnen</button></div>
+      <div class="pw-box"><h3>Automatische Mengenberechnung</h3><p class="pw-muted">Berechnet passende Stückzahlen für Kleidung und Hygiene anhand der Reisedauer.</p><button class="pri" data-pw="quantities">Mengen berechnen</button></div>
+      <div class="pw-box"><h3>Vergesslichkeits-Check</h3><p class="pw-muted">Analysiert deine bisherigen Listen und warnt vor Klassikern, die oft fehlen.</p><button class="pri" data-pw="forgotten">Check starten</button></div>
+      <div class="pw-box"><h3>Foto-Inventar & Listenscan</h3><p class="pw-muted">Fotografiere handgeschriebene Listen oder einzelne Gegenstände für dein persönliches Inventar.</p><div class="pw-pill-row"><button class="pw-pill on" data-a="scan-open">Liste scannen</button><button class="pw-pill" data-a="inv-scan-open">Gegenstand fotografieren</button></div></div>
+      <div class="pw-box"><h3>Sprachsteuerung</h3><p class="pw-muted">Sag z. B. „Packwerk, füge meine Sonnenbrille hinzu“ – erkennt Eintrag und fügt ihn direkt ein.</p><button class="pri" data-pw="voice">Spracheingabe starten</button></div>
+      <div class="pw-box"><h3>Listen-Optimierung${l?` (${esc(l.title)})`:''}</h3><p class="pw-muted">Prüft deine aktive Liste auf Lücken, Duplikate und fehlende Kategorien.</p><div class="pw-pill-row"><button class="pw-pill" data-pw="check" ${!l?'disabled':''}>KI-Prüfung</button><button class="pw-pill" data-pw="duplicates" ${!l?'disabled':''}>Duplikate</button><button class="pw-pill" data-pw="categorize" ${!l?'disabled':''}>Kategorien</button></div></div>
+    </div></div>
+  </div>`;
+}
+
+function renderInventoryTab(){
+  document.title='Inventar | Packwerk';
+  const target=L()||lists[0];
+  $('#main').innerHTML=`
+  <div class="page-enter">
+    <div class="stage-wrap"><div></div>
+      <section class="stage" style="min-height:auto">
+        ${stageHeader('INVENTAR')}
+        <div class="hero-split">
+          <div>
+            <div class="hero-kicker-metric"><strong>${inventory.length}<span>×</span></strong><small>GESPEICHERTE INVENTAR-DINGE</small></div>
+            <h1 class="hero-title">MEIN INVENTAR</h1>
+            <p class="hero-sub">Speichere deine Standard-Ausrüstung einmal ab und übernehme sie per Klick oder Foto in jede neue Packliste.</p>
+            <div class="hero-ctas">
+              <button type="button" class="pill-orange" data-a="inv-scan-open">Gegenstand fotografieren</button>
+              <button type="button" class="pill-white" data-pw="inventory">Inventar-Dialog öffnen</button>
+            </div>
+          </div>
+        </div>
+      </section><div></div>
+    </div>
+    <div class="sheet" style="margin-top:24px">
+      <div class="pw-box">
+        <h3>Neuen Inventar-Eintrag anlegen</h3>
+        <form id="pw-inv-form" class="pw-fields">
+          <label>Gegenstand<input name="item" required placeholder="z. B. Powerbank oder Reiseadapter"></label>
+          <label>Kategorie<select name="category"><option value="">Ohne Kategorie</option>${categories.map(c=>`<option>${esc(c)}</option>`).join('')}</select></label>
+          <button class="pri" type="submit">Zum Inventar hinzufügen</button>
+        </form>
+        <div style="margin-top:14px">${inventory.length?inventory.map((x,i)=>`<div class="pw-invrow"><span><b>${esc(x.t)}</b> <small class="pw-muted">${esc(x.c||'Ohne Kategorie')}</small></span>${target?`<button class="pw-chip" data-inv-add="${i}">In „${esc(target.title)}“</button>`:''}<button class="pw-chip" data-inv-del="${i}">×</button></div>`).join(''):'<p class="pw-muted">Noch keine Gegenstände im Inventar.</p>'}</div>
       </div>
-    </section><div></div>
-  </div>
-  <div class="sheet" style="margin-top:24px"><div class="pw-grid-2">
-    <div class="pw-box"><h3>KI-Packlisten-Generator</h3><p class="pw-muted">Erstellt komplette Packlisten inkl. Wettervorhersage und Mengen für Reiseziel & Anlass.</p><button class="pri" data-pw="generator">Generator starten</button></div>
-    <div class="pw-box"><h3>KI-Outfitplaner</h3><p class="pw-muted">Plant passende Outfits für Reisedauer, Wetter und Aktivität und übernimmt sie direkt in deine Liste.</p><button class="pri" data-pw="outfit">Outfits planen</button></div>
-    <div class="pw-box"><h3>KI-Reiseberater</h3><p class="pw-muted">Tipps zu Reiseziel, Steckdosen, Klima, Besonderheiten und smarten Packempfehlungen.</p><button class="pri" data-pw="advisor">Reiseberater öffnen</button></div>
-    <div class="pw-box"><h3>Automatische Mengenberechnung</h3><p class="pw-muted">Berechnet passende Stückzahlen für Kleidung und Hygiene anhand der Reisedauer.</p><button class="pri" data-pw="quantities">Mengen berechnen</button></div>
-    <div class="pw-box"><h3>Vergesslichkeits-Check</h3><p class="pw-muted">Analysiert deine bisherigen Listen und warnt vor Klassikern, die oft fehlen.</p><button class="pri" data-pw="forgotten">Check starten</button></div>
-    <div class="pw-box"><h3>Foto-Inventar & Listenscan</h3><p class="pw-muted">Fotografiere handgeschriebene Listen oder einzelne Gegenstände für dein persönliches Inventar.</p><div class="pw-pill-row"><button class="pw-pill on" data-a="scan-open">Liste scannen</button><button class="pw-pill" data-a="inv-scan-open">Gegenstand fotografieren</button></div></div>
-    <div class="pw-box"><h3>Sprachsteuerung</h3><p class="pw-muted">Sag z. B. „Packwerk, füge meine Sonnenbrille hinzu“ – erkennt Eintrag und fügt ihn direkt ein.</p><button class="pri" data-pw="voice">Spracheingabe starten</button></div>
-    <div class="pw-box"><h3>Listen-Optimierung${l?` (${esc(l.title)})`:''}</h3><p class="pw-muted">Prüft deine aktive Liste auf Lücken, Duplikate und fehlende Kategorien.</p><div class="pw-pill-row"><button class="pw-pill" data-pw="check" ${!l?'disabled':''}>KI-Prüfung</button><button class="pw-pill" data-pw="duplicates" ${!l?'disabled':''}>Duplikate</button><button class="pw-pill" data-pw="categorize" ${!l?'disabled':''}>Kategorien</button></div></div>
-  </div></div>`;
+    </div>
+  </div>`;
 }
 
 function renderProfile(){
@@ -712,31 +835,33 @@ function renderProfile(){
   const xp=profileMeta.xp||0,level=Math.floor(xp/250)+1,inLvl=xp%250;
   const achievements=calcAchievements(),unlocked=achievements.filter(a=>a.ok).length;
   const weekLabels=['M','D','M','D','F','S','S'];
-  const themes=[['classic','Hellgrau & Orange','#E8E9EC'],['warm','Warmgrau & Orange','#EAE6E1'],['cool','Kühlgrau & Orange','#E3E7EC'],['contrast','Kontrast-Grau & Orange','#D5D5DA']];
+  const themes=[['classic','Hellgrau & Orange','#E6E7EA'],['warm','Warmgrau & Orange','#E8E4DE'],['cool','Kühlgrau & Orange','#E1E6EC'],['contrast','Kontrast-Grau & Orange','#D1D1D6']];
   $('#main').innerHTML=`
-  <div class="stage-wrap"><div></div>
-    <section class="stage" style="min-height:auto">
-      ${stageHeader('profile')}
-      <div class="hero-split">
-        <div>
-          <div class="hero-kicker-metric"><strong>LVL <span>${level}</span></strong><small>${xp} XP · ${profileMeta.streak||0} TAGE STREAK</small></div>
-          <h1 class="hero-title">PROFIL & TRESOR</h1>
-          <p class="hero-sub">Fortschritt, Pack-Streaks, eigene Farbvarianten und dein verschlüsselter Dokumenten-Tresor.</p>
-          <div class="hero-ctas">
-            <button type="button" class="pill-orange" data-pw="vault">Dokumenten-Tresor (${(profileMeta.vault||[]).length})</button>
-            <button type="button" class="pill-white" data-pw="review">Packwerk-Rückblick</button>
+  <div class="page-enter">
+    <div class="stage-wrap"><div></div>
+      <section class="stage" style="min-height:auto">
+        ${stageHeader('PROFIL')}
+        <div class="hero-split">
+          <div>
+            <div class="hero-kicker-metric"><strong>LVL <span>${level}</span></strong><small>${xp} XP · ${profileMeta.streak||0} TAGE STREAK</small></div>
+            <h1 class="hero-title">PROFIL & TRESOR</h1>
+            <p class="hero-sub">Fortschritt, Pack-Streaks, eigene Farbvarianten und dein verschlüsselter Dokumenten-Tresor.</p>
+            <div class="hero-ctas">
+              <button type="button" class="pill-orange" data-pw="vault">Dokumenten-Tresor (${(profileMeta.vault||[]).length})</button>
+              <button type="button" class="pill-white" data-pw="review">Packwerk-Rückblick</button>
+            </div>
           </div>
         </div>
-      </div>
-    </section><div></div>
-  </div>
-  <div class="sheet" style="margin-top:24px"><div class="pw-grid-2">
-    <div class="pw-box"><h3>Packwerk-Level ${level}</h3><p class="pw-muted">${inLvl} / 250 XP bis Level ${level+1}</p><div class="pw-xpbar"><i style="width:${Math.round(inLvl/250*100)}%"></i></div><p class="pw-muted">Du erhältst XP beim Anlegen von Listen, Abhaken von Gegenständen und Nutzen der KI-Tools.</p></div>
-    <div class="pw-box"><h3>Pack-Streak: ${profileMeta.streak||0} Tage</h3><p class="pw-muted">Aktive Wochentage</p><div class="pw-streak-days">${weekLabels.map((lbl,i)=>`<span class="${profileMeta.activeWeek?.[i]?'on':''}">${lbl}</span>`).join('')}</div></div>
-    <div class="pw-box"><h3>Erfolge (${unlocked}/${achievements.length})</h3>${achievements.map(a=>`<div class="pw-invrow"><span>${a.ok?'🏆':'🔒'} ${esc(a.title)}</span><small class="pw-muted">${a.ok?'Freigeschaltet':'Offen'}</small></div>`).join('')}</div>
-    <div class="pw-box"><h3>Hellgrau & Orange Varianten</h3><p class="pw-muted">Wähle deine bevorzugte Graustufe:</p><div class="pw-pill-row">${themes.map(([k,name,col])=>`<button type="button" class="pw-pill ${(profileMeta.theme||'classic')===k?'on':''}" data-theme-set="${k}" style="display:inline-flex;align-items:center;gap:8px"><i style="width:14px;height:14px;border-radius:50%;background:${col};border:2px solid var(--sun);display:inline-block"></i>${name}</button>`).join('')}</div>
-    <h3 style="margin-top:18px">Auswertung</h3><div class="pw-pill-row"><button class="pw-pill on" data-pw="stats">Statistiken</button><button class="pw-pill" data-pw="review">Packwerk-Rückblick</button></div></div>
-  </div></div>`;
+      </section><div></div>
+    </div>
+    <div class="sheet" style="margin-top:24px"><div class="pw-grid-2">
+      <div class="pw-box"><h3>Packwerk-Level ${level}</h3><p class="pw-muted">${inLvl} / 250 XP bis Level ${level+1}</p><div class="pw-xpbar"><i style="width:${Math.round(inLvl/250*100)}%"></i></div><p class="pw-muted">Du erhältst XP beim Anlegen von Listen, Abhaken von Gegenständen und Nutzen der KI-Tools.</p></div>
+      <div class="pw-box"><h3>Pack-Streak: ${profileMeta.streak||0} Tage</h3><p class="pw-muted">Aktive Wochentage</p><div class="pw-streak-days">${weekLabels.map((lbl,i)=>`<span class="${profileMeta.activeWeek?.[i]?'on':''}">${lbl}</span>`).join('')}</div></div>
+      <div class="pw-box"><h3>Erfolge (${unlocked}/${achievements.length})</h3>${achievements.map(a=>`<div class="pw-invrow"><span>${a.ok?'🏆':'🔒'} ${esc(a.title)}</span><small class="pw-muted">${a.ok?'Freigeschaltet':'Offen'}</small></div>`).join('')}</div>
+      <div class="pw-box"><h3>Hellgrau & Orange Varianten</h3><p class="pw-muted">Wähle deine bevorzugte Graustufe:</p><div class="pw-pill-row">${themes.map(([k,name,col])=>`<button type="button" class="pw-pill ${(profileMeta.theme||'classic')===k?'on':''}" data-theme-set="${k}" style="display:inline-flex;align-items:center;gap:8px"><i style="width:14px;height:14px;border-radius:50%;background:${col};border:2px solid var(--sun);display:inline-block"></i>${name}</button>`).join('')}</div>
+      <h3 style="margin-top:18px">Auswertung</h3><div class="pw-pill-row"><button class="pw-pill on" data-pw="stats">Statistiken</button><button class="pw-pill" data-pw="review">Packwerk-Rückblick</button></div></div>
+    </div></div>
+  </div>`;
 }
 
 function renderMain(){
@@ -760,21 +885,23 @@ function renderMain(){
   const bagBar=bags.length?`<div class="pw-pill-row" style="margin-bottom:14px"><button class="pw-pill ${bagFilter==='all'?'on':''}" data-bag-filter="all">Alle (${n})</button>${bags.map(b=>`<button class="pw-pill ${bagFilter===b?'on':''}" data-bag-filter="${esc(b)}">${esc(b)} (${l.items.filter(x=>x.bag===b).length})</button>`).join('')}<button class="pw-pill ${bagFilter==='none'?'on':''}" data-bag-filter="none">Ohne Zuordnung (${l.items.filter(x=>!x.bag).length})</button></div>`:'';
 
   m.innerHTML=`
-  <div class="stage-wrap"><div></div>
-    <section class="stage" style="min-height:auto">
-      ${stageHeader('pack')}
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
-        <button class="back" data-a="home">‹ Alle Listen</button>
-        ${n&&d===n?'<span class="stamp">Alles gepackt</span>':''}
-      </div>
-      <input class="title" value="${esc(l.title)}" aria-label="Name der Liste">
-      <div class="meta"><span>${d} von ${n} gepackt (${p}%)</span><span class="chip">Score ${score}/100</span><span class="chip">${l.shared?'Geteilt':'Privat'}</span>${syncChip()}${l.updatedBy?`<span class="chip">Zuletzt: ${esc(l.updatedBy)}</span>`:''}${l.shared&&own?'<button data-a="unshare">Freigabe beenden</button>':''}</div>
-      <div class="bar"><b style="width:${prev[l.id]??p}%"></b></div>
-    </section><div></div>
-  </div>
-  <div class="sheet" style="margin-top:20px"><div class="in">${flightBanner}${bagBar}<div class="tools"><div class="seg">${[['manual','Eigene'],['az','A–Z'],['open','Offenes zuerst'],['cat','Kategorie'],['bag','Gepäck']].map(([k,v])=>`<button class="${sort===k?'on':''}" data-a="sort" data-k="${k}">${v}</button>`).join('')}</div>
-  <div class="act"><button data-pw="bags-edit">Gepäck / Würfel</button><button data-pw="trip-edit">Reise & Notfall</button><button data-a="flight-toggle">${flightMode?'Flugmodus aus':'Flugmodus'}</button><button data-pw="voice">Sprache</button>${own?'<button data-a="share">Link teilen</button>':''}<button data-a="zip1">ZIP</button><button data-a="print">Drucken</button><button data-pw="weather">Wetter</button><button data-pw="check">KI-Prüfung</button><button data-pw="outfit">Outfits</button><button data-pw="quantities">Mengen</button><button data-pw="duplicates">Duplikate</button><button data-pw="categorize">KI-Kategorien</button><button data-pw="inventory-add">Inventar</button><button data-pw="calendar">Kalender</button><button data-pw="qr">QR-Code</button><button data-a="reset">Zurücksetzen</button>${own?'<button data-a="del">Löschen</button>':''}</div></div>
-  <form id="add"><button type="button" class="lb" data-a="home" aria-label="Alle Listen">${ICON}</button><input name="t" placeholder="Was kommt mit?" required autocomplete="off" enterkeyhint="done"><select name="c" aria-label="Kategorie auswählen"><option value="">Kategorie (optional)</option>${categories.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('')}</select>${bags.length?`<select name="b" aria-label="Gepäckstück auswählen"><option value="">Gepäckstück (optional)</option>${bags.map(b=>`<option value="${esc(b)}">${esc(b)}</option>`).join('')}</select>`:''}<button class="pri" aria-label="Hinzufügen"><b>+</b><span>Hinzufügen</span></button></form>${body}</div></div>`;
+  <div class="page-enter">
+    <div class="stage-wrap"><div></div>
+      <section class="stage" style="min-height:auto">
+        ${stageHeader('PACKLISTE')}
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+          <button class="back" data-nav="lists">‹ Alle Listen</button>
+          ${n&&d===n?'<span class="stamp">Alles gepackt</span>':''}
+        </div>
+        <input class="title" value="${esc(l.title)}" aria-label="Name der Liste">
+        <div class="meta"><span>${d} von ${n} gepackt (${p}%)</span><span class="chip">Score ${score}/100</span><span class="chip">${l.shared?'Geteilt':'Privat'}</span>${syncChip()}${l.updatedBy?`<span class="chip">Zuletzt: ${esc(l.updatedBy)}</span>`:''}${l.shared&&own?'<button data-a="unshare">Freigabe beenden</button>':''}</div>
+        <div class="bar"><b style="width:${prev[l.id]??p}%"></b></div>
+      </section><div></div>
+    </div>
+    <div class="sheet" style="margin-top:20px"><div class="in">${flightBanner}${bagBar}<div class="tools"><div class="seg">${[['manual','Eigene'],['az','A–Z'],['open','Offenes zuerst'],['cat','Kategorie'],['bag','Gepäck']].map(([k,v])=>`<button class="${sort===k?'on':''}" data-a="sort" data-k="${k}">${v}</button>`).join('')}</div>
+    <div class="act"><button data-pw="bags-edit">Gepäck / Würfel</button><button data-pw="trip-edit">Reise & Notfall</button><button data-a="flight-toggle">${flightMode?'Flugmodus aus':'Flugmodus'}</button><button data-pw="voice">Sprache</button>${own?'<button data-a="share">Link teilen</button>':''}<button data-a="zip1">ZIP</button><button data-a="print">Drucken</button><button data-pw="weather">Wetter</button><button data-pw="check">KI-Prüfung</button><button data-pw="outfit">Outfits</button><button data-pw="quantities">Mengen</button><button data-pw="duplicates">Duplikate</button><button data-pw="categorize">KI-Kategorien</button><button data-pw="inventory-add">Inventar</button><button data-pw="calendar">Kalender</button><button data-pw="qr">QR-Code</button><button data-a="reset">Zurücksetzen</button>${own?'<button data-a="del">Löschen</button>':''}</div></div>
+    <form id="add"><button type="button" class="lb" data-nav="lists" aria-label="Alle Listen">${ICON}</button><input name="t" placeholder="Was kommt mit?" required autocomplete="off" enterkeyhint="done"><select name="c" aria-label="Kategorie auswählen"><option value="">Kategorie (optional)</option>${categories.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('')}</select>${bags.length?`<select name="b" aria-label="Gepäckstück auswählen"><option value="">Gepäckstück (optional)</option>${bags.map(b=>`<option value="${esc(b)}">${esc(b)}</option>`).join('')}</select>`:''}<button class="pri" aria-label="Hinzufügen"><b>+</b><span>Hinzufügen</span></button></form>${body}</div></div>
+  </div>`;
   requestAnimationFrame(()=>{$('.bar b').style.width=p+'%';prev[l.id]=p});
 }
 
@@ -788,7 +915,7 @@ function renderAdmin(){
   if(adminTab==='activity')content=`<h3>Aktivitätsprotokoll</h3><table class="admin-table"><thead><tr><th>Zeit</th><th>Nutzer</th><th>Aktion</th><th>Liste</th></tr></thead><tbody>${adminData.activity.map(a=>`<tr><td>${a.at?new Date(a.at).toLocaleString('de-DE'):'–'}</td><td>${esc(a.actorEmail||'–')}</td><td>${esc(a.action||'Bearbeitet')}</td><td>${esc(a.listTitle||'–')}</td></tr>`).join('')||'<tr><td colspan="4">Noch keine Aktivitäten.</td></tr>'}</tbody></table>`;
   if(adminTab==='categories')content=`<h3>Kategorien verwalten</h3><form id="admin-category-form" class="admin-form"><input name="category" placeholder="Neue Kategorie" required><button class="pri">Hinzufügen</button></form><div>${categories.map((c,i)=>`<span class="chip" style="display:inline-flex;align-items:center;gap:8px;margin:4px">${esc(c)} <button data-a="admin-remove-category" data-index="${i}">×</button></span>`).join('')}</div>`;
   if(adminTab==='settings')content=`<h3>Website-Einstellungen</h3><form id="admin-settings-form" class="admin-form" style="display:block"><label for="admin-notice">Hinweis auf der Startseite</label><input id="admin-notice" name="notice" value="${esc(siteSettings.notice)}" style="display:block;width:100%;margin:8px 0"><button class="pri">Speichern</button></form>`;
-  main.innerHTML=`<div class="stage-wrap"><div></div><section class="stage" style="min-height:auto"><button class="back" data-a="home">‹ Zurück zu Packwerk</button><h1 class="title" style="margin-top:10px">Admin</h1></section><div></div></div><section class="admin-wrap"><nav class="admin-tabs">${[['overview','Übersicht'],['users','Nutzer'],['lists','Packlisten'],['activity','Aktivitäten'],['categories','Kategorien'],['settings','Einstellungen']].map(([k,v])=>`<button class="${adminTab===k?'on':''}" data-a="admin-tab" data-tab="${k}">${v}</button>`).join('')}</nav><div class="admin-panel">${content}</div></section>`;
+  main.innerHTML=`<div class="page-enter"><div class="stage-wrap"><div></div><section class="stage" style="min-height:auto"><button class="back" data-a="home">‹ Zurück zu Packwerk</button><h1 class="title" style="margin-top:10px">Admin</h1></section><div></div></div><section class="admin-wrap"><nav class="admin-tabs">${[['overview','Übersicht'],['users','Nutzer'],['lists','Packlisten'],['activity','Aktivitäten'],['categories','Kategorien'],['settings','Einstellungen']].map(([k,v])=>`<button class="${adminTab===k?'on':''}" data-a="admin-tab" data-tab="${k}">${v}</button>`).join('')}</nav><div class="admin-panel">${content}</div></section></div>`;
 }
 
 async function adminAction(action,b){
@@ -809,11 +936,13 @@ async function adminAction(action,b){
 function render(){
   const gate=fb&&!user;$('#land').hidden=!gate;
   if(cur&&!L())cur=null;
-  renderSide();renderNav();
+  renderSide();
   if(adminOpen&&isAdmin)return renderAdmin();
   if(cur)return renderMain();
+  if(navTab==='lists')return renderListsOverview();
   if(navTab==='trips')return renderTrips();
   if(navTab==='ai')return renderAIHub();
+  if(navTab==='inventory')return renderInventoryTab();
   if(navTab==='profile')return renderProfile();
   renderHome();
 }
@@ -830,7 +959,7 @@ function deleteList(target){
 
 document.addEventListener('click',e=>{
   const slideBtn=e.target.closest('[data-slide]');
-  if(slideBtn){heroSlide=(heroSlide+Number(slideBtn.dataset.slide)+3)%3;return renderHome()}
+  if(slideBtn){slideAnimDir=Number(slideBtn.dataset.slide);heroSlide=(heroSlide+slideAnimDir+3)%3;return renderHome()}
   const slideTo=e.target.closest('[data-slide-to]');
   if(slideTo){heroSlide=Number(slideTo.dataset.slideTo);return renderHome()}
 
@@ -838,10 +967,8 @@ document.addEventListener('click',e=>{
   if(navBtn){
     adminOpen=false;
     const target=navBtn.dataset.nav;
-    if(target==='pack'){
-      if(!cur&&lists.length)cur=lists[0].id;
-      else if(!lists.length){const n={id:uid(),title:'Neue Liste',created:Date.now(),ownerId:user?.uid||'local',shared:false,items:[]};lists.push(n);cur=n.id;save(n)}
-    }else{cur=null;navTab=target}
+    cur=null;
+    navTab=target;
     scrollTo(0,0);return render();
   }
   const bf=e.target.closest('[data-bag-filter]');
@@ -1032,7 +1159,8 @@ $('#inv-scan').onchange=async e=>{
       inventory.push({id:uid(),t:name,c:cat});
       pwSaveInventory();awardXP(15,'Foto-Inventar');
     }
-    pwInventory();toast(`Erkannt & gespeichert: ${name}`);
+    if(navTab==='inventory')renderInventoryTab();else pwInventory();
+    toast(`Erkannt & gespeichert: ${name}`);
   }catch(err){toast('Foto-Inventar: '+err.message)}
 };
 
@@ -1374,12 +1502,13 @@ document.addEventListener('submit',e=>{
   if(e.target.id!=='pw-inv-form')return;e.preventDefault();
   const f=new FormData(e.target),t=String(f.get('item')||'').trim(),c=pwAllowedCategory(f.get('category'));
   if(!t||inventory.some(x=>pwNorm(x.t)===pwNorm(t)))return;
-  inventory.push({id:uid(),t,c});pwSaveInventory();pwInventory();
+  inventory.push({id:uid(),t,c});pwSaveInventory();
+  if(navTab==='inventory')renderInventoryTab();else pwInventory();
 });
 document.addEventListener('click',e=>{
   const add=e.target.closest('[data-inv-add]'),del=e.target.closest('[data-inv-del]');
-  if(add){const x=inventory[Number(add.dataset.invAdd)],l=L();if(!x||!l)return toast('Öffne zuerst eine Packliste.');pwAddToList([{text:x.t,category:x.c}],l);renderMain();toast('Übernommen.');return}
-  if(del){inventory.splice(Number(del.dataset.invDel),1);pwSaveInventory();pwInventory();return}
+  if(add){const x=inventory[Number(add.dataset.invAdd)],l=L()||lists[0];if(!x||!l)return toast('Keine Packliste vorhanden.');pwAddToList([{text:x.t,category:x.c}],l);if(cur)renderMain();toast(`In „${l.title}“ übernommen.`);return}
+  if(del){inventory.splice(Number(del.dataset.invDel),1);pwSaveInventory();if(navTab==='inventory')renderInventoryTab();else pwInventory();return}
 });
 function pwInventoryAdd(){
   const l=L();if(!l)return;
