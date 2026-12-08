@@ -3,342 +3,348 @@
   PACKWERK – Packlisten. Eine Datei, läuft auf GitHub Pages.
   Ohne Konfiguration läuft der Demo-Modus (lokal im Browser gespeichert).
   Cloud + Google-Login: Firebase-Projekt anlegen, Web-App-Config unten in CFG eintragen.
-  Firestore-Regeln:
-    match /databases/{database}/documents {
-      match /users/{userId}/{document=**} {
-        allow read, write: if request.auth != null && request.auth.uid == userId;
-      }
-      // Geteilte Listen: angemeldete Nutzer dürfen lesen und bearbeiten.
-      // Das Erstellen/Löschen bleibt dem Besitzer vorbehalten.
-      match /users/{userId}/lists/{listId} {
-        allow read, update: if request.auth != null &&
-          (request.auth.uid == userId || resource.data.shared == true);
-        allow create, delete: if request.auth != null && request.auth.uid == userId;
-      }
-    }
 -->
 <html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#26292E">
+<meta name="theme-color" content="#FAFAFA">
 <title>Packwerk – Packlisten</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2326292E'/%3E%3Cpath d='M9 17l5 5 9-11' stroke='%23FF6A1A' stroke-width='3' fill='none'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='10' fill='%2318191B'/%3E%3Cpath d='M9 17l5 5 9-11' stroke='%23FF6A1A' stroke-width='3.2' fill='none'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{
-  --navy:#26292E;
-  --deep:#17191C;
-  --cream:#F3F4F6;
-  --sand:#D4D7DD;
-  --mist:rgba(113,118,126,.14);
-  --line:#D5D8DE;
+  --bg:#FAFAFA;
+  --stage:#E8E9EC;
+  --stage-alt:#DFDFE3;
+  --surface:#FFFFFF;
+  --ink:#17181A;
+  --ink-soft:#4A4E55;
+  --mute:#737882;
+  --line:#DCDDE1;
   --sun:#FF6A1A;
-  --ice:#E5E7EB;
-  --steel:#9CA3AF;
-  --mute:#5C626C;
-  --done:#8D939E;
-  --card-light:#E6E8EC;
-  --card-mid:#D6D9DF;
-  --card-accent:#FFE4D4;
-  --pad:max(24px,calc((100vw - 1120px)/2))
+  --sun-soft:#FFE9DC;
+  --sun-glow:rgba(255,106,26,.28);
+  --done:#9CA1AA;
+  --pad:max(20px,calc((100vw - 1220px)/2))
 }
-body[data-theme="sunset"]{
-  --navy:#2E2623;
-  --deep:#1C1614;
-  --cream:#F6F3F1;
-  --sand:#DFD6D0;
-  --mist:rgba(255,106,26,.11);
-  --line:#E2D5CD;
-  --sun:#FF7A2F;
-  --ice:#EDE4DE;
-  --steel:#A89A92;
-  --mute:#695C55;
-  --done:#9B8E87;
-  --card-light:#ECE4DF;
-  --card-mid:#DFD4CD;
-  --card-accent:#FFE2D1
-}
-body[data-theme="forest"]{
-  --navy:#232927;
-  --deep:#141817;
-  --cream:#F2F5F4;
-  --sand:#CFD8D5;
-  --mist:rgba(110,124,119,.14);
-  --line:#CFD8D4;
+body[data-theme="warm"]{
+  --bg:#F8F7F5;
+  --stage:#EAE6E1;
+  --stage-alt:#E0DBD4;
+  --surface:#FFFFFF;
+  --ink:#1B1918;
+  --ink-soft:#544F4B;
+  --mute:#7D7771;
+  --line:#DFDBD4;
   --sun:#FF6A1A;
-  --ice:#E1E8E5;
-  --steel:#95A19C;
-  --mute:#55615C;
-  --done:#86918C;
-  --card-light:#E3EAE7;
-  --card-mid:#D3DDD9;
-  --card-accent:#FFE4D4
+  --sun-soft:#FFE7D9
 }
-body[data-theme="sand"]{
-  --navy:#2B2926;
-  --deep:#191816;
-  --cream:#F5F4F1;
-  --sand:#DDD9D0;
-  --mist:rgba(120,115,106,.14);
-  --line:#DCD7CD;
-  --sun:#F97316;
-  --ice:#E8E5DF;
-  --steel:#A39E93;
-  --mute:#615D54;
-  --done:#948F84;
-  --card-light:#EAE7E1;
-  --card-mid:#DBD7CE;
-  --card-accent:#FFE5D1
+body[data-theme="cool"]{
+  --bg:#F5F7F9;
+  --stage:#E3E7EC;
+  --stage-alt:#D7DDE4;
+  --surface:#FFFFFF;
+  --ink:#15181C;
+  --ink-soft:#47505A;
+  --mute:#707A86;
+  --line:#D6DCE3;
+  --sun:#FF5E14;
+  --sun-soft:#FFE6DA
+}
+body[data-theme="contrast"]{
+  --bg:#F2F2F3;
+  --stage:#E2E2E5;
+  --stage-alt:#D5D5DA;
+  --surface:#FFFFFF;
+  --ink:#111112;
+  --ink-soft:#3C3C40;
+  --mute:#696970;
+  --line:#CECED4;
+  --sun:#FF6A1A;
+  --sun-soft:#FFE4D4
 }
 *{box-sizing:border-box;margin:0}
-html,body{background:var(--navy)}
-body{font:16px/1.5 'Bricolage Grotesque',system-ui,sans-serif;color:var(--navy);min-height:100vh;-webkit-tap-highlight-color:transparent;padding-bottom:76px}
-h1,h2,h3,.title,.logo{font-weight:800;font-stretch:85%;letter-spacing:-.025em}
-button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
+html,body{background:var(--bg);color:var(--ink)}
+body{font:15px/1.5 'Inter',system-ui,-apple-system,sans-serif;min-height:100vh;-webkit-tap-highlight-color:transparent;padding-bottom:92px}
+h1,h2,h3,.title,.logo{font-weight:800;letter-spacing:-.035em}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
 :focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .lb,.pri b{display:none}
-#bar{position:sticky;top:0;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--navy);color:var(--cream);padding:calc(14px + env(safe-area-inset-top)) var(--pad) 14px;box-shadow:0 1px 0 rgba(255,255,255,.08)}
-#bar::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,var(--sun) 0 38%,rgba(255,255,255,.12) 38%)}
-.logo{display:flex;align-items:center;gap:10px;font-size:24px;color:var(--cream)}.logo svg{width:30px;height:30px}
-.who{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ice)}.who img{width:34px;height:34px;border-radius:50%}
-.out{border:1.5px solid rgba(255,255,255,.24);border-radius:999px;padding:7px 15px;color:var(--cream);transition:.2s}.out:hover{background:var(--sun);border-color:var(--sun);color:var(--deep)}
-.g{display:flex;gap:10px;align-items:center;justify-content:center;background:var(--cream);color:var(--navy);border-radius:999px;padding:11px 18px;font-weight:700;width:100%}.g svg{width:18px}
-main{display:flex;flex-direction:column;min-height:calc(100dvh - 66px)}
-.band{position:relative;overflow:hidden;background:var(--navy);color:var(--cream);padding:clamp(22px,4vw,46px) var(--pad) 86px}
-.band::after{content:"";position:absolute;right:-70px;top:-140px;width:390px;height:390px;border-radius:50%;box-shadow:0 0 0 44px rgba(255,106,26,.08),0 0 0 104px rgba(255,255,255,.03);pointer-events:none}
-.band>*{position:relative;z-index:1}
-.back{display:inline-block;color:var(--steel);font-weight:600;margin-bottom:16px;padding:4px 0}.back:hover{color:var(--sun)}
-.sheet{flex:1;background:var(--cream);margin-top:-42px;border-radius:36px 36px 0 0;position:relative;padding:48px var(--pad) 120px}
-.sheet::before{content:"";position:absolute;left:var(--pad);right:var(--pad);top:18px;border-top:1.5px solid var(--line)}
-.top{margin-bottom:28px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px}
-.card{position:relative;display:flex;flex-direction:column;gap:8px;align-items:stretch;text-align:left;min-height:205px;background:var(--card-light);color:var(--deep);border:1.5px solid var(--line);border-radius:26px;padding:56px 22px 22px;cursor:pointer;transition:transform .25s cubic-bezier(.3,1.4,.5,1),box-shadow .25s,border-color .2s}
-.card:nth-child(3n+2){background:var(--card-mid)}
-.card:nth-child(3n+3){background:var(--card-accent);border-color:rgba(255,106,26,.35)}
-.card::before{content:"";position:absolute;top:21px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--cream);box-shadow:0 0 0 3px var(--sun)}
-.card::after{content:"NR. " attr(data-n);position:absolute;left:22px;top:19px;font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--mute)}
-.card:hover{transform:translateY(-6px);border-color:var(--sun);box-shadow:0 20px 40px rgba(23,25,28,.14)}
-.card h3{font-size:26px;line-height:1.05;overflow-wrap:anywhere}
-.card small{color:var(--mute);font-size:14px;font-weight:600}
-.card .chip{align-self:flex-start;background:var(--sun);border:0;color:var(--deep);font-weight:800}
-.strap{display:block;margin-top:auto;height:9px;border-radius:99px;background:rgba(23,25,28,.12);overflow:hidden}.strap i{display:block;height:100%;background:var(--sun);border-radius:99px}
-.card.add{background:var(--cream);border:2px dashed var(--steel);justify-content:center;align-items:center;text-align:center;color:var(--mute);font-weight:700;padding:22px}.card.add::before,.card.add::after{display:none}.card.add:hover{border-color:var(--sun);color:var(--navy);background:rgba(255,106,26,.05)}
-.card .del{position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:11px;display:grid;place-items:center;color:var(--mute);background:rgba(255,255,255,.78);opacity:0;transition:.2s;z-index:2}
+
+/* Floating Pill Topbar wie im Screenshot */
+#bar{position:sticky;top:0;z-index:12;padding:calc(12px + env(safe-area-inset-top)) var(--pad) 10px;background:linear-gradient(180deg,var(--bg) 72%,rgba(250,250,250,0))}
+.bar-pill{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:8px 10px 8px 18px;box-shadow:0 10px 30px rgba(23,24,26,.06)}
+.logo{display:flex;align-items:center;gap:10px;font-size:19px;color:var(--ink)}.logo svg{width:28px;height:28px}
+.who{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--ink-soft)}.who img{width:30px;height:30px;border-radius:50%}
+.out,.admin-nav{background:var(--ink);color:#fff;border-radius:999px;padding:8px 16px;font-size:13px;font-weight:700;transition:.2s}
+.out:hover,.admin-nav:hover{background:var(--sun);color:#fff}
+.admin-nav{background:var(--sun);color:#fff}
+.g{display:flex;gap:10px;align-items:center;justify-content:center;background:var(--ink);color:#fff;border-radius:999px;padding:13px 20px;font-weight:700;width:100%}.g svg{width:18px}
+
+/* Haupt-Container & Hellgraue Showcase-Stage (HorizonX / Atomic Stil) */
+main{display:flex;flex-direction:column;padding:6px var(--pad) 24px}
+.stage-wrap{position:relative;display:grid;grid-template-columns:28px 1fr 28px;gap:14px;align-items:stretch}
+.stage-peek{background:var(--stage);border-radius:28px;opacity:.65;transition:.25s}
+.stage-peek:hover{opacity:1;background:var(--stage-alt)}
+.stage{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--stage) 0%,var(--stage-alt) 100%);border-radius:36px;padding:clamp(22px,3.2vw,38px);min-height:430px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 20px 50px rgba(23,24,26,.06);border:1px solid rgba(255,255,255,.7)}
+.stage::before{content:"";position:absolute;right:-60px;bottom:-90px;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(255,106,26,.16) 0%,rgba(255,106,26,0) 70%);pointer-events:none}
+.stage>*{position:relative;z-index:1}
+
+/* Top-Row innerhalb der hellgrauen Stage: Brand-Tag links, weiße Pill-Tabs Mitte, runde Icon-Buttons rechts */
+.stage-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:26px}
+.brand-kicker{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ink)}
+.brand-kicker i{width:9px;height:9px;border-radius:50%;background:var(--sun);display:inline-block}
+.stage-pills{display:inline-flex;align-items:center;gap:4px;background:var(--surface);border-radius:999px;padding:5px;box-shadow:0 6px 20px rgba(23,24,26,.06);max-width:100%;overflow-x:auto;scrollbar-width:none}
+.stage-pills::-webkit-scrollbar{display:none}
+.stage-pills button{padding:7px 15px;border-radius:999px;font-size:13px;font-weight:600;color:var(--ink-soft);white-space:nowrap;transition:.2s}
+.stage-pills button:hover{color:var(--ink)}
+.stage-pills button.on{background:var(--ink);color:#fff}
+.stage-icons{display:flex;align-items:center;gap:8px}
+.round-btn{width:38px;height:38px;border-radius:50%;background:var(--surface);color:var(--ink);display:grid;place-items:center;box-shadow:0 6px 18px rgba(23,24,26,.06);transition:.2s}
+.round-btn:hover{background:var(--sun);color:#fff;transform:translateY(-2px)}
+
+/* Split-Hero wie in den Screenshots (links fette Headline + Beschreibung + CTA-Pills, rechts KPI / Mini-Vorschau-Kachel) */
+.hero-split{display:grid;grid-template-columns:1.25fr .75fr;gap:28px;align-items:end;margin:auto 0}
+.hero-kicker-metric{display:inline-flex;align-items:baseline;gap:10px;margin-bottom:14px}
+.hero-kicker-metric strong{font-size:clamp(28px,4vw,42px);font-weight:800;color:var(--ink);letter-spacing:-.04em}
+.hero-kicker-metric strong span{color:var(--sun)}
+.hero-kicker-metric small{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);max-width:18ch;line-height:1.2}
+.hero-title{font-size:clamp(34px,5.4vw,66px);line-height:.98;text-transform:uppercase;color:var(--ink);margin-bottom:14px}
+.hero-sub{max-width:48ch;color:var(--ink-soft);font-size:14px;line-height:1.55;margin-bottom:22px}
+.hero-ctas{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.pill-white{background:var(--surface);color:var(--ink);border-radius:999px;padding:12px 22px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;box-shadow:0 8px 22px rgba(23,24,26,.07);transition:.2s}
+.pill-white:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(23,24,26,.12)}
+.pill-dark{background:var(--ink);color:#fff;border-radius:999px;padding:12px 22px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;transition:.2s}
+.pill-dark:hover{background:var(--sun);color:#fff;transform:translateY(-2px)}
+.pill-orange{background:var(--sun);color:#fff;border-radius:999px;padding:12px 22px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;box-shadow:0 8px 24px var(--sun-glow);transition:.2s}
+.pill-orange:hover{filter:brightness(1.06);transform:translateY(-2px)}
+
+/* Rechte Mini-Vorschau-Kachel + Index 01 / 04 wie im Screenshot */
+.hero-side{display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;gap:18px}
+.preview-card{width:100%;max-width:250px;background:var(--surface);border-radius:22px;padding:14px;box-shadow:0 16px 36px rgba(23,24,26,.10);border:1px solid var(--line);text-align:left;transition:.25s}
+.preview-card:hover{transform:translateY(-4px);border-color:var(--sun)}
+.preview-card-top{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;color:var(--ink);margin-bottom:10px}
+.preview-card-box{background:linear-gradient(135deg,#25272B,#151619);color:#fff;border-radius:16px;padding:14px;position:relative;overflow:hidden}
+.preview-card-box::after{content:"";position:absolute;right:-16px;bottom:-16px;width:72px;height:72px;border-radius:50%;background:var(--sun);opacity:.85}
+.preview-card-box strong{display:block;font-size:24px;color:var(--sun);line-height:1.1}
+.preview-card-box span{font-size:12px;color:#E5E7EB;position:relative;z-index:1}
+.hero-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:22px;padding-top:14px;border-top:1px solid rgba(23,24,26,.08);font-size:12px;font-weight:700;color:var(--mute)}
+.slide-index{font-variant-numeric:tabular-nums;font-weight:800;color:var(--ink);letter-spacing:.08em}
+
+/* Carousel-Indicator-Pill unter der Stage wie im Screenshot (< • — • >) */
+.carousel-bar{display:flex;align-items:center;justify-content:center;gap:10px;margin:16px 0 26px}
+.carousel-arrow{width:34px;height:34px;border-radius:50%;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;font-weight:800;color:var(--ink);box-shadow:0 4px 12px rgba(23,24,26,.05)}
+.carousel-arrow:hover{border-color:var(--sun);color:var(--sun)}
+.carousel-dots{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:10px 16px;box-shadow:0 4px 14px rgba(23,24,26,.04)}
+.carousel-dots button{width:7px;height:7px;border-radius:999px;background:#C5C8D0;transition:.25s}
+.carousel-dots button.on{width:22px;background:var(--ink)}
+
+/* Content-Sektion unter der Stage */
+.sheet{max-width:1160px;width:100%;margin:0 auto;padding:6px 0 90px}
+.sec-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:10px 0 18px}
+.sec-head h2{font-size:24px;text-transform:uppercase;letter-spacing:-.02em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:18px}
+.card{position:relative;display:flex;flex-direction:column;gap:10px;align-items:stretch;text-align:left;min-height:200px;background:var(--stage);color:var(--ink);border:1px solid var(--line);border-radius:28px;padding:52px 22px 22px;cursor:pointer;transition:transform .25s cubic-bezier(.3,1.4,.5,1),box-shadow .25s,border-color .2s,background .2s}
+.card:nth-child(3n+2){background:var(--surface)}
+.card:nth-child(3n+3){background:linear-gradient(145deg,var(--stage),var(--sun-soft));border-color:rgba(255,106,26,.3)}
+.card::before{content:"";position:absolute;top:22px;right:22px;width:10px;height:10px;border-radius:50%;background:var(--sun)}
+.card::after{content:"0" attr(data-n) " / LISTE";position:absolute;left:22px;top:19px;font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--mute)}
+.card:hover{transform:translateY(-5px);border-color:var(--sun);box-shadow:0 18px 36px rgba(23,24,26,.09)}
+.card h3{font-size:23px;line-height:1.1;overflow-wrap:anywhere}
+.card small{color:var(--ink-soft);font-size:13px;font-weight:600}
+.card .chip{align-self:flex-start;background:var(--ink);border:0;color:#fff;font-weight:700}
+.strap{display:block;margin-top:auto;height:7px;border-radius:99px;background:rgba(23,24,26,.1);overflow:hidden}.strap i{display:block;height:100%;background:var(--sun);border-radius:99px}
+.card.add{background:var(--surface);border:2px dashed #C7CBD3;justify-content:center;align-items:center;text-align:center;color:var(--ink-soft);font-weight:700;padding:22px}.card.add::before,.card.add::after{display:none}.card.add:hover{border-color:var(--sun);color:var(--sun);background:var(--sun-soft)}
+.card .del{position:absolute;top:14px;right:40px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:var(--mute);background:rgba(255,255,255,.9);opacity:0;transition:.2s;z-index:2}
 .card:hover .del,.card:focus-within .del,.card .del:focus-visible{opacity:1}
-.card .del:hover{background:var(--sun);color:var(--deep);transform:scale(1.06)}
+.card .del:hover{background:var(--sun);color:#fff}
 @media(hover:none){.card .del{opacity:1}}
-.sy.slow::before{background:#fb923c;animation:pulse 1s infinite}.sy.off::before{background:var(--steel)}
-.title{display:block;width:100%;border:0;background:none;color:var(--cream);font-size:clamp(40px,7vw,92px);line-height:1;padding:0 0 6px;border-bottom:3px solid transparent;caret-color:var(--sun)}
-.title:hover{border-bottom-color:rgba(255,255,255,.22)}.title:focus{border-bottom-color:var(--sun);outline:0}
-.meta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:20px 0;color:var(--ice)}
-.chip{border:1.5px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);border-radius:99px;padding:3px 12px;font-size:13px;font-weight:700}
-.sy::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--steel);margin-right:8px}
-.sy.ok::before{background:var(--sun)}.sy.wait::before{background:var(--cream);animation:pulse 1s infinite}.sy.err::before{background:#ef4444}
+
+/* Listenansicht & Packen */
+.back{display:inline-flex;align-items:center;gap:6px;background:var(--surface);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:700;color:var(--ink);box-shadow:0 4px 12px rgba(23,24,26,.05)}.back:hover{background:var(--ink);color:#fff}
+.title{display:block;width:100%;border:0;background:none;color:var(--ink);font-size:clamp(32px,5.5vw,64px);line-height:1.02;text-transform:uppercase;padding:4px 0;border-bottom:2px solid transparent;caret-color:var(--sun)}
+.title:hover{border-bottom-color:rgba(23,24,26,.18)}.title:focus{border-bottom-color:var(--sun);outline:0}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0;color:var(--ink-soft);font-size:13px;font-weight:600}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 12px;font-size:12px;font-weight:700;color:var(--ink)}
+.sy::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#A1A6B0;margin-right:7px}
+.sy.ok::before{background:var(--sun)}.sy.wait::before{background:var(--ink);animation:pulse 1s infinite}.sy.err::before{background:#ef4444}.sy.slow::before{background:#fb923c;animation:pulse 1s infinite}
 @keyframes pulse{50%{opacity:.25}}
-.meta button{text-decoration:underline;color:var(--sun);font-weight:700}
-.bar{height:14px;border-radius:99px;background:rgba(255,255,255,.14)}
-.bar b{position:relative;display:block;height:100%;background:var(--sun);border-radius:99px;transition:width .7s cubic-bezier(.3,.9,.3,1)}
-.bar b::after{content:"";position:absolute;right:-4px;top:50%;width:22px;height:22px;margin-top:-11px;border-radius:8px;background:var(--cream);border:4px solid var(--sun);box-shadow:0 2px 8px rgba(0,0,0,.35)}
-.bar b[style*="width:0%"]::after,.bar b[style*="width: 0%"]::after{display:none}
-.in{max-width:920px}
-.tools{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-bottom:18px}
-.seg{display:flex;flex-wrap:wrap;background:var(--card-light);border:1px solid var(--line);border-radius:999px;padding:4px}
-.seg button{padding:7px 15px;border-radius:999px;font-size:14px;font-weight:600;color:var(--mute)}
-.seg button.on{background:var(--navy);color:var(--cream)}
+.meta button{color:var(--sun);font-weight:700;text-decoration:underline}
+.bar{height:10px;border-radius:999px;background:rgba(23,24,26,.12);overflow:hidden;margin-top:8px}
+.bar b{display:block;height:100%;background:linear-gradient(90deg,var(--ink),var(--sun));border-radius:999px;transition:width .6s cubic-bezier(.3,.9,.3,1)}
+.in{max-width:960px;margin:0 auto}
+.tools{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin:18px 0}
+.seg{display:flex;flex-wrap:wrap;background:var(--stage);border-radius:999px;padding:4px}
+.seg button{padding:7px 14px;border-radius:999px;font-size:13px;font-weight:700;color:var(--ink-soft)}
+.seg button.on{background:var(--ink);color:#fff}
 .act{display:flex;gap:8px;flex-wrap:wrap}
-.act button{padding:8px 15px;border-radius:999px;border:1.5px solid var(--line);background:var(--card-light);color:var(--navy);font-size:14px;font-weight:700;transition:.15s}
-.act button:hover{border-color:var(--sun);background:#fff}
-#add{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;padding:8px;background:var(--card-light);border:1.5px solid var(--line);border-radius:20px}
-#add input,#add select{flex:1 1 150px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:#fff;min-width:0;color:var(--deep)}
+.act button{padding:8px 15px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:13px;font-weight:700;transition:.15s}
+.act button:hover{border-color:var(--sun);color:var(--sun)}
+.act button.pri{background:var(--sun);border-color:var(--sun);color:#fff}
+.act button.pri:hover{filter:brightness(1.06);color:#fff}
+#add{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;padding:8px;background:var(--stage);border-radius:22px}
+#add input,#add select{flex:1 1 150px;border:1px solid var(--line);border-radius:14px;padding:11px 14px;background:var(--surface);min-width:0;color:var(--ink)}
 #add input:focus,#add select:focus{outline:2px solid var(--sun);border-color:var(--sun)}
-.pri{background:var(--sun);color:var(--deep);border-radius:14px;padding:13px 22px;font-weight:800;transition:.15s}
+.pri{background:var(--sun);color:#fff;border-radius:14px;padding:12px 20px;font-weight:800;transition:.15s}
 .pri:hover{filter:brightness(1.06)}
 main ul{list-style:none;padding:0}
-li{display:flex;align-items:center;gap:12px;padding:14px 14px;margin:0 0 8px;border-radius:16px;background:#fff;border:1px solid var(--line);transition:background .15s,border-color .15s}
-li:hover{border-color:var(--sun);background:#fafafa}
+li{display:flex;align-items:center;gap:12px;padding:13px 16px;margin:0 0 8px;border-radius:18px;background:var(--surface);border:1px solid var(--line);transition:.15s}
+li:hover{border-color:var(--sun);transform:translateX(2px)}
 li[draggable=true]{cursor:grab}
-li[draggable=true]::before{content:"⋮⋮";font-size:13px;letter-spacing:-4px;color:var(--steel);opacity:0;width:8px;margin-right:-6px;transition:.15s}
+li[draggable=true]::before{content:"⋮⋮";font-size:13px;letter-spacing:-4px;color:var(--mute);opacity:0;width:8px;margin-right:-6px;transition:.15s}
 li[draggable=true]:hover::before{opacity:1}
-.ck{flex:none;width:30px;height:30px;border-radius:10px;border:2.5px solid var(--navy);display:grid;place-items:center;transition:.2s;background:#fff}
-.ck.on{background:var(--sun);border-color:var(--sun);color:var(--deep)}
-.ck.on::after{content:"✓";font-weight:900;font-size:17px;animation:pop .3s cubic-bezier(.3,1.6,.5,1)}
+.ck{flex:none;width:28px;height:28px;border-radius:9px;border:2px solid var(--ink);display:grid;place-items:center;transition:.2s;background:#fff}
+.ck.on{background:var(--sun);border-color:var(--sun);color:#fff}
+.ck.on::after{content:"✓";font-weight:900;font-size:16px;animation:pop .25s cubic-bezier(.3,1.6,.5,1)}
 @keyframes pop{from{transform:scale(.2)}to{transform:scale(1)}}
-.t{flex:1;font-size:18px;font-weight:600;background:linear-gradient(currentColor,currentColor) 0 55%/0 2px no-repeat;transition:background-size .3s,color .3s}
+.t{flex:1;font-size:16px;font-weight:600;background:linear-gradient(currentColor,currentColor) 0 55%/0 2px no-repeat;transition:background-size .3s,color .3s}
 .t.x{background-size:100% 2px;color:var(--done)}
-li em{font-style:normal;color:var(--mute);font-size:13px;font-weight:700;background:var(--card-light);padding:2px 10px;border-radius:99px;white-space:nowrap}
-li em.t0{background:var(--card-light);color:var(--navy)}li em.t1{background:var(--card-accent);color:var(--deep)}li em.t2{background:var(--card-mid);color:var(--deep)}
-li em.bag-tag{background:var(--navy);color:var(--cream);font-weight:700}
-.rm{color:var(--done);font-size:22px;line-height:1;padding:4px 9px;border-radius:9px}.rm:hover{background:var(--card-accent);color:var(--sun)}
-.grp{display:flex;justify-content:space-between;align-items:baseline;margin:28px 0 8px}
-.grp h3{font-size:20px}.grp small{color:var(--mute);font-variant-numeric:tabular-nums;font-weight:800}
+li em{font-style:normal;color:var(--ink-soft);font-size:12px;font-weight:700;background:var(--stage);padding:3px 10px;border-radius:99px;white-space:nowrap}
+li em.t1{background:var(--sun-soft);color:var(--ink)}li em.bag-tag{background:var(--ink);color:#fff}
+.rm{color:var(--done);font-size:21px;line-height:1;padding:4px 9px;border-radius:9px}.rm:hover{background:var(--sun-soft);color:var(--sun)}
+.grp{display:flex;justify-content:space-between;align-items:baseline;margin:24px 0 8px}
+.grp h3{font-size:17px;text-transform:uppercase;letter-spacing:.03em}.grp small{color:var(--mute);font-weight:800}
 
-/* Neue moderne Floating-Navigation mit Animationen */
-#pw-nav{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:10;display:flex;align-items:center;gap:4px;background:rgba(28,30,34,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1.5px solid rgba(255,255,255,.14);border-radius:999px;padding:6px;box-shadow:0 16px 40px rgba(10,12,15,.42);max-width:calc(100vw - 20px)}
-#pw-nav button{position:relative;display:flex;align-items:center;gap:7px;padding:10px 15px;border-radius:999px;color:var(--ice);font-size:14px;font-weight:700;transition:transform .22s cubic-bezier(.3,1.5,.5,1),background .25s,color .25s;white-space:nowrap}
-#pw-nav button svg{width:18px;height:18px;flex:none;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
-#pw-nav button:hover{color:var(--sun);transform:translateY(-2px)}
-#pw-nav button.on{background:var(--sun);color:var(--deep);box-shadow:0 6px 18px rgba(255,106,26,.32)}
-#pw-nav button.on svg{transform:scale(1.12) rotate(-4deg)}
+/* Schwebende Pill-Navigation unten */
+#pw-nav{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:14;display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:999px;padding:6px;box-shadow:0 16px 40px rgba(23,24,26,.14);max-width:calc(100vw - 20px)}
+#pw-nav button{display:flex;align-items:center;gap:7px;padding:10px 16px;border-radius:999px;color:var(--ink-soft);font-size:13px;font-weight:700;transition:transform .22s cubic-bezier(.3,1.5,.5,1),background .2s,color .2s;white-space:nowrap}
+#pw-nav button svg{width:17px;height:17px;flex:none;transition:transform .22s}
+#pw-nav button:hover{color:var(--ink);transform:translateY(-2px)}
+#pw-nav button.on{background:var(--ink);color:#fff;box-shadow:0 6px 16px rgba(23,24,26,.22)}
+#pw-nav button.on svg{color:var(--sun);transform:scale(1.1)}
 @media(max-width:640px){
   #pw-nav{width:calc(100vw - 18px);justify-content:space-around;padding:5px 4px}
-  #pw-nav button{flex-direction:column;gap:3px;padding:7px 8px;font-size:11px;border-radius:18px}
+  #pw-nav button{flex-direction:column;gap:2px;padding:7px 8px;font-size:11px;border-radius:18px}
 }
 
 /* Dashboard, Hub & Profil Komponenten */
-.pw-grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:22px}
-.pw-box{background:#fff;border:1.5px solid var(--line);border-radius:24px;padding:20px;box-shadow:0 8px 24px rgba(23,25,28,.05);transition:transform .2s,border-color .2s}
-.pw-box:hover{transform:translateY(-2px);border-color:rgba(255,106,26,.45)}
-.pw-box h3{font-size:21px;margin-bottom:6px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pw-grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px;margin-bottom:22px}
+.pw-box{background:var(--surface);border:1px solid var(--line);border-radius:26px;padding:22px;box-shadow:0 8px 24px rgba(23,24,26,.04);transition:transform .2s,border-color .2s}
+.pw-box:hover{transform:translateY(-2px);border-color:var(--sun)}
+.pw-box h3{font-size:19px;margin-bottom:6px;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .pw-ring-wrap{display:flex;align-items:center;gap:16px}
-.pw-ring{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:16px;color:var(--deep);flex:none;position:relative}
-.pw-ring::after{content:"";position:absolute;inset:7px;border-radius:50%;background:#fff;z-index:0}
+.pw-ring{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:16px;color:var(--ink);flex:none;position:relative}
+.pw-ring::after{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--surface);z-index:0}
 .pw-ring span{position:relative;z-index:1}
-.pw-pill-row{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
-.pw-pill{border:1.5px solid var(--line);background:var(--card-light);color:var(--navy);border-radius:999px;padding:6px 13px;font-size:13px;font-weight:700;transition:.15s}
-.pw-pill:hover{border-color:var(--sun)}
-.pw-pill.on{background:var(--sun);color:var(--deep);border-color:var(--sun)}
-.pw-xpbar{height:12px;border-radius:999px;background:var(--card-light);overflow:hidden;margin:10px 0 6px}
-.pw-xpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--navy),var(--sun));border-radius:999px;transition:width .5s ease}
+.pw-pill-row{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+.pw-pill{border:1px solid var(--line);background:var(--stage);color:var(--ink);border-radius:999px;padding:7px 14px;font-size:12px;font-weight:700;transition:.15s}
+.pw-pill:hover{border-color:var(--sun);color:var(--sun)}
+.pw-pill.on{background:var(--sun);color:#fff;border-color:var(--sun)}
+.pw-xpbar{height:10px;border-radius:999px;background:var(--stage);overflow:hidden;margin:10px 0 6px}
+.pw-xpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--ink),var(--sun));border-radius:999px;transition:width .5s ease}
 .pw-streak-days{display:flex;gap:6px;margin-top:10px}
-.pw-streak-days span{flex:1;text-align:center;padding:6px 0;border-radius:10px;font-size:12px;font-weight:800;background:var(--card-light);color:var(--mute)}
-.pw-streak-days span.on{background:var(--sun);color:var(--deep)}
-.pw-flight-banner{background:var(--navy);color:var(--cream);border-radius:20px;padding:18px;margin-bottom:18px;border:2px solid var(--sun)}
-.pw-flight-banner h4{font-size:18px;color:var(--sun);margin-bottom:6px}
-.pw-timeline{border-left:3px solid var(--sun);padding-left:16px;margin:12px 0 12px 8px;display:flex;flex-direction:column;gap:14px}
-.pw-tl-item{position:relative;background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:15px}
-.pw-tl-item::before{content:"";position:absolute;left:-24px;top:20px;width:13px;height:13px;border-radius:50%;background:var(--sun);border:3px solid #fff;box-shadow:0 0 0 2px var(--sun)}
+.pw-streak-days span{flex:1;text-align:center;padding:6px 0;border-radius:10px;font-size:12px;font-weight:800;background:var(--stage);color:var(--mute)}
+.pw-streak-days span.on{background:var(--sun);color:#fff}
+.pw-flight-banner{background:var(--ink);color:#fff;border-radius:24px;padding:20px;margin-bottom:18px;border:2px solid var(--sun)}
+.pw-flight-banner h4{font-size:17px;color:var(--sun);margin-bottom:6px}
+.pw-timeline{border-left:2px solid var(--sun);padding-left:18px;margin:12px 0 12px 8px;display:flex;flex-direction:column;gap:14px}
+.pw-tl-item{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:18px}
+.pw-tl-item::before{content:"";position:absolute;left:-25px;top:22px;width:12px;height:12px;border-radius:50%;background:var(--sun);border:3px solid var(--bg);box-shadow:0 0 0 2px var(--sun)}
 
-#land{position:fixed;inset:0;z-index:20;background:var(--navy);color:var(--cream);display:grid;grid-template-columns:1.15fr .85fr;align-items:center;gap:4vw;padding:6vw 8vw;overflow:hidden}
+/* Login / Landing ebenfalls im hellgrauen & orangen Showcase-Stil */
+#land{position:fixed;inset:0;z-index:25;background:var(--bg);color:var(--ink);display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:3vw;padding:4vw 6vw;overflow-y:auto}
 #land[hidden]{display:none}
-#land::before{content:"";position:absolute;right:-120px;top:-160px;width:460px;height:460px;border-radius:50%;box-shadow:0 0 0 50px rgba(255,106,26,.09),0 0 0 120px rgba(255,255,255,.03);pointer-events:none}
-#land h1{font-size:clamp(52px,8.6vw,132px);line-height:.94;max-width:11ch}
-.lead{max-width:40ch;margin:24px 0 34px;color:var(--ice);font-size:18px}
-#land .g{display:inline-flex;width:100%;background:var(--sun);color:var(--deep);padding:15px 28px;font-size:17px}
-.authbox{max-width:380px;display:flex;flex-direction:column;gap:12px}
-.authsep{display:flex;align-items:center;gap:12px;color:var(--steel);font-size:13px;text-transform:uppercase;letter-spacing:.08em}
-.authsep::before,.authsep::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.16)}
+.land-card{background:linear-gradient(135deg,var(--stage),var(--stage-alt));border-radius:36px;padding:clamp(28px,4vw,52px);border:1px solid #fff;box-shadow:0 24px 60px rgba(23,24,26,.08)}
+#land h1{font-size:clamp(42px,6.5vw,86px);line-height:.95;text-transform:uppercase;margin:12px 0 18px}
+.lead{max-width:42ch;margin:0 0 28px;color:var(--ink-soft);font-size:16px}
+#land .g{background:var(--sun);color:#fff;padding:14px 24px;font-size:15px}
+.authbox{max-width:400px;display:flex;flex-direction:column;gap:12px}
+.authsep{display:flex;align-items:center;gap:12px;color:var(--mute);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+.authsep::before,.authsep::after{content:"";flex:1;height:1px;background:var(--line)}
 .authform{display:flex;flex-direction:column;gap:10px}
-.authform input{width:100%;border:1.5px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:var(--cream);border-radius:14px;padding:13px 16px;font-size:16px;transition:.15s}
-.authform input::placeholder{color:var(--steel)}
-.authform input:focus{outline:0;border-color:var(--sun);background:rgba(255,255,255,.11)}
+.authform input{width:100%;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:14px;padding:13px 16px;font-size:15px}
+.authform input:focus{outline:0;border-color:var(--sun)}
 .authrow{display:flex;gap:8px}
-.authrow button{flex:1;border-radius:14px;padding:13px 16px;font-weight:700;font-size:15px;transition:.15s}
-.authrow .sub{background:var(--cream);color:var(--navy)}.authrow .sub:hover{background:#fff}
-.authrow .reg{border:1.5px solid rgba(255,255,255,.26);color:var(--cream)}.authrow .reg:hover{background:rgba(255,255,255,.1)}
-.hang{justify-self:center;width:min(310px,82vw);position:relative}
-.tag{width:100%;background:var(--cream);color:var(--navy);border-radius:22px;padding:58px 24px 20px;position:relative;transform:rotate(5deg);transform-origin:50% -100px;will-change:transform;box-shadow:0 30px 60px rgba(0,0,0,.45)}
-.tag::before{content:"";position:absolute;left:0;right:0;top:0;height:12px;border-radius:22px 22px 0 0;background:linear-gradient(90deg,var(--sun) 0 55%,var(--sand) 55%)}
-.tag::after{content:"";display:block;height:26px;margin-top:14px;opacity:.45;background:repeating-linear-gradient(90deg,var(--navy) 0 2px,transparent 2px 5px,var(--navy) 5px 6px,transparent 6px 9px,var(--navy) 9px 12px,transparent 12px 14px)}
-.hole{position:absolute;top:20px;left:50%;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:var(--navy);box-shadow:0 0 0 5px var(--sun)}
+.authrow button{flex:1;border-radius:999px;padding:12px 16px;font-weight:700;font-size:14px}
+.authrow .sub{background:var(--ink);color:#fff}.authrow .reg{background:var(--surface);border:1px solid var(--line);color:var(--ink)}
+.hang{justify-self:center;width:min(320px,84vw);position:relative}
+.tag{width:100%;background:var(--surface);color:var(--ink);border-radius:28px;padding:54px 24px 22px;position:relative;transform:rotate(4deg);transform-origin:50% -100px;will-change:transform;box-shadow:0 24px 60px rgba(23,24,26,.14);border:1px solid var(--line)}
+.tag::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;border-radius:28px 28px 0 0;background:linear-gradient(90deg,var(--sun) 0 55%,var(--ink) 55%)}
+.hole{position:absolute;top:20px;left:50%;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:var(--stage);box-shadow:0 0 0 4px var(--sun)}
 .rope{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none}
-.tag h2{font-size:19px;margin-bottom:8px}
-.tag p{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1.5px solid var(--line);cursor:pointer;font-weight:600;user-select:none}
-.tag p::before{content:"";flex:none;width:22px;height:22px;border-radius:7px;border:2.5px solid var(--navy);display:grid;place-items:center;font-size:14px;font-weight:900;line-height:1}
+.tag h2{font-size:18px;margin-bottom:8px;text-transform:uppercase}
+.tag p{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer;font-weight:600;user-select:none}
+.tag p::before{content:"";flex:none;width:20px;height:20px;border-radius:6px;border:2px solid var(--ink);display:grid;place-items:center;font-size:13px;font-weight:900}
 .tag p.on{color:var(--done);text-decoration:line-through}
-.tag p.on::before{content:"✓";background:var(--sun);border-color:var(--sun);color:var(--deep)}
-#toast{position:fixed;left:50%;bottom:92px;transform:translate(-50%,180px);background:var(--deep);color:var(--cream);border:1.5px solid var(--sun);padding:12px 22px;border-radius:18px;max-width:min(92vw,520px);text-align:center;transition:.3s;z-index:40;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+.tag p.on::before{content:"✓";background:var(--sun);border-color:var(--sun);color:#fff}
+
+#toast{position:fixed;left:50%;bottom:92px;transform:translate(-50%,180px);background:var(--ink);color:#fff;border:1.5px solid var(--sun);padding:12px 22px;border-radius:999px;max-width:min(92vw,520px);text-align:center;transition:.3s;z-index:40;box-shadow:0 12px 30px rgba(0,0,0,.25);font-size:14px;font-weight:600}
 #toast.on{transform:translate(-50%,0)}
-::selection{background:var(--sun);color:var(--deep)}
-button:active{transform:scale(.97)}
-.hi{color:var(--sun);font-weight:700;margin-bottom:4px}
-.band>.stamp{position:absolute;right:var(--pad);top:34px;border:3px solid var(--sun);color:var(--sun);border-radius:14px;padding:4px 16px;font-weight:800;font-stretch:85%;font-size:24px;transform:rotate(-9deg);animation:stamp .55s cubic-bezier(.2,1.6,.4,1) both;box-shadow:inset 0 0 0 2px rgba(255,106,26,.22)}
-@keyframes stamp{from{transform:rotate(-9deg) scale(2.4);opacity:0}to{transform:rotate(-9deg) scale(1);opacity:1}}
-.seg::-webkit-scrollbar,.act::-webkit-scrollbar{display:none}
-#bar :focus-visible,.band :focus-visible,#land :focus-visible{outline-color:var(--sun)}
+.stamp{display:inline-block;background:var(--sun);color:#fff;border-radius:999px;padding:4px 12px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
 
-@media(max-width:820px){
-.who span{display:none}
-.band{padding:10px 20px 68px}
-.title{font-size:clamp(36px,12vw,56px)}
-.sheet{margin-top:-34px;border-radius:30px 30px 0 0;padding:32px 18px calc(195px + env(safe-area-inset-bottom))}
-.sheet::before{left:18px;right:18px}
-.grid{grid-template-columns:1fr 1fr;gap:12px}
-.card{min-height:170px;padding:50px 16px 16px;border-radius:20px}.card h3{font-size:20px}.card::after{left:16px;top:18px}
-.tools{flex-direction:column;gap:10px;overflow:hidden}
-.seg,.act{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -18px;padding:0 18px;gap:6px;width:calc(100% + 36px);max-width:100vw}
-.seg{background:none}.seg button,.act button{flex:none;white-space:nowrap;padding:9px 16px}.seg button{background:var(--card-light)}.seg button.on{background:var(--navy)}
-#add{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:9;background:#fff;box-shadow:0 14px 40px rgba(23,25,28,.28),0 0 0 1.5px var(--line);border-radius:24px;padding:8px;flex-wrap:wrap;align-items:center;margin:0}
-.lb{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--navy);color:var(--cream);flex:none}
-#add input[name=t]{background:var(--card-light);padding:12px 14px;flex:1 1 0;min-width:0}
-#add select{order:3;flex:1 1 46%;min-width:0;border:1.5px solid var(--line);border-radius:12px;padding:10px;background:#fff;font-size:14px}
-.pri{flex:none}#add .pri{width:44px;height:44px;padding:0;display:grid;place-items:center}#add .pri b{display:block;font-size:26px;line-height:1}#add .pri span{display:none}
-li{min-height:60px;padding:12px 10px}
-li[draggable=true]::before{display:none}
-.ck{width:32px;height:32px}.rm{font-size:26px;padding:6px 12px}
-#toast{bottom:calc(148px + env(safe-area-inset-bottom))}
-#land{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:env(safe-area-inset-top) 22px calc(110px + env(safe-area-inset-bottom));overflow-y:auto}
-#land>div:first-child{order:2}
-.hang{order:1;align-self:center;width:min(210px,58vw);margin:104px 0 30px}
-#land h1{font-size:clamp(40px,12.5vw,60px);max-width:none;margin-bottom:16px}
-.lead{display:none}.authbox{max-width:none}
-.tag{padding:46px 16px 10px}.tag h2{font-size:16px;margin-bottom:4px}.tag p{padding:7px 0;font-size:14px}.tag p:nth-of-type(4){display:none}.tag::after{height:20px;margin-top:10px}
-.band>.stamp{right:20px;top:14px;font-size:19px}
+@media(max-width:860px){
+  .stage-wrap{grid-template-columns:1fr}
+  .stage-peek{display:none}
+  .stage{border-radius:28px;min-height:auto;padding:20px}
+  .hero-split{grid-template-columns:1fr;gap:18px}
+  .hero-side{align-items:stretch}
+  .preview-card{max-width:none}
+  .who span{display:none}
+  .grid{grid-template-columns:1fr 1fr;gap:12px}
+  .card{min-height:175px;padding:46px 15px 16px;border-radius:22px}.card h3{font-size:18px}.card::after{left:15px;top:17px}
+  #add{position:fixed;left:12px;right:12px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:13;background:var(--surface);box-shadow:0 14px 40px rgba(23,24,26,.22),0 0 0 1px var(--line);border-radius:24px;padding:8px;margin:0}
+  .lb{display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:var(--ink);color:#fff;flex:none}
+  #add input[name=t]{background:var(--stage);padding:11px 14px;flex:1 1 0;min-width:0}
+  #add select{order:3;flex:1 1 46%;min-width:0;padding:9px;font-size:13px}
+  #add .pri{width:42px;height:42px;padding:0;display:grid;place-items:center}#add .pri b{display:block;font-size:24px;line-height:1}#add .pri span{display:none}
+  #toast{bottom:calc(148px + env(safe-area-inset-bottom))}
+  #land{grid-template-columns:1fr;padding:20px 16px 90px}
+  .hang{order:-1;width:min(220px,62vw);margin:36px auto 12px}
 }
-@media print{#bar,#pw-nav,.back,.top,.tools,#add,.rm,.bar,.chip,.meta button,#toast{display:none}html,body,main{background:var(--cream);padding:0}.band{color:#000;padding:0 0 12px}.band::after,.sheet::before{display:none}.title{color:#000;font-size:34px}.meta{color:#000}.sheet{margin:0;padding:0;border-radius:0}.ck,.ck.on{border-color:#000}.ck.on{background:var(--cream);color:#000}.t.x{color:#000}li{break-inside:avoid}li:hover{background:none}}
-@media(prefers-reduced-motion:reduce){.card,.card:hover,#pw-nav button{transition:none}.sy::before,.stamp{animation:none}}
+@media print{#bar,#pw-nav,.carousel-bar,.stage-peek,.back,.tools,#add,.rm,.bar,.chip,.meta button,#toast{display:none}body,main{background:#fff;padding:0}.stage{background:#fff;box-shadow:none;border:0;padding:0}.title{font-size:32px}li{break-inside:avoid}}
 
-#scan-modal[hidden]{display:none}#scan-modal{position:fixed;inset:0;z-index:25;background:rgba(15,17,20,.76);display:grid;place-items:center;padding:18px}
-.scan-dialog{width:min(100%,620px);max-height:min(90dvh,850px);overflow:auto;background:var(--cream);color:var(--navy);border-radius:26px;padding:24px;box-shadow:0 24px 80px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:10px}
-.scan-dialog h2{font-size:28px}.scan-help{color:var(--mute);font-size:14px}.scan-dialog label{font-weight:700;margin-top:8px}.scan-dialog input,.scan-dialog textarea{width:100%;border:1.5px solid var(--line);border-radius:13px;background:#fff;padding:12px;color:var(--deep);font:inherit}.scan-dialog textarea{resize:vertical;min-height:180px;line-height:1.55}.scan-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:8px}.scan-actions>button:not(.pri){border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:12px 18px}
-.scan-preview-wrap{display:grid;grid-template-columns:104px 1fr;gap:14px;align-items:center;background:var(--card-light);border:1px solid var(--line);border-radius:16px;padding:10px;margin:4px 0 8px}
-#scan-preview{width:104px;height:112px;object-fit:contain;background:#fff;border-radius:10px;border:1px solid var(--line)}
-.scan-preview-wrap strong,.scan-preview-wrap span{display:block}.scan-preview-wrap strong{font-size:14px}.scan-preview-wrap span{font-size:12px;color:var(--mute);margin-top:3px}
-.scan-progress{height:7px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:9px}.scan-progress i{display:block;width:0;height:100%;background:linear-gradient(90deg,var(--navy),var(--sun));border-radius:99px;transition:width .2s}
-#scan-create:disabled{opacity:.45;cursor:wait}
-
-.admin-nav{border:1.5px solid var(--sun);color:var(--sun);border-radius:999px;padding:7px 13px;font-weight:700}
-.admin-nav:hover{background:var(--sun);color:var(--deep)}
-.admin-wrap{background:var(--cream);padding:24px var(--pad) 110px;min-height:60vh}
-.admin-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
-.admin-head h2{font-size:clamp(28px,5vw,42px)}
-.admin-tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 0 14px;margin-bottom:12px}
-.admin-tabs button{white-space:nowrap;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:9px 15px;font-weight:700}
-.admin-tabs button.on{background:var(--sun);border-color:var(--sun);color:var(--deep)}
-.admin-panel{background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:18px;overflow:auto}
-.admin-table{width:100%;border-collapse:collapse;min-width:560px}.admin-table th,.admin-table td{text-align:left;padding:11px 9px;border-bottom:1px solid var(--line);vertical-align:middle}
-.admin-table th{font-size:13px;color:var(--mute)}
-.admin-table button,.admin-action{border:1.5px solid var(--line);background:var(--card-light);border-radius:999px;padding:6px 11px;margin:2px;font-weight:700}
-.admin-danger{color:#b91c1c;border-color:#fca5a5!important;background:#fef2f2!important}
-.admin-form{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 16px}.admin-form input{border:1.5px solid var(--line);border-radius:12px;padding:11px;min-width:180px;flex:1;background:#fff}
-.admin-stat{background:var(--card-light);border:1px solid var(--line);padding:16px;border-radius:16px;min-width:130px;flex:1}.admin-stat strong{font-size:28px;display:block;color:var(--sun)}
+#scan-modal[hidden],.pw-modal[hidden]{display:none}
+#scan-modal,.pw-modal{position:fixed;inset:0;z-index:30;background:rgba(17,18,20,.65);backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px}
+.scan-dialog,.pw-dialog{width:min(100%,720px);max-height:88dvh;overflow:auto;background:var(--surface);color:var(--ink);border-radius:28px;padding:24px;box-shadow:0 24px 80px rgba(0,0,0,.28);border:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.scan-dialog h2,.pw-dialog h2{font-size:clamp(22px,4.5vw,32px)}
+.scan-help,.pw-muted{color:var(--mute);font-size:13px}
+.scan-dialog input,.scan-dialog textarea,.pw-fields input,.pw-fields select,.pw-fields textarea,.pw-dialog input,.pw-dialog select,.pw-dialog textarea{width:100%;border:1px solid var(--line);border-radius:14px;background:var(--bg);padding:11px 14px;color:var(--ink);font:inherit}
+.scan-actions,.pw-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:10px}
+.scan-actions>button:not(.pri),.pw-actions button,.pw-chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:9px 16px;font-weight:700}
+.pw-actions .pri{border:0;border-radius:999px;background:var(--sun);color:#fff}
+.scan-preview-wrap{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:center;background:var(--stage);border-radius:18px;padding:10px}
+#scan-preview{width:96px;height:104px;object-fit:contain;background:#fff;border-radius:12px}
+.scan-progress{height:7px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:8px}.scan-progress i{display:block;width:0;height:100%;background:var(--sun);border-radius:99px;transition:width .2s}
+.pw-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
+.pw-fields label{display:flex;flex-direction:column;gap:5px;font-weight:700;font-size:13px}
+.pw-result{white-space:pre-wrap;background:var(--stage);border-radius:16px;padding:14px;margin:8px 0;max-height:36vh;overflow:auto;font-size:14px}
+.pw-statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}
+.pw-stat{background:var(--stage);border-radius:18px;padding:14px}.pw-stat strong{font-size:26px;display:block;color:var(--sun)}
+.pw-invrow{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}.pw-invrow span{flex:1}
+.pw-weather{background:var(--sun-soft);border:1px solid rgba(255,106,26,.3);border-radius:16px;padding:13px;margin:8px 0}
+.admin-wrap{max-width:1160px;margin:0 auto;padding:16px 0 90px}
+.admin-tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 0 14px}
+.admin-tabs button{white-space:nowrap;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 15px;font-weight:700}
+.admin-tabs button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.admin-panel{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:18px;overflow:auto}
+.admin-table{width:100%;border-collapse:collapse;min-width:560px}.admin-table th,.admin-table td{text-align:left;padding:11px 9px;border-bottom:1px solid var(--line)}
 .admin-stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
-.admin-note{color:var(--mute);font-size:14px;margin:8px 0}
-
-/* Packwerk Plus Modals */
-.pw-modal[hidden]{display:none}.pw-modal{position:fixed;inset:0;z-index:30;background:rgba(15,17,20,.78);display:grid;place-items:center;padding:14px}
-.pw-dialog{width:min(100%,740px);max-height:88dvh;overflow:auto;background:var(--cream);color:var(--navy);border-radius:24px;padding:22px;box-shadow:0 24px 80px rgba(0,0,0,.4)}
-.pw-dialog h2{font-size:clamp(24px,5vw,34px);margin-bottom:8px}.pw-dialog p{color:var(--mute);margin:5px 0 12px}
-.pw-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
-.pw-fields label{display:flex;flex-direction:column;gap:5px;font-weight:700;font-size:14px}
-.pw-fields input,.pw-fields select,.pw-fields textarea,.pw-dialog input,.pw-dialog select,.pw-dialog textarea{min-width:0;width:100%;border:1.5px solid var(--line);border-radius:12px;padding:11px;background:#fff;color:var(--deep);font:inherit}
-.pw-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:16px}
-.pw-actions button,.pw-chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:9px 14px;font-weight:700}
-.pw-actions .pri{border:0;border-radius:12px}
-.pw-result{white-space:pre-wrap;background:var(--card-light);border:1px solid var(--line);border-radius:14px;padding:13px;margin:10px 0;max-height:36vh;overflow:auto}
-.pw-statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0}
-.pw-stat{background:var(--card-light);border:1px solid var(--line);border-radius:16px;padding:14px}.pw-stat strong{font-size:28px;display:block;color:var(--sun)}
-.pw-invrow{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
-.pw-invrow span{flex:1}.pw-muted{font-size:13px;color:var(--mute)}
-.pw-weather{background:var(--card-accent);border:1px solid rgba(255,106,26,.35);border-radius:16px;padding:13px;margin:10px 0;color:var(--deep)}
-@media(max-width:600px){.pw-dialog{padding:16px}.pw-fields{grid-template-columns:1fr}}
+.admin-stat{background:var(--stage);padding:16px;border-radius:18px;min-width:130px;flex:1}.admin-stat strong{font-size:26px;display:block;color:var(--sun)}
+.admin-form{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 16px}.admin-form input{border:1px solid var(--line);border-radius:14px;padding:10px 14px;flex:1;background:var(--bg)}
+.admin-danger{color:#b91c1c;background:#fef2f2!important}
+@media(max-width:600px){.pw-fields{grid-template-columns:1fr}}
 </style></head>
 <body>
-<section id="land" hidden><div>
-  <h1>Pack klug, reise leicht.</h1>
-  <p class="lead">Deine Packlisten an einem Ort: abhaken, sortieren, mit Mitreisenden teilen und vor der Abfahrt ausdrucken.</p>
-  <div class="authbox">
-    <button class="g" data-a="in"><svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C1 16.4 0 20.1 0 24s1 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>Mit Google anmelden</button>
-    <div class="authsep">oder mit E-Mail</div>
-    <form class="authform" id="authform">
-      <input type="email" name="email" placeholder="E-Mail-Adresse" required autocomplete="email">
-      <input type="password" name="pass" placeholder="Passwort (mind. 6 Zeichen)" required minlength="6" autocomplete="current-password">
-      <div class="authrow">
-        <button type="submit" class="sub" data-m="login">Anmelden</button>
-        <button type="submit" class="reg" data-m="signup">Registrieren</button>
-      </div>
-    </form>
-  </div></div>
-<div class="hang"><div class="tag" id="tag"><i class="hole"></i><h2>Wochenende am Meer</h2><p class="on">Reisepass</p><p class="on">Ladekabel</p><p>Sonnencreme</p><p>Badesachen</p></div><svg class="rope" aria-hidden="true"><path id="r1" fill="none" stroke="#D4D7DD" stroke-width="4" stroke-linecap="round"/><path id="r2" fill="none" stroke="#FF6A1A" stroke-opacity=".45" stroke-width="4" stroke-dasharray="3 6"/><circle id="nail" r="6" fill="#FF6A1A"/></svg></div>
+<section id="land" hidden>
+  <div class="land-card">
+    <span class="brand-kicker"><i></i> Packwerk Studio</span>
+    <h1>Pack klug, reise leicht.</h1>
+    <p class="lead">Deine Packlisten an einem Ort: klar strukturiert, per KI geplant, mit Gepäckstücken sortiert und mit Mitreisenden geteilt.</p>
+    <div class="authbox">
+      <button class="g" data-a="in"><svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C1 16.4 0 20.1 0 24s1 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>Mit Google anmelden</button>
+      <div class="authsep">oder mit E-Mail</div>
+      <form class="authform" id="authform">
+        <input type="email" name="email" placeholder="E-Mail-Adresse" required autocomplete="email">
+        <input type="password" name="pass" placeholder="Passwort (mind. 6 Zeichen)" required minlength="6" autocomplete="current-password">
+        <div class="authrow">
+          <button type="submit" class="sub" data-m="login">Anmelden</button>
+          <button type="submit" class="reg" data-m="signup">Registrieren</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <div class="hang"><div class="tag" id="tag"><i class="hole"></i><h2>Wochenende am Meer</h2><p class="on">Reisepass</p><p class="on">Ladekabel</p><p>Sonnencreme</p><p>Badesachen</p></div><svg class="rope" aria-hidden="true"><path id="r1" fill="none" stroke="#C5C8D0" stroke-width="4" stroke-linecap="round"/><path id="r2" fill="none" stroke="#FF6A1A" stroke-opacity=".55" stroke-width="4" stroke-dasharray="3 6"/><circle id="nail" r="6" fill="#FF6A1A"/></svg></div>
 </section>
 <header id="bar"></header>
 <main id="main"></main>
@@ -355,12 +361,10 @@ li[draggable=true]::before{display:none}
     <input id="scan-list-title" name="title" required value="Gescannte Packliste">
     <label for="scan-text">Erkannte Einträge</label>
     <textarea id="scan-text" name="items" rows="12" required placeholder="Die erkannten Einträge erscheinen hier …"></textarea>
-    <p class="scan-help">Tipp: Fotografiere das ganze Blatt möglichst scharf und ohne Schatten. Unleserliche Stellen werden lieber ausgelassen als erfunden.</p>
     <div class="scan-actions"><button type="button" data-a="scan-cancel">Abbrechen</button><button type="submit" class="pri" id="scan-create" disabled>Packliste erstellen</button></div>
   </form>
 </div>
 <div id="toast"></div>
-
 <div id="pw-modal" class="pw-modal" hidden role="dialog" aria-modal="true" aria-labelledby="pw-title">
   <section class="pw-dialog">
     <h2 id="pw-title">Packwerk Plus</h2>
@@ -383,17 +387,18 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const TOUCH=matchMedia('(hover:none)').matches,hue=s=>[...s].reduce((a,c)=>a+c.charCodeAt(0),0)%3;
 const QP=new URLSearchParams(location.search),SH=QP.get('l'),SHU=QP.get('u');
 let adminOpen=false;
-let navTab='home'; // 'home' | 'trips' | 'pack' | 'ai' | 'profile'
+let navTab='home';
+let heroSlide=0;
 let bagFilter='all';
 let flightMode=false;
 let lists=[],cur=null,user=null,fb=null,sort='manual',drag=0,unsub=null,prev={},sync='ok',pend=0,first=1,isAdmin=false,adminTab='overview',adminData={users:[],lists:[],activity:[]},categories=['Kleidung','Hygiene','Technik','Dokumente','Sonstiges'],siteSettings={notice:''},inventory=[];
 let profileMeta={xp:0,streak:0,lastActiveDay:'',activeWeek:[0,0,0,0,0,0,0],theme:'classic',vault:[]};
 const ADMIN_EMAIL='tobischmidt114@gmail.com';
 const APP_CHECK_SITE_KEY='6Lc5wD0uAAAAAHA9roynPPIM4X4Tcpn_jdILs1Et';
-const SY={ok:'In der Cloud gesichert',wait:'Synchronisiere…',slow:'Cloud antwortet nicht',off:'Offline, wird später gesichert',err:'Nicht gespeichert'};let wd;
-const syncChip=()=>fb?`<span class="chip sy ${sync}">${SY[sync]}</span>`:'<span class="chip sy">Nur lokal gespeichert</span>';
+const SY={ok:'Cloud synchron',wait:'Synchronisiere…',slow:'Cloud langsam',off:'Offline-Modus',err:'Speicherfehler'};let wd;
+const syncChip=()=>fb?`<span class="chip sy ${sync}">${SY[sync]}</span>`:'<span class="chip sy">Lokal gespeichert</span>';
 function setSync(v){sync=v;clearTimeout(wd);
-  if(v==='wait')wd=setTimeout(()=>{if(sync==='wait'){setSync('slow');toast('Die Cloud antwortet nicht. Gibt es in Firebase eine Firestore-Datenbank? Blockiert ein Adblocker die Verbindung?')}},12000);
+  if(v==='wait')wd=setTimeout(()=>{if(sync==='wait'){setSync('slow');toast('Die Cloud antwortet nicht.')}},12000);
   document.querySelectorAll('.sy').forEach(e=>{e.className='chip sy '+v;e.textContent=SY[v]})}
 const L=()=>lists.find(l=>l.id===cur);
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t.h);t.h=setTimeout(()=>t.classList.remove('on'),Math.max(2600,m.length*70))};
@@ -449,9 +454,7 @@ function calcSmartPackScore(l){
   const d=l.items.filter(i=>i.done).length;
   const catCount=l.items.filter(i=>i.c).length;
   const bagCount=l.items.filter(i=>i.bag).length;
-  let score=Math.round((d/n)*55);
-  score+=Math.round((catCount/n)*20);
-  score+=(l.bags&&l.bags.length?10:Math.round((bagCount/n)*10));
+  let score=Math.round((d/n)*55)+Math.round((catCount/n)*20)+(l.bags&&l.bags.length?10:Math.round((bagCount/n)*10));
   if(l.trip?.destination||l.trip?.startDate)score+=8;
   if((l.emergencyContacts||[]).length>0)score+=7;
   return Math.min(100,score);
@@ -467,7 +470,7 @@ function save(l){
   if(!uid)return;
   l.ownerId=uid;
   setSync('wait');clearTimeout(tm[l.id]);
-  tm[l.id]=setTimeout(()=>{const{ext,...d}=l;fb.setDoc(fb.doc(fb.db,'users',uid,'lists',l.id),d).then(()=>{if(user)logActivity(l,'Bearbeitet')}).catch(e=>{setSync('err');toast(e.code==='permission-denied'?'Keine Berechtigung: Prüfe die Firestore-Regeln (siehe Dateikopf).':'Speichern fehlgeschlagen: '+(e.code||e.message))})},250);
+  tm[l.id]=setTimeout(()=>{const{ext,...d}=l;fb.setDoc(fb.doc(fb.db,'users',uid,'lists',l.id),d).then(()=>{if(user)logActivity(l,'Bearbeitet')}).catch(e=>{setSync('err');toast('Speichern fehlgeschlagen: '+(e.code||e.message))})},250);
 }
 const sorted=l=>{
   let a=[...l.items];
@@ -482,9 +485,9 @@ const sorted=l=>{
   return a;
 };
 
-const LOGO='<svg viewBox="0 0 32 32"><path fill="#F3F4F6" d="M16 1l13 6v20a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7z"/><circle cx="16" cy="9" r="3" style="fill:var(--sun)"/></svg>';
-const ICON='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>';
-const TRASH='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6h14z"/></svg>';
+const LOGO='<svg viewBox="0 0 32 32"><rect width="32" height="32" rx="10" fill="#17181A"/><path d="M9.5 16.5l4.5 4.5 8.5-10" stroke="#FF6A1A" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const ICON='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>';
+const TRASH='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6h14z"/></svg>';
 
 function logActivity(l,action){
   if(!fb||!user)return;
@@ -525,79 +528,179 @@ function renderNav(){
   nav.innerHTML=items.map(([k,label,svg])=>`<button type="button" class="${active===k?'on':''}" data-nav="${k}">${svg}<span>${label}</span></button>`).join('');
 }
 
-function renderAdmin(){
-  if(!isAdmin){toast('Kein Zugriff auf den Admin-Bereich.');return renderHome()}
-  const main=$('#main');document.title='Admin | Packwerk';
-  let content='';
-  if(adminTab==='overview')content=`<div class="admin-stats"><div class="admin-stat"><strong>${adminData.users.length}</strong>Nutzerkonten</div><div class="admin-stat"><strong>${adminData.lists.length}</strong>Packlisten</div><div class="admin-stat"><strong>${adminData.activity.length}</strong>Aktivitäten (letzte 100)</div></div><p>Angemeldet als <b>${esc(user?.email||'')}</b>. Dein Konto besitzt Administratorrechte.</p><p class="admin-note">Die Nutzerverwaltung sperrt oder entsperrt den Zugriff innerhalb von Packwerk. Sie löscht keine Firebase-Authentifizierungskonten.</p>`;
-  if(adminTab==='users')content=`<h3>Nutzerverwaltung</h3><p class="admin-note">Kontenübersicht aus den Packwerk-Profilen. Gesperrte Nutzer werden beim nächsten Laden abgemeldet.</p><table class="admin-table"><thead><tr><th>E-Mail</th><th>Name</th><th>Status</th><th>Aktion</th></tr></thead><tbody>${adminData.users.map(u=>`<tr><td>${esc(u.email||u.uid)}</td><td>${esc(u.displayName||'–')}</td><td>${u.blocked?'Gesperrt':'Aktiv'}</td><td>${u.uid===user.uid?'<span>Admin</span>':`<button data-a="admin-block" data-id="${esc(u.uid)}" data-block="${u.blocked?'false':'true'}">${u.blocked?'Entsperren':'Sperren'}</button>`}</td></tr>`).join('')||'<tr><td colspan="4">Noch keine Nutzerprofile vorhanden.</td></tr>'}</tbody></table>`;
-  if(adminTab==='lists')content=`<h3>Alle Packlisten</h3><table class="admin-table"><thead><tr><th>Titel</th><th>Besitzer</th><th>Einträge</th><th>Status</th><th>Aktion</th></tr></thead><tbody>${adminData.lists.map(l=>`<tr><td>${esc(l.title||'Ohne Titel')}</td><td>${esc(l.ownerId||'–')}</td><td>${l.items?.length||0}</td><td>${l.shared?'Geteilt':'Privat'}</td><td><button class="admin-danger" data-a="admin-delete-list" data-id="${esc(l.id)}" data-owner="${esc(l.ownerId||'')}">Löschen</button></td></tr>`).join('')||'<tr><td colspan="5">Keine Listen gefunden.</td></tr>'}</tbody></table>`;
-  if(adminTab==='activity')content=`<h3>Aktivitätsprotokoll</h3><p class="admin-note">Letzte 100 protokollierte Bearbeitungen. Neue Einträge entstehen bei gespeicherten Listenänderungen.</p><table class="admin-table"><thead><tr><th>Zeit</th><th>Nutzer</th><th>Aktion</th><th>Liste</th></tr></thead><tbody>${adminData.activity.map(a=>`<tr><td>${a.at?new Date(a.at).toLocaleString('de-DE'):'–'}</td><td>${esc(a.actorEmail||'–')}</td><td>${esc(a.action||'Bearbeitet')}</td><td>${esc(a.listTitle||'–')}</td></tr>`).join('')||'<tr><td colspan="4">Noch keine Aktivitäten.</td></tr>'}</tbody></table>`;
-  if(adminTab==='categories')content=`<h3>Kategorien verwalten</h3><form id="admin-category-form" class="admin-form"><input name="category" placeholder="Neue Kategorie" required><button class="pri">Hinzufügen</button></form><div>${categories.map((c,i)=>`<span class="chip" style="display:inline-flex;align-items:center;gap:8px;margin:4px;color:var(--navy);border-color:var(--line)">${esc(c)} <button data-a="admin-remove-category" data-index="${i}" aria-label="Kategorie entfernen">×</button></span>`).join('')}</div><p class="admin-note">Die Kategorien werden für alle Nutzer übernommen.</p>`;
-  if(adminTab==='settings')content=`<h3>Website-Einstellungen</h3><form id="admin-settings-form" class="admin-form" style="display:block"><label for="admin-notice">Hinweis auf der Startseite (leer = kein Hinweis)</label><input id="admin-notice" name="notice" value="${esc(siteSettings.notice)}" placeholder="z. B. Wartungsarbeiten am Wochenende" style="display:block;width:100%;margin:8px 0"><button class="pri">Einstellungen speichern</button></form>`;
-  main.innerHTML=`<div class="band"><button class="back" data-a="home">‹ Zurück zu Packwerk</button><h1 class="title">Admin</h1><div class="meta"><span class="chip">Administrator</span><span>${esc(user?.email||'')}</span></div></div><section class="admin-wrap"><div class="admin-head"><h2>Steuerzentrale</h2><button data-a="admin-refresh" class="admin-action">Aktualisieren</button></div><nav class="admin-tabs">${[['overview','Übersicht'],['users','Nutzer'],['lists','Packlisten'],['activity','Aktivitäten'],['categories','Kategorien'],['settings','Einstellungen']].map(([k,v])=>`<button class="${adminTab===k?'on':''}" data-a="admin-tab" data-tab="${k}">${v}</button>`).join('')}</nav><div class="admin-panel">${content}</div></section>`;
-}
-async function adminAction(action,b){
-  if(!isAdmin||!fb)return toast('Admin-Zugriff erforderlich.');
-  try{
-    if(action==='admin-block'){
-      const ref=fb.doc(fb.db,'profiles',b.dataset.id);await fb.setDoc(ref,{blocked:b.dataset.block==='true',updatedAt:Date.now()},{merge:true});toast(b.dataset.block==='true'?'Nutzer wurde gesperrt.':'Nutzer wurde entsperrt.');
-    }else if(action==='admin-delete-list'){
-      if(!confirm('Diese Packliste wirklich endgültig löschen?'))return;
-      await fb.deleteDoc(fb.doc(fb.db,'users',b.dataset.owner,'lists',b.dataset.id));toast('Packliste gelöscht.');
-    }else if(action==='admin-remove-category'){
-      const i=Number(b.dataset.index);categories.splice(i,1);await fb.setDoc(fb.doc(fb.db,'settings','categories'),{items:categories});toast('Kategorie entfernt.');
-    }
-    await loadAdminData();renderAdmin();
-  }catch(err){toast('Aktion fehlgeschlagen: '+(err.code||err.message))}
-}
 function renderSide(){
   const uname=user?(user.displayName||user.email||'Konto'):'';
-  $('#bar').innerHTML=`<button class="logo" data-a="home">${LOGO}Packwerk</button><div class="who">${user?`${isAdmin?'<button class="admin-nav" data-a="admin-open">Admin</button>':''}${user.photoURL?`<img src="${esc(user.photoURL)}" referrerpolicy="no-referrer" alt="">`:''}<span>${esc(uname)}</span><button class="out" data-a="out">Abmelden</button>`:fb?`<button class="out" data-a="openauth">Anmelden</button>`:'<span>Demo-Modus</span>'}</div>`;
+  $('#bar').innerHTML=`<div class="bar-pill"><button class="logo" data-a="home">${LOGO}Packwerk</button><div class="who">${user?`${isAdmin?'<button class="admin-nav" data-a="admin-open">Admin</button>':''}${user.photoURL?`<img src="${esc(user.photoURL)}" referrerpolicy="no-referrer" alt="">`:''}<span>${esc(uname)}</span><button class="out" data-a="out">Abmelden</button>`:fb?`<button class="out" data-a="openauth">Anmelden</button>`:'<span>Demo-Modus</span>'}</div></div>`;
+}
+
+function stageHeader(activePill){
+  const pills=[
+    ['home','Übersicht'],
+    ['trips','Reisen'],
+    ['pack','Packen'],
+    ['ai','KI-Tools'],
+    ['profile','Profil']
+  ];
+  return `<div class="stage-head">
+    <span class="brand-kicker"><i></i> PACKWERK</span>
+    <div class="stage-pills">${pills.map(([k,lbl])=>`<button type="button" class="${activePill===k?'on':''}" data-nav="${k}">${lbl}</button>`).join('')}</div>
+    <div class="stage-icons">
+      <button type="button" class="round-btn" data-a="scan-open" title="Liste scannen" aria-label="Liste scannen"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2"/><line x1="4" y1="12" x2="20" y2="12"/></svg></button>
+      <button type="button" class="round-btn" data-pw="voice" title="Sprachsteuerung" aria-label="Sprachsteuerung"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    </div>
+  </div>`;
 }
 
 function renderHome(){
   const n=lists.length,nm=user?(user.displayName||user.email||'').split(/[ @]/)[0]:'';document.title='Packwerk';
   const allItems=lists.flatMap(l=>l.items||[]),packed=allItems.filter(i=>i.done).length,pct=allItems.length?Math.round(packed/allItems.length*100):0;
-  const nextTrip=[...lists].filter(l=>l.trip?.startDate).sort((a,b)=>a.trip.startDate.localeCompare(b.trip.startDate))[0];
-  let tripBanner='';
-  if(nextTrip){
-    const diff=Math.ceil((new Date(nextTrip.trip.startDate+'T12:00:00')-new Date())/86400000);
-    const when=diff>0?`in ${diff} ${diff===1?'Tag':'Tagen'}`:diff===0?'Heute!':'Läuft / Vergangen';
-    tripBanner=`<div class="pw-box" style="margin-bottom:20px;background:#fff"><h3><span>Nächste Reise: ${esc(nextTrip.title)}</span><span class="chip" style="background:var(--card-accent);color:var(--deep);border-color:rgba(255,106,26,.35)">${when}</span></h3><p class="pw-muted">${nextTrip.trip.destination?esc(nextTrip.trip.destination)+' · ':''}${new Date(nextTrip.trip.startDate+'T12:00:00').toLocaleDateString('de-DE')} · Smart-Pack-Score: <b>${calcSmartPackScore(nextTrip)}/100</b></p><div class="pw-pill-row"><button class="pw-pill on" data-a="sel" data-id="${nextTrip.id}">Liste öffnen</button><button class="pw-pill" data-pw="trip-edit" data-id="${nextTrip.id}">Reisedaten bearbeiten</button></div></div>`;
-  }
-  $('#main').innerHTML=`<div class="band">${nm?`<p class="hi">Hallo ${esc(nm)}</p>`:''}<h1 class="title">Deine Packlisten</h1>${siteSettings.notice?`<p class="hi">${esc(siteSettings.notice)}</p>`:''}<div class="meta"><span>${n} ${n===1?'Liste':'Listen'}</span><span class="chip">Level ${Math.floor((profileMeta.xp||0)/250)+1} · ${profileMeta.streak||0}d Streak</span>${syncChip()}</div></div>
-  <div class="sheet">${tripBanner}<div class="act top"><button class="pri" data-a="new">Neue Liste</button><button data-a="scan-open">Liste scannen</button><button data-pw="voice">Spracheingabe</button><button data-a="imp">Importieren</button><button data-a="zipall">Alle als ZIP</button><button data-pw="generator">KI-Generator</button><button data-pw="inventory">Inventar</button></div>
-  <div class="pw-grid-2"><div class="pw-box"><div class="pw-ring-wrap"><div class="pw-ring" style="background:conic-gradient(var(--sun) ${pct*3.6}deg,var(--card-light) 0deg)"><span>${pct}%</span></div><div><h3>Gesamtfortschritt</h3><p class="pw-muted">${packed} von ${allItems.length} Gegenständen über alle Listen eingepackt.</p></div></div></div><div class="pw-box"><h3>Schnellstart</h3><div class="pw-pill-row"><button class="pw-pill" data-pw="outfit">KI-Outfitplaner</button><button class="pw-pill" data-pw="advisor">KI-Reiseberater</button><button class="pw-pill" data-pw="forgotten">Vergesslichkeits-Check</button><button class="pw-pill" data-pw="review">Packwerk-Rückblick</button></div></div></div>
-  <div class="grid">${lists.map((l,ix)=>{const t=l.items.length,d=l.items.filter(i=>i.done).length,own=!l.ext;
-    return `<div class="card" role="button" tabindex="0" data-n="${String(ix+1).padStart(2,'0')}" data-a="sel" data-id="${l.id}">${own?`<button type="button" class="del" data-a="delcard" data-id="${l.id}" aria-label="Liste löschen" title="Liste löschen">${TRASH}</button>`:''}<h3>${esc(l.title)}</h3><small>${d} von ${t} gepackt${l.trip?.destination?' · '+esc(l.trip.destination):''}</small>${t&&d===t?'<span class="chip">Alles gepackt</span>':''}<span class="strap"><i style="width:${t?Math.round(d/t*100):0}%"></i></span></div>`}).join('')}
-  <button class="card add" data-a="new">Neue Liste anlegen</button></div></div>`;
+  const nextTrip=[...lists].filter(l=>l.trip?.startDate).sort((a,b)=>a.trip.startDate.localeCompare(b.trip.startDate))[0]||lists[0];
+  const slides=[
+    {
+      metric:`${pct}<span>%</span>`,
+      metricLabel:'GEPACKT INSGESAMT',
+      title:nm?`BEREIT FÜR DEINE REISE, ${esc(nm)}`:'PACK KLUG, REISE LEICHT',
+      sub:`${packed} von ${allItems.length} Gegenständen über ${n} ${n===1?'Packliste':'Packlisten'} organisiert. Plane mit KI, verteile auf Gepäckstücke und hake alles stressfrei ab.`,
+      cta1:['Neue Liste','data-a="new"','pill-white'],
+      cta2:['KI-Generator','data-pw="generator"','pill-dark'],
+      cardTitle:'Smart-Pack-Score',
+      cardBig:nextTrip?`${calcSmartPackScore(nextTrip)}/100`:'100%',
+      cardSub:nextTrip?`${esc(nextTrip.title)}`:'Alle Listen bereit'
+    },
+    {
+      metric:`${n}<span>×</span>`,
+      metricLabel:'AKTIVE REISEN & LISTEN',
+      title:'REISE-TIMELINE & NOTFALLKARTE',
+      sub:'Behalte Reisedaten, Countdowns, Wettervorhersagen und deine offline gespeicherten Notfallkontakte im Flugmodus jederzeit griffbereit.',
+      cta1:['Reisen öffnen','data-nav="trips"','pill-white'],
+      cta2:['KI-Reiseberater','data-pw="advisor"','pill-dark'],
+      cardTitle:'Nächste Reise',
+      cardBig:nextTrip?.trip?.startDate?new Date(nextTrip.trip.startDate+'T12:00:00').toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'}):'Planen',
+      cardSub:nextTrip?.trip?.destination?esc(nextTrip.trip.destination):'Reiseziel festlegen'
+    },
+    {
+      metric:`LVL <span>${Math.floor((profileMeta.xp||0)/250)+1}</span>`,
+      metricLabel:`${profileMeta.streak||0} TAGE PACK-STREAK`,
+      title:'KI-HUB, FOTO-SCAN & TRESOR',
+      sub:'Fotografiere handgeschriebene Listen oder Gegenstände, plane Outfits per KI und sichere Ausweisdaten verschlüsselt in deinem Dokumenten-Tresor.',
+      cta1:['KI-Hub starten','data-nav="ai"','pill-white'],
+      cta2:['Liste scannen','data-a="scan-open"','pill-orange'],
+      cardTitle:'Erfahrungspunkte',
+      cardBig:`${profileMeta.xp||0} XP`,
+      cardSub:`${calcAchievements().filter(a=>a.ok).length} von ${calcAchievements().length} Erfolgen`
+    }
+  ];
+  const s=slides[heroSlide%slides.length];
+  $('#main').innerHTML=`
+  <div class="stage-wrap">
+    <button type="button" class="stage-peek" data-slide="-1" aria-label="Vorherige Folie"></button>
+    <section class="stage">
+      ${stageHeader('home')}
+      <div class="hero-split">
+        <div>
+          <div class="hero-kicker-metric"><strong>${s.metric}</strong><small>${s.metricLabel}</small></div>
+          <h1 class="hero-title">${s.title}</h1>
+          <p class="hero-sub">${s.sub}</p>
+          <div class="hero-ctas">
+            <button type="button" class="${s.cta1[2]}" ${s.cta1[1]}>${s.cta1[0]}</button>
+            <button type="button" class="${s.cta2[2]}" ${s.cta2[1]}>${s.cta2[0]}</button>
+          </div>
+        </div>
+        <div class="hero-side">
+          <button type="button" class="preview-card" ${nextTrip?`data-a="sel" data-id="${nextTrip.id}"`:'data-a="new"'}>
+            <div class="preview-card-top"><span>${s.cardTitle}</span><span>↗</span></div>
+            <div class="preview-card-box"><strong>${s.cardBig}</strong><span>${s.cardSub}</span></div>
+          </button>
+        </div>
+      </div>
+      <div class="hero-foot">
+        <div>${syncChip()} ${siteSettings.notice?`<span class="chip" style="background:var(--sun-soft)">${esc(siteSettings.notice)}</span>`:''}</div>
+        <span class="slide-index">0${(heroSlide%slides.length)+1} / 0${slides.length}</span>
+      </div>
+    </section>
+    <button type="button" class="stage-peek" data-slide="1" aria-label="Nächste Folie"></button>
+  </div>
+  <div class="carousel-bar">
+    <button type="button" class="carousel-arrow" data-slide="-1" aria-label="Zurück">‹</button>
+    <div class="carousel-dots">${slides.map((_,idx)=>`<button type="button" class="${idx===(heroSlide%slides.length)?'on':''}" data-slide-to="${idx}" aria-label="Folie ${idx+1}"></button>`).join('')}</div>
+    <button type="button" class="carousel-arrow" data-slide="1" aria-label="Weiter">›</button>
+  </div>
+  <div class="sheet">
+    <div class="sec-head">
+      <h2>Deine Packlisten</h2>
+      <div class="act">
+        <button class="pri" data-a="new">+ Neue Liste</button>
+        <button data-a="scan-open">Liste scannen</button>
+        <button data-pw="voice">Sprache</button>
+        <button data-pw="inventory">Inventar</button>
+        <button data-a="imp">Import</button>
+        <button data-a="zipall">ZIP-Backup</button>
+      </div>
+    </div>
+    <div class="grid">${lists.map((l,ix)=>{const t=l.items.length,d=l.items.filter(i=>i.done).length,own=!l.ext;
+      return `<div class="card" role="button" tabindex="0" data-n="${ix+1}" data-a="sel" data-id="${l.id}">${own?`<button type="button" class="del" data-a="delcard" data-id="${l.id}" aria-label="Liste löschen" title="Liste löschen">${TRASH}</button>`:''}<h3>${esc(l.title)}</h3><small>${d} von ${t} gepackt${l.trip?.destination?' · '+esc(l.trip.destination):''}</small>${t&&d===t?'<span class="chip">Alles gepackt</span>':''}<span class="strap"><i style="width:${t?Math.round(d/t*100):0}%"></i></span></div>`}).join('')}
+      <button class="card add" data-a="new">+ Neue Packliste anlegen</button>
+    </div>
+  </div>`;
 }
 
 function renderTrips(){
   document.title='Reisen | Packwerk';
   const sortedTrips=[...lists].sort((a,b)=>(a.trip?.startDate||'9999').localeCompare(b.trip?.startDate||'9999'));
-  $('#main').innerHTML=`<div class="band"><h1 class="title">Reise-Dashboard</h1><div class="meta"><span>Zeitplan, Gepäckstücke & Offline-Notfallkontakte</span>${syncChip()}</div></div>
-  <div class="sheet"><div class="act top"><button class="pri" data-a="new">Neue Reise anlegen</button><button data-pw="generator">Reise mit KI planen</button></div>
-  <div class="pw-timeline">${sortedTrips.length?sortedTrips.map(l=>{
-    const t=l.items.length,d=l.items.filter(i=>i.done).length,score=calcSmartPackScore(l);
-    const bags=(l.bags||[]).length,ec=(l.emergencyContacts||[]).length;
-    return `<div class="pw-tl-item"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><h3>${esc(l.title)}</h3><span class="chip" style="background:var(--card-accent);color:var(--deep);border-color:rgba(255,106,26,.35)">Score ${score}/100</span></div>
-    <p class="pw-muted">${l.trip?.destination?`Ziel: <b>${esc(l.trip.destination)}</b> · `:''}${l.trip?.startDate?`Start: <b>${new Date(l.trip.startDate+'T12:00:00').toLocaleDateString('de-DE')}</b>`:'Noch kein Reisedatum'} · ${d}/${t} gepackt · ${bags} Gepäckstücke · ${ec} Notfallkontakte</p>
-    <div class="pw-pill-row"><button class="pw-pill on" data-a="sel" data-id="${l.id}">Packliste öffnen</button><button class="pw-pill" data-pw="trip-edit" data-id="${l.id}">Reisedaten & Notfallkontakte</button><button class="pw-pill" data-pw="bags-edit" data-id="${l.id}">Gepäck & Packwürfel</button></div></div>`;
-  }).join(''):'<p class="pw-muted">Noch keine Reisen vorhanden.</p>'}</div></div>`;
+  $('#main').innerHTML=`
+  <div class="stage-wrap"><div></div>
+    <section class="stage" style="min-height:auto">
+      ${stageHeader('trips')}
+      <div class="hero-split">
+        <div>
+          <div class="hero-kicker-metric"><strong>${lists.length}<span>×</span></strong><small>GEPLANTE REISEN & LISTEN</small></div>
+          <h1 class="hero-title">REISE-DASHBOARD</h1>
+          <p class="hero-sub">Zeitplan, Countdowns, Gepäckstücke und deine Offline-Notfallkontakte für jede Reise an einem Ort.</p>
+          <div class="hero-ctas">
+            <button type="button" class="pill-white" data-a="new">Neue Reise anlegen</button>
+            <button type="button" class="pill-dark" data-pw="generator">Reise mit KI planen</button>
+          </div>
+        </div>
+      </div>
+    </section><div></div>
+  </div>
+  <div class="sheet" style="margin-top:24px">
+    <div class="pw-timeline">${sortedTrips.length?sortedTrips.map(l=>{
+      const t=l.items.length,d=l.items.filter(i=>i.done).length,score=calcSmartPackScore(l);
+      const bags=(l.bags||[]).length,ec=(l.emergencyContacts||[]).length;
+      return `<div class="pw-tl-item"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><h3>${esc(l.title)}</h3><span class="chip" style="background:var(--sun-soft)">Score ${score}/100</span></div>
+      <p class="pw-muted">${l.trip?.destination?`Ziel: <b>${esc(l.trip.destination)}</b> · `:''}${l.trip?.startDate?`Start: <b>${new Date(l.trip.startDate+'T12:00:00').toLocaleDateString('de-DE')}</b>`:'Noch kein Reisedatum'} · ${d}/${t} gepackt · ${bags} Gepäckstücke · ${ec} Notfallkontakte</p>
+      <div class="pw-pill-row"><button class="pw-pill on" data-a="sel" data-id="${l.id}">Packliste öffnen</button><button class="pw-pill" data-pw="trip-edit" data-id="${l.id}">Reisedaten & Notfallkontakte</button><button class="pw-pill" data-pw="bags-edit" data-id="${l.id}">Gepäck & Packwürfel</button></div></div>`;
+    }).join(''):'<p class="pw-muted">Noch keine Reisen vorhanden.</p>'}</div>
+  </div>`;
 }
 
 function renderAIHub(){
   document.title='KI-Hub | Packwerk';
   const l=L()||lists[0];
-  $('#main').innerHTML=`<div class="band"><h1 class="title">KI-Hub</h1><div class="meta"><span>Intelligente Planung, Kamera-Erkennung & Sprachsteuerung</span>${syncChip()}</div></div>
-  <div class="sheet"><div class="pw-grid-2">
+  $('#main').innerHTML=`
+  <div class="stage-wrap"><div></div>
+    <section class="stage" style="min-height:auto">
+      ${stageHeader('ai')}
+      <div class="hero-split">
+        <div>
+          <div class="hero-kicker-metric"><strong>AI<span>+</span></strong><small>SMART PACKING STUDIO</small></div>
+          <h1 class="hero-title">PACKWERK KI-HUB</h1>
+          <p class="hero-sub">Wetterbasierte Packlisten, KI-Outfitplaner, Foto-Inventar, Handschrift-Scanner und Sprachsteuerung.</p>
+          <div class="hero-ctas">
+            <button type="button" class="pill-orange" data-pw="generator">KI-Generator starten</button>
+            <button type="button" class="pill-white" data-a="scan-open">Liste scannen</button>
+          </div>
+        </div>
+      </div>
+    </section><div></div>
+  </div>
+  <div class="sheet" style="margin-top:24px"><div class="pw-grid-2">
     <div class="pw-box"><h3>KI-Packlisten-Generator</h3><p class="pw-muted">Erstellt komplette Packlisten inkl. Wettervorhersage und Mengen für Reiseziel & Anlass.</p><button class="pri" data-pw="generator">Generator starten</button></div>
     <div class="pw-box"><h3>KI-Outfitplaner</h3><p class="pw-muted">Plant passende Outfits für Reisedauer, Wetter und Aktivität und übernimmt sie direkt in deine Liste.</p><button class="pri" data-pw="outfit">Outfits planen</button></div>
     <div class="pw-box"><h3>KI-Reiseberater</h3><p class="pw-muted">Tipps zu Reiseziel, Steckdosen, Klima, Besonderheiten und smarten Packempfehlungen.</p><button class="pri" data-pw="advisor">Reiseberater öffnen</button></div>
     <div class="pw-box"><h3>Automatische Mengenberechnung</h3><p class="pw-muted">Berechnet passende Stückzahlen für Kleidung und Hygiene anhand der Reisedauer.</p><button class="pri" data-pw="quantities">Mengen berechnen</button></div>
-    <div class="pw-box"><h3>Vergesslichkeits-Check</h3><p class="pw-muted">Analysiert deine bisherigen Listen & offenen Restposten und warnt vor Klassikern, die oft fehlen.</p><button class="pri" data-pw="forgotten">Check starten</button></div>
+    <div class="pw-box"><h3>Vergesslichkeits-Check</h3><p class="pw-muted">Analysiert deine bisherigen Listen und warnt vor Klassikern, die oft fehlen.</p><button class="pri" data-pw="forgotten">Check starten</button></div>
     <div class="pw-box"><h3>Foto-Inventar & Listenscan</h3><p class="pw-muted">Fotografiere handgeschriebene Listen oder einzelne Gegenstände für dein persönliches Inventar.</p><div class="pw-pill-row"><button class="pw-pill on" data-a="scan-open">Liste scannen</button><button class="pw-pill" data-a="inv-scan-open">Gegenstand fotografieren</button></div></div>
     <div class="pw-box"><h3>Sprachsteuerung</h3><p class="pw-muted">Sag z. B. „Packwerk, füge meine Sonnenbrille hinzu“ – erkennt Eintrag und fügt ihn direkt ein.</p><button class="pri" data-pw="voice">Spracheingabe starten</button></div>
     <div class="pw-box"><h3>Listen-Optimierung${l?` (${esc(l.title)})`:''}</h3><p class="pw-muted">Prüft deine aktive Liste auf Lücken, Duplikate und fehlende Kategorien.</p><div class="pw-pill-row"><button class="pw-pill" data-pw="check" ${!l?'disabled':''}>KI-Prüfung</button><button class="pw-pill" data-pw="duplicates" ${!l?'disabled':''}>Duplikate</button><button class="pw-pill" data-pw="categorize" ${!l?'disabled':''}>Kategorien</button></div></div>
@@ -609,14 +712,30 @@ function renderProfile(){
   const xp=profileMeta.xp||0,level=Math.floor(xp/250)+1,inLvl=xp%250;
   const achievements=calcAchievements(),unlocked=achievements.filter(a=>a.ok).length;
   const weekLabels=['M','D','M','D','F','S','S'];
-  const themes=[['classic','Grau & Orange','#26292E'],['sunset','Warmes Graphit','#2E2623'],['forest','Schiefer & Orange','#232927'],['sand','Stein & Bernstein','#2B2926']];
-  $('#main').innerHTML=`<div class="band"><h1 class="title">Profil & Design</h1><div class="meta"><span>Level ${level} · ${xp} XP</span><span class="chip">${profileMeta.streak||0} Tage Streak</span></div></div>
-  <div class="sheet"><div class="pw-grid-2">
+  const themes=[['classic','Hellgrau & Orange','#E8E9EC'],['warm','Warmgrau & Orange','#EAE6E1'],['cool','Kühlgrau & Orange','#E3E7EC'],['contrast','Kontrast-Grau & Orange','#D5D5DA']];
+  $('#main').innerHTML=`
+  <div class="stage-wrap"><div></div>
+    <section class="stage" style="min-height:auto">
+      ${stageHeader('profile')}
+      <div class="hero-split">
+        <div>
+          <div class="hero-kicker-metric"><strong>LVL <span>${level}</span></strong><small>${xp} XP · ${profileMeta.streak||0} TAGE STREAK</small></div>
+          <h1 class="hero-title">PROFIL & TRESOR</h1>
+          <p class="hero-sub">Fortschritt, Pack-Streaks, eigene Farbvarianten und dein verschlüsselter Dokumenten-Tresor.</p>
+          <div class="hero-ctas">
+            <button type="button" class="pill-orange" data-pw="vault">Dokumenten-Tresor (${(profileMeta.vault||[]).length})</button>
+            <button type="button" class="pill-white" data-pw="review">Packwerk-Rückblick</button>
+          </div>
+        </div>
+      </div>
+    </section><div></div>
+  </div>
+  <div class="sheet" style="margin-top:24px"><div class="pw-grid-2">
     <div class="pw-box"><h3>Packwerk-Level ${level}</h3><p class="pw-muted">${inLvl} / 250 XP bis Level ${level+1}</p><div class="pw-xpbar"><i style="width:${Math.round(inLvl/250*100)}%"></i></div><p class="pw-muted">Du erhältst XP beim Anlegen von Listen, Abhaken von Gegenständen und Nutzen der KI-Tools.</p></div>
     <div class="pw-box"><h3>Pack-Streak: ${profileMeta.streak||0} Tage</h3><p class="pw-muted">Aktive Wochentage</p><div class="pw-streak-days">${weekLabels.map((lbl,i)=>`<span class="${profileMeta.activeWeek?.[i]?'on':''}">${lbl}</span>`).join('')}</div></div>
     <div class="pw-box"><h3>Erfolge (${unlocked}/${achievements.length})</h3>${achievements.map(a=>`<div class="pw-invrow"><span>${a.ok?'🏆':'🔒'} ${esc(a.title)}</span><small class="pw-muted">${a.ok?'Freigeschaltet':'Offen'}</small></div>`).join('')}</div>
-    <div class="pw-box"><h3>Eigene Designs</h3><p class="pw-muted">Wähle dein Farbschema für Packwerk:</p><div class="pw-pill-row">${themes.map(([k,name,col])=>`<button type="button" class="pw-pill ${(profileMeta.theme||'classic')===k?'on':''}" data-theme-set="${k}" style="display:inline-flex;align-items:center;gap:8px"><i style="width:14px;height:14px;border-radius:50%;background:${col};border:2px solid var(--sun);display:inline-block"></i>${name}</button>`).join('')}</div>
-    <h3 style="margin-top:18px">Dokumenten-Tresor & Rückblick</h3><div class="pw-pill-row"><button class="pw-pill on" data-pw="vault">Reisepass-Tresor (${(profileMeta.vault||[]).length})</button><button class="pw-pill" data-pw="review">Packwerk-Rückblick</button><button class="pw-pill" data-pw="stats">Statistiken</button></div></div>
+    <div class="pw-box"><h3>Hellgrau & Orange Varianten</h3><p class="pw-muted">Wähle deine bevorzugte Graustufe:</p><div class="pw-pill-row">${themes.map(([k,name,col])=>`<button type="button" class="pw-pill ${(profileMeta.theme||'classic')===k?'on':''}" data-theme-set="${k}" style="display:inline-flex;align-items:center;gap:8px"><i style="width:14px;height:14px;border-radius:50%;background:${col};border:2px solid var(--sun);display:inline-block"></i>${name}</button>`).join('')}</div>
+    <h3 style="margin-top:18px">Auswertung</h3><div class="pw-pill-row"><button class="pw-pill on" data-pw="stats">Statistiken</button><button class="pw-pill" data-pw="review">Packwerk-Rückblick</button></div></div>
   </div></div>`;
 }
 
@@ -637,15 +756,54 @@ function renderMain(){
     body=Object.entries(g).map(([k,v])=>`<div class="grp"><h3>${esc(k)}</h3><small>${v.filter(i=>i.done).length}/${v.length}</small></div><ul>${v.map(row).join('')}</ul>`).join('');
   }else body=`<ul>${sorted(l).map(row).join('')}</ul>`;
 
-  const flightBanner=flightMode?`<div class="pw-flight-banner"><h4>Flugmodus & Offline-Notfallkarte</h4><p>Alle lokalen Änderungen bleiben offline gespeichert. Notfallkontakte dieser Reise:</p>${(l.emergencyContacts||[]).length?(l.emergencyContacts||[]).map(c=>`<div style="margin-top:6px"><b>${esc(c.name)}</b>: ${esc(c.phone)} ${c.note?'('+esc(c.note)+')':''}</div>`).join(''):'<p class="pw-muted" style="color:var(--ice)">Noch keine Notfallkontakte hinterlegt. Über „Reise & Notfall“ hinzufügen.</p>'}</div>`:'';
+  const flightBanner=flightMode?`<div class="pw-flight-banner"><h4>Flugmodus & Offline-Notfallkarte</h4><p>Alle lokalen Änderungen bleiben offline gespeichert. Notfallkontakte dieser Reise:</p>${(l.emergencyContacts||[]).length?(l.emergencyContacts||[]).map(c=>`<div style="margin-top:6px"><b>${esc(c.name)}</b>: ${esc(c.phone)}</div>`).join(''):'<p class="pw-muted" style="color:#D1D5DB">Noch keine Notfallkontakte hinterlegt. Über „Reise & Notfall“ hinzufügen.</p>'}</div>`:'';
   const bagBar=bags.length?`<div class="pw-pill-row" style="margin-bottom:14px"><button class="pw-pill ${bagFilter==='all'?'on':''}" data-bag-filter="all">Alle (${n})</button>${bags.map(b=>`<button class="pw-pill ${bagFilter===b?'on':''}" data-bag-filter="${esc(b)}">${esc(b)} (${l.items.filter(x=>x.bag===b).length})</button>`).join('')}<button class="pw-pill ${bagFilter==='none'?'on':''}" data-bag-filter="none">Ohne Zuordnung (${l.items.filter(x=>!x.bag).length})</button></div>`:'';
 
-  m.innerHTML=`<div class="band"><button class="back" data-a="home">‹ Alle Listen</button>${n&&d===n?'<div class="stamp">Alles gepackt</div>':''}<input class="title" value="${esc(l.title)}" aria-label="Name der Liste">
-  <div class="meta"><span>${d} von ${n} gepackt</span><span class="chip">Score ${score}/100</span><span class="chip">${l.shared?'Geteilt':'Privat'}</span>${syncChip()}${l.updatedBy?`<span class="chip">Zuletzt bearbeitet: ${esc(l.updatedBy)}</span>`:''}${l.shared&&own?'<button data-a="unshare">Freigabe beenden</button>':''}</div>
-  <div class="bar"><b style="width:${prev[l.id]??p}%"></b></div></div>
-  <div class="sheet"><div class="in">${flightBanner}${bagBar}<div class="tools"><div class="seg">${[['manual','Eigene'],['az','A bis Z'],['open','Offenes zuerst'],['cat','Kategorie'],['bag','Gepäck']].map(([k,v])=>`<button class="${sort===k?'on':''}" data-a="sort" data-k="${k}">${v}</button>`).join('')}</div>
-  <div class="act"><button data-pw="bags-edit">Gepäck / Würfel</button><button data-pw="trip-edit">Reise & Notfall</button><button data-a="flight-toggle">${flightMode?'Flugmodus aus':'Flugmodus'}</button><button data-pw="voice">Sprache</button>${own?'<button data-a="share">Link teilen</button>':''}<button data-a="zip1">Als ZIP</button><button data-a="print">Drucken</button><button data-pw="weather">Wetter</button><button data-pw="check">KI-Prüfung</button><button data-pw="outfit">Outfits</button><button data-pw="quantities">Mengen</button><button data-pw="duplicates">Duplikate</button><button data-pw="categorize">KI-Kategorien</button><button data-pw="inventory-add">Inventar</button><button data-pw="calendar">Kalender</button><button data-pw="qr">QR-Code</button><button data-a="reset">Zurücksetzen</button>${own?'<button data-a="del">Liste löschen</button>':''}</div></div>
-  <form id="add"><button type="button" class="lb" data-a="home" aria-label="Alle Listen">${ICON}</button><input name="t" placeholder="Was kommt mit?" required autocomplete="off" enterkeyhint="done"><select name="c" aria-label="Kategorie auswählen"><option value="">Kategorie (optional)</option>${categories.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('')}</select>${bags.length?`<select name="b" aria-label="Gepäckstück auswählen"><option value="">Gepäckstück (optional)</option>${bags.map(b=>`<option value="${esc(b)}">${esc(b)}</option>`).join('')}</select>`:''}<button class="pri" aria-label="Hinzufügen"><b>+</b><span>Hinzufügen</span></button></form>${body}</div></div>`;requestAnimationFrame(()=>{$('.bar b').style.width=p+'%';prev[l.id]=p});
+  m.innerHTML=`
+  <div class="stage-wrap"><div></div>
+    <section class="stage" style="min-height:auto">
+      ${stageHeader('pack')}
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+        <button class="back" data-a="home">‹ Alle Listen</button>
+        ${n&&d===n?'<span class="stamp">Alles gepackt</span>':''}
+      </div>
+      <input class="title" value="${esc(l.title)}" aria-label="Name der Liste">
+      <div class="meta"><span>${d} von ${n} gepackt (${p}%)</span><span class="chip">Score ${score}/100</span><span class="chip">${l.shared?'Geteilt':'Privat'}</span>${syncChip()}${l.updatedBy?`<span class="chip">Zuletzt: ${esc(l.updatedBy)}</span>`:''}${l.shared&&own?'<button data-a="unshare">Freigabe beenden</button>':''}</div>
+      <div class="bar"><b style="width:${prev[l.id]??p}%"></b></div>
+    </section><div></div>
+  </div>
+  <div class="sheet" style="margin-top:20px"><div class="in">${flightBanner}${bagBar}<div class="tools"><div class="seg">${[['manual','Eigene'],['az','A–Z'],['open','Offenes zuerst'],['cat','Kategorie'],['bag','Gepäck']].map(([k,v])=>`<button class="${sort===k?'on':''}" data-a="sort" data-k="${k}">${v}</button>`).join('')}</div>
+  <div class="act"><button data-pw="bags-edit">Gepäck / Würfel</button><button data-pw="trip-edit">Reise & Notfall</button><button data-a="flight-toggle">${flightMode?'Flugmodus aus':'Flugmodus'}</button><button data-pw="voice">Sprache</button>${own?'<button data-a="share">Link teilen</button>':''}<button data-a="zip1">ZIP</button><button data-a="print">Drucken</button><button data-pw="weather">Wetter</button><button data-pw="check">KI-Prüfung</button><button data-pw="outfit">Outfits</button><button data-pw="quantities">Mengen</button><button data-pw="duplicates">Duplikate</button><button data-pw="categorize">KI-Kategorien</button><button data-pw="inventory-add">Inventar</button><button data-pw="calendar">Kalender</button><button data-pw="qr">QR-Code</button><button data-a="reset">Zurücksetzen</button>${own?'<button data-a="del">Löschen</button>':''}</div></div>
+  <form id="add"><button type="button" class="lb" data-a="home" aria-label="Alle Listen">${ICON}</button><input name="t" placeholder="Was kommt mit?" required autocomplete="off" enterkeyhint="done"><select name="c" aria-label="Kategorie auswählen"><option value="">Kategorie (optional)</option>${categories.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('')}</select>${bags.length?`<select name="b" aria-label="Gepäckstück auswählen"><option value="">Gepäckstück (optional)</option>${bags.map(b=>`<option value="${esc(b)}">${esc(b)}</option>`).join('')}</select>`:''}<button class="pri" aria-label="Hinzufügen"><b>+</b><span>Hinzufügen</span></button></form>${body}</div></div>`;
+  requestAnimationFrame(()=>{$('.bar b').style.width=p+'%';prev[l.id]=p});
+}
+
+function renderAdmin(){
+  if(!isAdmin){toast('Kein Zugriff auf den Admin-Bereich.');return renderHome()}
+  const main=$('#main');document.title='Admin | Packwerk';
+  let content='';
+  if(adminTab==='overview')content=`<div class="admin-stats"><div class="admin-stat"><strong>${adminData.users.length}</strong>Nutzerkonten</div><div class="admin-stat"><strong>${adminData.lists.length}</strong>Packlisten</div><div class="admin-stat"><strong>${adminData.activity.length}</strong>Aktivitäten (letzte 100)</div></div><p>Angemeldet als <b>${esc(user?.email||'')}</b>. Dein Konto besitzt Administratorrechte.</p>`;
+  if(adminTab==='users')content=`<h3>Nutzerverwaltung</h3><table class="admin-table"><thead><tr><th>E-Mail</th><th>Name</th><th>Status</th><th>Aktion</th></tr></thead><tbody>${adminData.users.map(u=>`<tr><td>${esc(u.email||u.uid)}</td><td>${esc(u.displayName||'–')}</td><td>${u.blocked?'Gesperrt':'Aktiv'}</td><td>${u.uid===user.uid?'<span>Admin</span>':`<button class="pw-chip" data-a="admin-block" data-id="${esc(u.uid)}" data-block="${u.blocked?'false':'true'}">${u.blocked?'Entsperren':'Sperren'}</button>`}</td></tr>`).join('')||'<tr><td colspan="4">Noch keine Nutzerprofile vorhanden.</td></tr>'}</tbody></table>`;
+  if(adminTab==='lists')content=`<h3>Alle Packlisten</h3><table class="admin-table"><thead><tr><th>Titel</th><th>Besitzer</th><th>Einträge</th><th>Status</th><th>Aktion</th></tr></thead><tbody>${adminData.lists.map(l=>`<tr><td>${esc(l.title||'Ohne Titel')}</td><td>${esc(l.ownerId||'–')}</td><td>${l.items?.length||0}</td><td>${l.shared?'Geteilt':'Privat'}</td><td><button class="pw-chip admin-danger" data-a="admin-delete-list" data-id="${esc(l.id)}" data-owner="${esc(l.ownerId||'')}">Löschen</button></td></tr>`).join('')||'<tr><td colspan="5">Keine Listen gefunden.</td></tr>'}</tbody></table>`;
+  if(adminTab==='activity')content=`<h3>Aktivitätsprotokoll</h3><table class="admin-table"><thead><tr><th>Zeit</th><th>Nutzer</th><th>Aktion</th><th>Liste</th></tr></thead><tbody>${adminData.activity.map(a=>`<tr><td>${a.at?new Date(a.at).toLocaleString('de-DE'):'–'}</td><td>${esc(a.actorEmail||'–')}</td><td>${esc(a.action||'Bearbeitet')}</td><td>${esc(a.listTitle||'–')}</td></tr>`).join('')||'<tr><td colspan="4">Noch keine Aktivitäten.</td></tr>'}</tbody></table>`;
+  if(adminTab==='categories')content=`<h3>Kategorien verwalten</h3><form id="admin-category-form" class="admin-form"><input name="category" placeholder="Neue Kategorie" required><button class="pri">Hinzufügen</button></form><div>${categories.map((c,i)=>`<span class="chip" style="display:inline-flex;align-items:center;gap:8px;margin:4px">${esc(c)} <button data-a="admin-remove-category" data-index="${i}">×</button></span>`).join('')}</div>`;
+  if(adminTab==='settings')content=`<h3>Website-Einstellungen</h3><form id="admin-settings-form" class="admin-form" style="display:block"><label for="admin-notice">Hinweis auf der Startseite</label><input id="admin-notice" name="notice" value="${esc(siteSettings.notice)}" style="display:block;width:100%;margin:8px 0"><button class="pri">Speichern</button></form>`;
+  main.innerHTML=`<div class="stage-wrap"><div></div><section class="stage" style="min-height:auto"><button class="back" data-a="home">‹ Zurück zu Packwerk</button><h1 class="title" style="margin-top:10px">Admin</h1></section><div></div></div><section class="admin-wrap"><nav class="admin-tabs">${[['overview','Übersicht'],['users','Nutzer'],['lists','Packlisten'],['activity','Aktivitäten'],['categories','Kategorien'],['settings','Einstellungen']].map(([k,v])=>`<button class="${adminTab===k?'on':''}" data-a="admin-tab" data-tab="${k}">${v}</button>`).join('')}</nav><div class="admin-panel">${content}</div></section>`;
+}
+
+async function adminAction(action,b){
+  if(!isAdmin||!fb)return toast('Admin-Zugriff erforderlich.');
+  try{
+    if(action==='admin-block'){
+      const ref=fb.doc(fb.db,'profiles',b.dataset.id);await fb.setDoc(ref,{blocked:b.dataset.block==='true',updatedAt:Date.now()},{merge:true});toast(b.dataset.block==='true'?'Nutzer wurde gesperrt.':'Nutzer wurde entsperrt.');
+    }else if(action==='admin-delete-list'){
+      if(!confirm('Diese Packliste wirklich endgültig löschen?'))return;
+      await fb.deleteDoc(fb.doc(fb.db,'users',b.dataset.owner,'lists',b.dataset.id));toast('Packliste gelöscht.');
+    }else if(action==='admin-remove-category'){
+      const i=Number(b.dataset.index);categories.splice(i,1);await fb.setDoc(fb.doc(fb.db,'settings','categories'),{items:categories});toast('Kategorie entfernt.');
+    }
+    await loadAdminData();renderAdmin();
+  }catch(err){toast('Aktion fehlgeschlagen: '+(err.code||err.message))}
 }
 
 function render(){
@@ -671,6 +829,11 @@ function deleteList(target){
 }
 
 document.addEventListener('click',e=>{
+  const slideBtn=e.target.closest('[data-slide]');
+  if(slideBtn){heroSlide=(heroSlide+Number(slideBtn.dataset.slide)+3)%3;return renderHome()}
+  const slideTo=e.target.closest('[data-slide-to]');
+  if(slideTo){heroSlide=Number(slideTo.dataset.slideTo);return renderHome()}
+
   const navBtn=e.target.closest('[data-nav]');
   if(navBtn){
     adminOpen=false;
@@ -690,7 +853,6 @@ document.addEventListener('click',e=>{
   const a=b.dataset.a,l=L(),id=e.target.closest('li')?.dataset.id;
   if(a==='admin-open'){adminOpen=true;adminTab='overview';return loadAdminData().then(renderAdmin)}
   if(a==='admin-tab'){adminTab=b.dataset.tab;return renderAdmin()}
-  if(a==='admin-refresh')return loadAdminData().then(renderAdmin);
   if(a==='admin-block'||a==='admin-delete-list'||a==='admin-remove-category')return adminAction(a,b);
   if(a==='home'){adminOpen=false;cur=null;navTab='home';scrollTo(0,0);return render()}
   if(a==='openauth'){$('#land').hidden=false;return}
@@ -713,41 +875,36 @@ document.addEventListener('click',e=>{
   else if(a==='rm')l.items=l.items.filter(x=>x.id!==id);
   else if(a==='reset')l.items.forEach(i=>i.done=false);
   else if(a==='share'){
-    if(!fb)return toast('Teilen braucht den Cloud-Modus. Siehe Hinweise im Dateikopf.');
+    if(!fb)return toast('Teilen braucht den Cloud-Modus.');
     l.shared=true;save(l);navigator.clipboard?.writeText(`${location.origin}${location.pathname}?u=${user.uid}&l=${l.id}`);toast('Link kopiert. Jeder mit Link kann mitabhaken.');return render()}
   else if(a==='unshare')l.shared=false;
   else if(a==='del')return deleteList(l);
   save(l);render();
 });
+
 document.addEventListener('keydown',e=>{
   if((e.key==='Enter'||e.key===' ')&&e.target.matches('.card[role=button]')){e.preventDefault();e.target.click()}
 });
 const authErr=x=>toast({
-  'auth/unauthorized-domain':`Domain nicht freigegeben: Trag „${location.hostname}“ in Firebase unter Authentication → Einstellungen → Autorisierte Domains ein.`,
-  'auth/operation-not-allowed':'Diese Anmeldemethode ist in Firebase noch nicht aktiviert (Authentication → Anmeldemethode).',
-  'auth/popup-blocked':'Das Anmeldefenster wurde blockiert. Erlaube Popups für diese Seite.',
+  'auth/unauthorized-domain':`Domain nicht freigegeben: Trag „${location.hostname}“ in Firebase ein.`,
+  'auth/operation-not-allowed':'Diese Anmeldemethode ist in Firebase noch nicht aktiviert.',
+  'auth/popup-blocked':'Das Anmeldefenster wurde blockiert.',
   'auth/popup-closed-by-user':'Das Anmeldefenster wurde geschlossen.',
-  'auth/cancelled-popup-request':'Das Anmeldefenster wurde geschlossen.',
-  'auth/operation-not-supported-in-this-environment':'Öffne die Seite über ihre https-Adresse (GitHub Pages), nicht als lokale Datei.',
   'auth/invalid-email':'Bitte gib eine gültige E-Mail-Adresse ein.',
-  'auth/user-not-found':'Kein Konto mit dieser E-Mail gefunden. Nutze „Registrieren“.',
-  'auth/wrong-password':'Das Passwort ist falsch.',
-  'auth/invalid-credential':'E-Mail oder Passwort ist falsch (oder noch kein Konto angelegt).',
-  'auth/email-already-in-use':'Diese E-Mail-Adresse wird bereits verwendet. Nutze „Anmelden“.',
-  'auth/weak-password':'Das Passwort muss mindestens 6 Zeichen lang sein.',
-  'auth/too-many-requests':'Zu viele Versuche. Bitte warte kurz und versuche es erneut.'
+  'auth/invalid-credential':'E-Mail oder Passwort ist falsch.',
+  'auth/email-already-in-use':'Diese E-Mail-Adresse wird bereits verwendet.',
+  'auth/weak-password':'Das Passwort muss mindestens 6 Zeichen lang sein.'
 }[x.code]||'Anmeldung fehlgeschlagen: '+(x.code||x.message));
+
 document.addEventListener('submit',e=>{
   if(e.target.id==='admin-category-form'){e.preventDefault();if(!isAdmin)return;const value=new FormData(e.target).get('category').trim();if(!value||categories.some(x=>x.toLowerCase()===value.toLowerCase()))return toast('Kategorie ist leer oder existiert bereits.');categories.push(value);return fb.setDoc(fb.doc(fb.db,'settings','categories'),{items:categories}).then(()=>{updateCategoryOptions();renderAdmin();toast('Kategorie hinzugefügt.')}).catch(x=>toast('Speichern fehlgeschlagen: '+x.message))}
   if(e.target.id==='admin-settings-form'){e.preventDefault();if(!isAdmin)return;siteSettings.notice=new FormData(e.target).get('notice').trim();return fb.setDoc(fb.doc(fb.db,'settings','public'),{notice:siteSettings.notice}).then(()=>{renderAdmin();toast('Website-Einstellungen gespeichert.')}).catch(x=>toast('Speichern fehlgeschlagen: '+x.message))}
   if(e.target.id==='authform'){
-    e.preventDefault();
-    if(!fb)return;
+    e.preventDefault();if(!fb)return;
     const f=new FormData(e.target),em=f.get('email').trim(),pw=f.get('pass'),mode=e.submitter?.dataset.m||'login';
     if(!em||!pw)return;
     const op=mode==='signup'?fb.createUserWithEmailAndPassword(fb.auth,em,pw):fb.signInWithEmailAndPassword(fb.auth,em,pw);
-    op.then(()=>e.target.reset()).catch(authErr);
-    return;
+    op.then(()=>e.target.reset()).catch(authErr);return;
   }
   if(e.target.id==='scan-review-form'){
     e.preventDefault();const f=new FormData(e.target),title=String(f.get('title')||'Gescannte Packliste').trim()||'Gescannte Packliste',raw=String(f.get('items')||'');
@@ -758,8 +915,7 @@ document.addEventListener('submit',e=>{
       const detected=aiByText.get(normalizeItem(item.t))||'';
       item.c=categories.find(c=>String(c).toLocaleLowerCase('de-DE')===String(detected).toLocaleLowerCase('de-DE'))||'';
     });
-    const categorized=parsed.items.filter(item=>item.c).length;
-    const n={id:uid(),title,created:Date.now(),ownerId:user?.uid||'local',shared:false,items:parsed.items};lists.push(n);cur=n.id;save(n);awardXP(25,'Liste gescannt');scanAIItems=[];$('#scan-modal').hidden=true;render();toast(`${parsed.items.length} Einträge übernommen, ${categorized} automatisch kategorisiert.`);return;
+    const n={id:uid(),title,created:Date.now(),ownerId:user?.uid||'local',shared:false,items:parsed.items};lists.push(n);cur=n.id;save(n);awardXP(25,'Liste gescannt');scanAIItems=[];$('#scan-modal').hidden=true;render();toast(`${parsed.items.length} Einträge übernommen.`);return;
   }
   if(e.target.id!=='add')return;e.preventDefault();
   const l=L(),f=new FormData(e.target),t=f.get('t').trim();if(!t)return;
@@ -816,7 +972,6 @@ async function imageToAIpart(file){
     const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
     const ctx=canvas.getContext('2d',{alpha:false});ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.drawImage(source,0,0,w,h);
     const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('Bild konnte nicht vorbereitet werden.')),'image/jpeg',.9));
-    if(blob.size>14*1024*1024)throw new Error('Das Foto ist zu groß. Bitte etwas kleiner fotografieren.');
     const data=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result).split(',')[1]);r.onerror=()=>reject(new Error('Bild konnte nicht gelesen werden.'));r.readAsDataURL(blob)});
     return {inlineData:{data,mimeType:'image/jpeg'}};
   }finally{try{source.close?.()}catch{}}
@@ -841,44 +996,24 @@ function parseAIList(raw){
 $('#scan').onchange=async e=>{
   const file=e.target.files?.[0];e.target.value='';if(!file)return;
   if(fb&&!user)return toast('Bitte melde dich zuerst an.');
-  if(!file.type.startsWith('image/'))return toast('Bitte wähle ein Foto oder Bild aus.');
-  if(file.size>24*1024*1024)return toast('Das Bild ist sehr groß. Bitte wähle ein Bild unter 24 MB.');
   const modal=$('#scan-modal');scanAIItems=[];modal.hidden=false;$('#scan-create').disabled=true;$('#scan-text').value='';
-  const previewURL=URL.createObjectURL(file);$('#scan-preview').src=previewURL;
+  $('#scan-preview').src=URL.createObjectURL(file);
   $('#scan-list-title').value=file.name.replace(/\.[^.]+$/,'')||'Gescannte Packliste';
-  scanStatus('KI wird vorbereitet …','Das Foto wird für die Bilderkennung verkleinert.',8);
+  scanStatus('KI wird vorbereitet …','Das Foto wird für die Bilderkennung verkleinert.',15);
   try{
-    if(!APP_CHECK_SITE_KEY || APP_CHECK_SITE_KEY.startsWith('HIER_'))throw new Error('App Check fehlt noch: Die Web-App muss in Firebase App Check mit reCAPTCHA Enterprise registriert werden. Danach den Site-Key in APP_CHECK_SITE_KEY eintragen.');
-    if(!fb?.aiModel)throw new Error(fb?.aiSetupError||'Firebase AI Logic konnte nicht gestartet werden. Prüfe die AI-Logic-Einrichtung in Firebase.');
-    scanStatus('Foto wird analysiert …','Gemini liest die Liste und unterscheidet Einträge von Überschriften.',24);
+    if(!fb?.aiModel)throw new Error(fb?.aiSetupError||'Firebase AI Logic nicht verfügbar.');
     const imagePart=await imageToAIpart(file);
     const availableCategories=categories.map(c=>String(c).trim()).filter(Boolean);
-    const prompt=`Du bist ein sehr sorgfältiger Assistent zum Übertragen von Packlisten aus Fotos. Lies den sichtbaren Text im Bild, auch handgeschriebene deutsche Schrift. Erstelle daraus ausschließlich eine Liste der tatsächlich vorhandenen Packlisten-Einträge und ordne jedem Eintrag eine passende Kategorie zu.\n\nVerfügbare Kategorien (du darfst ausschließlich diese exakt geschriebenen Kategorien verwenden): ${JSON.stringify(availableCategories)}\n\nRegeln:\n- Lies jede Zeile einzeln und erhalte die ursprüngliche Bedeutung und Schreibweise. Korrigiere nur eindeutige Schreibfehler, die durch Handschrift/OCR entstanden sind.\n- Erfinde niemals Wörter oder Einträge. Wenn etwas nicht sicher lesbar ist, lasse es weg.\n- Entferne Aufzählungszeichen, Kästchen und Nummerierungen, nicht aber den Inhalt.\n- Überschriften und Seitennummern sind kein Eintrag. Ein Abschnittstitel darf als Listenname verwendet werden.\n- Wenn ein Eintrag eine Menge enthält, erhalte sie (z. B. „3 T-Shirts“).\n- Wähle für jeden Eintrag die inhaltlich passendste Kategorie aus der Liste der verfügbaren Kategorien. Wenn keine Kategorie wirklich passt, gib für category einen leeren Text zurück. Erfinde keine Kategorien.\n- Gib keine Erklärung und keinen Markdown-Text aus.\n- Antworte ausschließlich als gültiges JSON in dieser Form: {"title":"kurzer Listenname","items":[{"text":"Eintrag 1","category":"exakte Kategorie oder leer"},{"text":"Eintrag 2","category":"exakte Kategorie oder leer"}]}.\n- Falls kein Titel erkennbar ist, verwende „Gescannte Packliste“.`;
-    scanStatus('Handschrift wird gelesen …','Die KI versucht, Wörter im Zusammenhang zu verstehen.',48);
-    let result;
-    try{
-      result=await fb.aiModel.generateContent([imagePart,prompt]);
-    }catch(primaryErr){
-      const primaryMsg=String(primaryErr?.message||primaryErr).toLowerCase();
-      const isTemporaryLoad=primaryMsg.includes('high demand')||primaryMsg.includes('resource exhausted')||primaryMsg.includes(' 429 ')||primaryMsg.includes(' 500 ')||primaryMsg.includes('temporarily unavailable');
-      if(!isTemporaryLoad||!fb.aiFallbackModel)throw primaryErr;
-      scanStatus('Hauptmodell ausgelastet …','Packwerk versucht automatisch ein zweites KI-Modell.',58);
-      result=await fb.aiFallbackModel.generateContent([imagePart,prompt]);
-    }
-    scanStatus('Ergebnis wird aufbereitet …','Doppelte Einträge und Formatierung werden bereinigt.',88);
+    const prompt=`Du bist ein sorgfältiger Assistent zum Übertragen von Packlisten aus Fotos. Lies den sichtbaren Text im Bild, auch Handschrift. Verfügbare Kategorien: ${JSON.stringify(availableCategories)}. Antworte ausschließlich als JSON: {"title":"kurzer Listenname","items":[{"text":"Eintrag 1","category":"exakte Kategorie oder leer"}]}.`;
+    scanStatus('Foto wird analysiert …','Gemini liest die Einträge.',55);
+    const result=await fb.aiModel.generateContent([imagePart,prompt]);
     const parsed=parseAIList(result.response.text());
-    if(!parsed.items.length)throw new Error('Die KI konnte keine sicheren Listeneinträge erkennen. Bitte fotografiere das Blatt näher und schärfer.');
+    if(!parsed.items.length)throw new Error('Keine sicheren Einträge erkannt.');
     scanAIItems=parsed.items;
     $('#scan-list-title').value=parsed.title||'Gescannte Packliste';
     $('#scan-text').value=parsed.items.map(item=>item.text).join('\n');$('#scan-create').disabled=false;
-    const categorized=parsed.items.filter(item=>item.category).length;
-    scanStatus('KI-Erkennung abgeschlossen',`${parsed.items.length} Einträge erkannt, davon ${categorized} kategorisiert. Bitte das Ergebnis kontrollieren.`,100);
-    $('#scan-text').focus();
-  }catch(err){
-    const msg=String(err?.message||err);
-    scanStatus('KI-Scan fehlgeschlagen',msg,0);
-    toast(msg.includes('App Check')||msg.includes('app-check')?'Firebase App Check ist noch nicht korrekt eingerichtet.':msg.slice(0,180));
-  }
+    scanStatus('Fertig',`${parsed.items.length} Einträge erkannt.`,100);
+  }catch(err){scanStatus('Scan fehlgeschlagen',String(err?.message||err),0)}
 };
 
 $('#inv-scan').onchange=async e=>{
@@ -895,32 +1030,27 @@ $('#inv-scan').onchange=async e=>{
     const cat=pwAllowedCategory(data.category);
     if(!inventory.some(x=>pwNorm(x.t)===pwNorm(name))){
       inventory.push({id:uid(),t:name,c:cat});
-      pwSaveInventory();
-      awardXP(15,'Foto-Inventar');
+      pwSaveInventory();awardXP(15,'Foto-Inventar');
     }
-    pwInventory();
-    toast(`Erkannt und im Inventar gespeichert: ${name}`);
+    pwInventory();toast(`Erkannt & gespeichert: ${name}`);
   }catch(err){toast('Foto-Inventar: '+err.message)}
 };
 
 $('#imp').onchange=async e=>{
   const fs=[...e.target.files];e.target.value='';
-  if(fb&&!user)return toast('Bitte melde dich zuerst an.');
   try{
     const got=[];
     for(const f of fs){
       if(/\.zip$/i.test(f.name)){
         const z=await(await loadZip()).loadAsync(f),es=Object.values(z.files).filter(x=>!x.dir&&!/(^|\/)(__MACOSX\/|\.)/.test(x.name));
-        const js=new Set(es.filter(x=>/\.json$/i.test(x.name)).map(x=>x.name.replace(/\.json$/i,'')));
         for(const x of es){
-          const m=x.name.match(/^(.*?)(\.[^./]+)?$/),ext=(m[2]||'').toLowerCase();
-          if(!['.json','.txt','.csv'].includes(ext)||(ext!=='.json'&&js.has(m[1])))continue;
-          got.push(...parse(x.name.split('/').pop(),await x.async('string')));
+          const ext=(x.name.match(/\.[^./]+$/)?.[0]||'').toLowerCase();
+          if(['.json','.txt','.csv'].includes(ext))got.push(...parse(x.name.split('/').pop(),await x.async('string')));
         }
       }else got.push(...parse(f.name,await f.text()));
     }
     const ok=got.filter(l=>l.items.length);
-    if(!ok.length)return toast('Keine Listen erkannt. Unterstützt: ZIP, JSON, TXT und CSV.');
+    if(!ok.length)return toast('Keine Listen erkannt.');
     ok.forEach(l=>{const n={id:uid(),title:l.title,trip:l.trip||null,bags:l.bags||[],emergencyContacts:l.emergencyContacts||[],created:Date.now()+lists.length,ownerId:user?.uid||'local',shared:false,items:l.items};lists.push(n);save(n);cur=n.id});
     render();toast(ok.length===1?'1 Liste importiert':ok.length+' Listen importiert');
   }catch(err){toast('Import fehlgeschlagen: '+err.message)}
@@ -933,7 +1063,6 @@ function migrate(u){
     if(!loc.length)return;
     loc.forEach(l=>{l.ownerId=u.uid;l.created=l.created||Date.now();save(l)});
     localStorage.removeItem('packwerk');
-    toast(loc.length+(loc.length>1?' lokale Listen':' lokale Liste')+' in dein Konto übernommen');
   }catch{}
 }
 
@@ -975,10 +1104,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!pwModal.hidden)pwC
 const pwNorm=s=>String(s||'').trim().toLocaleLowerCase('de-DE').replace(/\s+/g,' ');
 function pwSaveInventory(){
   localStorage.setItem('packwerk_inventory',JSON.stringify(inventory));
-  if(fb&&user){
-    fb.setDoc(fb.doc(fb.db,'users',user.uid,'meta','inventory'),{items:inventory,updated:Date.now()},{merge:true})
-      .catch(err=>toast('Inventar lokal gespeichert; Cloud-Sync fehlgeschlagen: '+(err.code||err.message)));
-  }
+  if(fb&&user)fb.setDoc(fb.doc(fb.db,'users',user.uid,'meta','inventory'),{items:inventory,updated:Date.now()},{merge:true}).catch(()=>{});
 }
 async function pwLoadInventory(){
   try{
@@ -986,20 +1112,18 @@ async function pwLoadInventory(){
       const snap=await fb.getDoc(fb.doc(fb.db,'users',user.uid,'meta','inventory'));
       if(snap.exists()&&Array.isArray(snap.data().items)){inventory=snap.data().items;localStorage.setItem('packwerk_inventory',JSON.stringify(inventory));return}
     }
-  }catch(err){console.warn('Inventar-Cloud nicht erreichbar',err)}
+  }catch{}
   try{inventory=JSON.parse(localStorage.getItem('packwerk_inventory')||'[]')}catch{inventory=[]}
 }
 function pwAI(){
-  if(!fb?.aiModel)throw new Error(fb?.aiSetupError||'Die KI ist gerade nicht verfügbar. Prüfe Firebase AI Logic und App Check.');
+  if(!fb?.aiModel)throw new Error(fb?.aiSetupError||'Die KI ist gerade nicht verfügbar.');
   return fb.aiModel;
 }
 async function pwAsk(prompt){
   const model=pwAI();
   try{return (await model.generateContent(prompt)).response.text()}
   catch(err){
-    const msg=String(err?.message||err).toLowerCase();
-    if(fb?.aiFallbackModel&&(msg.includes('429')||msg.includes('high demand')||msg.includes('resource exhausted')||msg.includes('temporarily unavailable')))
-      return (await fb.aiFallbackModel.generateContent(prompt)).response.text();
+    if(fb?.aiFallbackModel)return (await fb.aiFallbackModel.generateContent(prompt)).response.text();
     throw err;
   }
 }
@@ -1025,95 +1149,54 @@ function pwAddToList(items,list=L()){
 }
 async function pwGetWeather(place){
   const geo=await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(place)+'&count=1&language=de&format=json');
-  if(!geo.ok)throw new Error('Ortssuche fehlgeschlagen.');
-  const gj=await geo.json(),loc=gj.results?.[0];if(!loc)throw new Error('Ort nicht gefunden. Bitte Stadt und Land eingeben.');
-  const url=`https://api.open-meteo.com/v1/forecast?latitude=${loc.latitude}&longitude=${loc.longitude}&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&forecast_days=7&timezone=auto`;
-  const r=await fetch(url);if(!r.ok)throw new Error('Wetterdaten konnten nicht geladen werden.');
-  const d=await r.json();return {loc,d};
+  const gj=await geo.json(),loc=gj.results?.[0];if(!loc)throw new Error('Ort nicht gefunden.');
+  const url=`https://api.open-meteo.com/v1/forecast?latitude=${loc.latitude}&longitude=${loc.longitude}&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=7&timezone=auto`;
+  const r=await fetch(url);const d=await r.json();return {loc,d};
 }
 function pwWeatherSummary(w){
-  const d=w.d.daily,days=d.time.map((date,i)=>({date,max:d.temperature_2m_max[i],min:d.temperature_2m_min[i],rain:d.precipitation_probability_max[i],code:d.weather_code[i]}));
-  return `${w.loc.name}${w.loc.country?`, ${w.loc.country}`:''}\n`+days.map(x=>`${new Date(x.date+'T12:00:00').toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit'})}: ${Math.round(x.min)}–${Math.round(x.max)} °C, Regenrisiko ${x.rain??'–'} %`).join('\n');
+  const d=w.d.daily;
+  return `${w.loc.name}${w.loc.country?`, ${w.loc.country}`:''}\n`+d.time.map((date,i)=>`${new Date(date+'T12:00:00').toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit'})}: ${Math.round(d.temperature_2m_min[i])}–${Math.round(d.temperature_2m_max[i])} °C, Regen ${d.precipitation_probability_max[i]??'–'} %`).join('\n');
 }
 
 function pwBagsModal(l){
-  if(!l)return;
-  l.bags=l.bags||[];
+  if(!l)return;l.bags=l.bags||[];
   const presets=['Koffer','Handgepäck','Rucksack','Packwürfel Kleidung','Packwürfel Technik','Kulturbeutel'];
-  pwOpen('Gepäckstücke & Packwürfel',`<p>Teile „${esc(l.title)}“ in mehrere Gepäckstücke oder Packwürfel auf und ordne deine Einträge zu.</p>
+  pwOpen('Gepäckstücke & Packwürfel',`<p>Teile „${esc(l.title)}“ in mehrere Gepäckstücke oder Packwürfel auf.</p>
     <div class="pw-pill-row">${presets.map(p=>`<button type="button" class="pw-pill" data-bag-preset="${esc(p)}">+ ${esc(p)}</button>`).join('')}</div>
     <form id="pw-bag-form" class="admin-form"><input name="bagname" placeholder="Eigenes Gepäckstück / Packwürfel" required><button class="pri">Hinzufügen</button></form>
-    <div>${l.bags.length?l.bags.map((b,i)=>`<span class="chip" style="display:inline-flex;align-items:center;gap:8px;margin:4px;background:var(--card-light);color:var(--navy);border-color:var(--line)">${esc(b)} <button type="button" data-bag-del="${i}">×</button></span>`).join(''):'<p class="pw-muted">Noch keine Gepäckstücke angelegt.</p>'}</div>
-    <h3 style="margin-top:16px">Einträge zuordnen</h3>
-    <div>${l.items.length?l.items.map(item=>`<div class="pw-invrow"><span>${esc(item.t)}</span><select data-item-bag="${item.id}" style="max-width:210px"><option value="">Ohne Zuordnung</option>${l.bags.map(b=>`<option value="${esc(b)}" ${item.bag===b?'selected':''}>${esc(b)}</option>`).join('')}</select></div>`).join(''):'<p class="pw-muted">Diese Liste enthält noch keine Einträge.</p>'}</div>`);
-  $('#pw-bag-form').onsubmit=e=>{
-    e.preventDefault();const val=new FormData(e.target).get('bagname').trim();
-    if(!val||l.bags.includes(val))return;
-    l.bags.push(val);save(l);pwBagsModal(l);render();
-  };
-  pwContent.querySelectorAll('[data-bag-preset]').forEach(btn=>btn.onclick=()=>{
-    const val=btn.dataset.bagPreset;if(!l.bags.includes(val)){l.bags.push(val);save(l);pwBagsModal(l);render()}
-  });
-  pwContent.querySelectorAll('[data-bag-del]').forEach(btn=>btn.onclick=()=>{
-    const removed=l.bags.splice(Number(btn.dataset.bagDel),1)[0];
-    l.items.forEach(it=>{if(it.bag===removed)it.bag=''});
-    save(l);pwBagsModal(l);render();
-  });
-  pwContent.querySelectorAll('[data-item-bag]').forEach(sel=>sel.onchange=()=>{
-    const it=l.items.find(x=>x.id===sel.dataset.itemBag);
-    if(it){it.bag=sel.value;save(l);render()}
-  });
+    <div>${l.bags.length?l.bags.map((b,i)=>`<span class="chip" style="display:inline-flex;align-items:center;gap:8px;margin:4px">${esc(b)} <button type="button" data-bag-del="${i}">×</button></span>`).join(''):'<p class="pw-muted">Noch keine Gepäckstücke angelegt.</p>'}</div>
+    <h3 style="margin-top:12px">Einträge zuordnen</h3>
+    <div>${l.items.length?l.items.map(item=>`<div class="pw-invrow"><span>${esc(item.t)}</span><select data-item-bag="${item.id}" style="max-width:210px"><option value="">Ohne Zuordnung</option>${l.bags.map(b=>`<option value="${esc(b)}" ${item.bag===b?'selected':''}>${esc(b)}</option>`).join('')}</select></div>`).join(''):'<p class="pw-muted">Keine Einträge.</p>'}</div>`);
+  $('#pw-bag-form').onsubmit=e=>{e.preventDefault();const val=new FormData(e.target).get('bagname').trim();if(!val||l.bags.includes(val))return;l.bags.push(val);save(l);pwBagsModal(l);render()};
+  pwContent.querySelectorAll('[data-bag-preset]').forEach(btn=>btn.onclick=()=>{const val=btn.dataset.bagPreset;if(!l.bags.includes(val)){l.bags.push(val);save(l);pwBagsModal(l);render()}});
+  pwContent.querySelectorAll('[data-bag-del]').forEach(btn=>btn.onclick=()=>{const removed=l.bags.splice(Number(btn.dataset.bagDel),1)[0];l.items.forEach(it=>{if(it.bag===removed)it.bag=''});save(l);pwBagsModal(l);render()});
+  pwContent.querySelectorAll('[data-item-bag]').forEach(sel=>sel.onchange=()=>{const it=l.items.find(x=>x.id===sel.dataset.itemBag);if(it){it.bag=sel.value;save(l);render()}});
 }
 
 function pwTripModal(l){
-  if(!l)return;
-  l.trip=l.trip||{destination:'',startDate:'',endDate:'',days:7};
-  l.emergencyContacts=l.emergencyContacts||[];
-  pwOpen('Reisedaten & Offline-Notfallkontakte',`<p>Hinterlege Reisedaten für den Countdown und speichere Notfallkontakte offline abrufbar in dieser Liste.</p>
-    <div class="pw-fields">
-      <label>Reiseziel<input id="tr-dest" value="${esc(l.trip.destination||'')}" placeholder="z. B. Gran Canaria"></label>
-      <label>Dauer (Tage)<input id="tr-days" type="number" min="1" max="90" value="${l.trip.days||7}"></label>
-      <label>Reisebeginn<input id="tr-start" type="date" value="${esc(l.trip.startDate||'')}"></label>
-      <label>Reiseende<input id="tr-end" type="date" value="${esc(l.trip.endDate||'')}"></label>
-    </div>
-    <h3 style="margin-top:12px">Offline-Notfallkontakte</h3>
-    <div class="pw-fields" style="grid-template-columns:1fr 1fr 1fr">
-      <input id="ec-name" placeholder="Name / Stelle (z. B. Hotel / Arzt)">
-      <input id="ec-phone" placeholder="Telefonnummer">
-      <button type="button" class="pri" id="ec-add">Kontakt hinzufügen</button>
-    </div>
-    <div id="ec-list">${l.emergencyContacts.length?l.emergencyContacts.map((c,i)=>`<div class="pw-invrow"><span><b>${esc(c.name)}</b> · ${esc(c.phone)}</span><button type="button" class="pw-chip" data-ec-del="${i}">×</button></div>`).join(''):'<p class="pw-muted">Noch keine Notfallkontakte hinterlegt.</p>'}</div>`,
-    'Speichern',()=>{
-      l.trip={destination:$('#tr-dest').value.trim(),days:Number($('#tr-days').value)||7,startDate:$('#tr-start').value,endDate:$('#tr-end').value};
-      save(l);pwClose();render();toast('Reisedaten & Notfallkontakte gespeichert.');
-    });
-  $('#ec-add').onclick=()=>{
-    const name=$('#ec-name').value.trim(),phone=$('#ec-phone').value.trim();
-    if(!name||!phone)return toast('Bitte Name und Telefonnummer angeben.');
-    l.emergencyContacts.push({name,phone});save(l);pwTripModal(l);
-  };
-  pwContent.querySelectorAll('[data-ec-del]').forEach(btn=>btn.onclick=()=>{
-    l.emergencyContacts.splice(Number(btn.dataset.ecDel),1);save(l);pwTripModal(l);
-  });
+  if(!l)return;l.trip=l.trip||{destination:'',startDate:'',endDate:'',days:7};l.emergencyContacts=l.emergencyContacts||[];
+  pwOpen('Reisedaten & Notfallkontakte',`<div class="pw-fields"><label>Reiseziel<input id="tr-dest" value="${esc(l.trip.destination||'')}"></label><label>Dauer (Tage)<input id="tr-days" type="number" min="1" max="90" value="${l.trip.days||7}"></label><label>Reisebeginn<input id="tr-start" type="date" value="${esc(l.trip.startDate||'')}"></label><label>Reiseende<input id="tr-end" type="date" value="${esc(l.trip.endDate||'')}"></label></div>
+    <h3>Offline-Notfallkontakte</h3>
+    <div class="pw-fields" style="grid-template-columns:1fr 1fr 1fr"><input id="ec-name" placeholder="Name / Hotel"><input id="ec-phone" placeholder="Telefon"><button type="button" class="pri" id="ec-add">Hinzufügen</button></div>
+    <div>${l.emergencyContacts.map((c,i)=>`<div class="pw-invrow"><span><b>${esc(c.name)}</b> · ${esc(c.phone)}</span><button type="button" class="pw-chip" data-ec-del="${i}">×</button></div>`).join('')||'<p class="pw-muted">Keine Notfallkontakte.</p>'}</div>`,
+    'Speichern',()=>{l.trip={destination:$('#tr-dest').value.trim(),days:Number($('#tr-days').value)||7,startDate:$('#tr-start').value,endDate:$('#tr-end').value};save(l);pwClose();render();toast('Gespeichert.')});
+  $('#ec-add').onclick=()=>{const name=$('#ec-name').value.trim(),phone=$('#ec-phone').value.trim();if(!name||!phone)return;l.emergencyContacts.push({name,phone});save(l);pwTripModal(l)};
+  pwContent.querySelectorAll('[data-ec-del]').forEach(btn=>btn.onclick=()=>{l.emergencyContacts.splice(Number(btn.dataset.ecDel),1);save(l);pwTripModal(l)});
 }
 
 async function pwOutfitPlanner(){
   const target=L()||lists[0];
-  pwOpen('KI-Outfitplaner',`<p>Plant Outfits passend zu Wetter, Reisedauer und vorhandener Kleidung im Inventar.</p>
-    <div class="pw-fields"><label>Reiseziel<input id="of-place" value="${esc(target?.trip?.destination||'')}" placeholder="z. B. Barcelona"></label><label>Tage<input id="of-days" type="number" min="1" max="30" value="${target?.trip?.days||5}"></label><label>Anlass / Stil<input id="of-style" placeholder="z. B. Strand, Stadt, Sport"></label><label>Ziel-Liste<select id="of-list">${lists.map(x=>`<option value="${x.id}" ${target?.id===x.id?'selected':''}>${esc(x.title)}</option>`).join('')}</select></label></div>
-    <div id="of-out" class="pw-result">Bereit für Outfit-Vorschläge.</div>`,
+  pwOpen('KI-Outfitplaner',`<div class="pw-fields"><label>Reiseziel<input id="of-place" value="${esc(target?.trip?.destination||'')}"></label><label>Tage<input id="of-days" type="number" min="1" max="30" value="${target?.trip?.days||5}"></label><label>Anlass / Stil<input id="of-style" placeholder="Strand, Stadt, Sport"></label><label>Ziel-Liste<select id="of-list">${lists.map(x=>`<option value="${x.id}" ${target?.id===x.id?'selected':''}>${esc(x.title)}</option>`).join('')}</select></label></div><div id="of-out" class="pw-result">Bereit.</div>`,
     'Outfits generieren',async()=>{
-      pwPrimary.disabled=true;const out=$('#of-out');out.textContent='Outfits werden zusammengestellt …';
+      pwPrimary.disabled=true;const out=$('#of-out');out.textContent='Wird erstellt …';
       try{
         const place=$('#of-place').value.trim(),days=Number($('#of-days').value)||5,style=$('#of-style').value.trim();
-        let weather='Keine Wetterdaten.';
-        if(place){try{weather=pwWeatherSummary(await pwGetWeather(place))}catch{}}
-        const prompt=`Erstelle einen kompakten Outfitplan für ${days} Tage (${place||'Reise'}, Stil: ${style||'Alltag'}). Wetter:\n${weather}\nVorhandenes Inventar: ${JSON.stringify(inventory.map(x=>x.t))}. Antworte nur als JSON: {"plan":"Kurze Tagesübersicht","items":[{"text":"Kleidungsstück mit Menge","category":"Kleidung"}]}.`;
-        const data=pwJSON(await pwAsk(prompt));
-        out.textContent=data.plan||'Outfitplan erstellt.';
+        let weather='Keine Wetterdaten.';if(place){try{weather=pwWeatherSummary(await pwGetWeather(place))}catch{}}
+        const data=pwJSON(await pwAsk(`Erstelle einen kompakten Outfitplan für ${days} Tage (${place||'Reise'}, Stil: ${style||'Alltag'}). Wetter:\n${weather}\nAntworte nur als JSON: {"plan":"Kurze Tagesübersicht","items":[{"text":"Kleidungsstück mit Menge","category":"Kleidung"}]}.`));
+        out.textContent=data.plan||'Fertig.';
         const chosenList=lists.find(x=>x.id===$('#of-list').value);
         if(chosenList&&Array.isArray(data.items)){
-          pwPrimary.textContent='Kleidung in Liste übernehmen';
+          pwPrimary.textContent='In Liste übernehmen';
           pwPrimary.onclick=()=>{const r=pwAddToList(data.items,chosenList);awardXP(15,'KI-Outfitplaner');pwClose();cur=chosenList.id;render();toast(`${r.added} Kleidungsstücke übernommen.`)};
         }
       }catch(err){out.textContent='Fehler: '+err.message}finally{pwPrimary.disabled=false}
@@ -1122,18 +1205,15 @@ async function pwOutfitPlanner(){
 
 async function pwTravelAdvisor(){
   const target=L()||lists[0];
-  pwOpen('KI-Reiseberater',`<p>Tipps zu Reiseziel, Steckdosen, Klima, Besonderheiten und sinnvollen Packempfehlungen.</p>
-    <div class="pw-fields"><label>Reiseziel<input id="adv-place" value="${esc(target?.trip?.destination||'')}" placeholder="z. B. Ägypten, Gran Canaria"></label><label>Reiseart<input id="adv-type" placeholder="z. B. Badeurlaub, Städtetrip, Camping"></label></div>
-    <div id="adv-out" class="pw-result">Gib ein Reiseziel ein und starte die Beratung.</div>`,
+  pwOpen('KI-Reiseberater',`<div class="pw-fields"><label>Reiseziel<input id="adv-place" value="${esc(target?.trip?.destination||'')}"></label><label>Reiseart<input id="adv-type" placeholder="Badeurlaub, Städtetrip"></label></div><div id="adv-out" class="pw-result">Gib ein Reiseziel ein.</div>`,
     'Reiseberatung starten',async()=>{
-      pwPrimary.disabled=true;const out=$('#adv-out');out.textContent='Reisetipps werden zusammengestellt …';
+      pwPrimary.disabled=true;const out=$('#adv-out');out.textContent='Wird geladen …';
       try{
-        const place=$('#adv-place').value.trim(),type=$('#adv-type').value.trim();
-        if(!place)throw new Error('Bitte ein Reiseziel eingeben.');
-        const data=pwJSON(await pwAsk(`Gib praktische Reisetipps für "${place}" (${type||'Urlaub'}) auf Deutsch: Klima, Steckdosen/Adapter, Gesundheit/Dokumente, lokale Besonderheiten und 5 konkrete Packempfehlungen. Antworte nur als JSON: {"advice":"Ausführlicher, gut strukturierter Ratgebertext","items":[{"text":"Empfohlener Gegenstand","category":"Sonstiges"}]}.`));
-        out.textContent=data.advice||'Keine Tipps verfügbar.';
+        const place=$('#adv-place').value.trim(),type=$('#adv-type').value.trim();if(!place)throw new Error('Bitte Reiseziel eingeben.');
+        const data=pwJSON(await pwAsk(`Gib praktische Reisetipps für "${place}" (${type||'Urlaub'}) auf Deutsch: Klima, Steckdosen, Gesundheit/Dokumente und 5 konkrete Packempfehlungen. Antworte nur als JSON: {"advice":"Text","items":[{"text":"Gegenstand","category":"Sonstiges"}]}.`));
+        out.textContent=data.advice||'Fertig.';
         if(target&&Array.isArray(data.items)&&data.items.length){
-          pwPrimary.textContent='Empfehlungen in aktive Liste übernehmen';
+          pwPrimary.textContent='Empfehlungen übernehmen';
           pwPrimary.onclick=()=>{const r=pwAddToList(data.items,target);awardXP(15,'KI-Reiseberater');pwClose();render();toast(`${r.added} Empfehlungen übernommen.`)};
         }
       }catch(err){out.textContent='Fehler: '+err.message}finally{pwPrimary.disabled=false}
@@ -1141,68 +1221,54 @@ async function pwTravelAdvisor(){
 }
 
 async function pwQuantityCalc(){
-  const l=L()||lists[0];
-  if(!l)return toast('Bitte lege zuerst eine Packliste an.');
-  pwOpen('Automatische Mengenberechnung',`<p>Berechnet sinnvolle Stückzahlen für Kleidung und Verbrauchsartikel in „${esc(l.title)}“.</p>
-    <div class="pw-fields"><label>Reisedauer (Tage)<input id="qty-days" type="number" min="1" max="60" value="${l.trip?.days||7}"></label><label>Waschmöglichkeit<select id="qty-wash"><option value="keine">Keine Wäsche unterwegs</option><option value="mitte">1x waschen unterwegs</option></select></label></div>
-    <div id="qty-out" class="pw-result">Bereit zur Berechnung.</div>`,
+  const l=L()||lists[0];if(!l)return toast('Keine Liste aktiv.');
+  pwOpen('Automatische Mengenberechnung',`<div class="pw-fields"><label>Tage<input id="qty-days" type="number" min="1" max="60" value="${l.trip?.days||7}"></label><label>Wäsche<select id="qty-wash"><option value="keine">Keine Wäsche</option><option value="mitte">1x waschen</option></select></label></div><div id="qty-out" class="pw-result">Bereit.</div>`,
     'Mengen berechnen',async()=>{
-      pwPrimary.disabled=true;const out=$('#qty-out');out.textContent='Berechne passende Mengen …';
+      pwPrimary.disabled=true;const out=$('#qty-out');out.textContent='Berechne …';
       try{
         const days=Number($('#qty-days').value)||7,wash=$('#qty-wash').value;
-        const data=pwJSON(await pwAsk(`Berechne für eine Reise von ${days} Tagen (${wash}) sinnvolle Mengen für diese Einträge: ${JSON.stringify(l.items.map(i=>({id:i.id,text:i.t})))}. Nur Einträge anpassen, bei denen eine Menge sinnvoll ist (z. B. T-Shirts, Socken, Unterwäsche). Antworte nur als JSON: {"updates":[{"id":"ID","qty":"z. B. 7x"}]}.`));
-        let changed=0;
-        (data.updates||[]).forEach(u=>{const it=l.items.find(x=>x.id===u.id);if(it&&u.qty){it.qty=String(u.qty);changed++}});
-        save(l);out.textContent=`${changed} Einträge wurden mit passenden Mengenangaben versehen.`;pwPrimary.hidden=true;renderMain();
+        const data=pwJSON(await pwAsk(`Berechne für ${days} Tage (${wash}) sinnvolle Mengen für: ${JSON.stringify(l.items.map(i=>({id:i.id,text:i.t})))}. Antworte nur als JSON: {"updates":[{"id":"ID","qty":"z. B. 7x"}]}.`));
+        let changed=0;(data.updates||[]).forEach(u=>{const it=l.items.find(x=>x.id===u.id);if(it&&u.qty){it.qty=String(u.qty);changed++}});
+        save(l);out.textContent=`${changed} Einträge aktualisiert.`;pwPrimary.hidden=true;renderMain();
       }catch(err){out.textContent='Fehler: '+err.message}finally{pwPrimary.disabled=false}
     });
 }
 
 async function pwForgottenCheck(){
-  const target=L()||lists[0];
-  if(!target)return toast('Keine aktive Liste vorhanden.');
-  pwOpen('Vergesslichkeits-Check',`<p>Vergleicht „${esc(target.title)}“ mit deinen früheren Packlisten und typischen Klassikern, die oft vergessen werden.</p><div id="fg-out" class="pw-result">Analysiere deine Packgewohnheiten …</div>`,
-  'Jetzt prüfen',async()=>{
-    pwPrimary.disabled=true;const out=$('#fg-out');out.textContent='KI vergleicht alle Listen …';
+  const target=L()||lists[0];if(!target)return;
+  pwOpen('Vergesslichkeits-Check',`<div id="fg-out" class="pw-result">Prüfe deine Listen …</div>`,'Jetzt prüfen',async()=>{
+    pwPrimary.disabled=true;const out=$('#fg-out');out.textContent='KI vergleicht …';
     try{
       const otherItems=lists.filter(x=>x.id!==target.id).flatMap(x=>x.items.map(i=>i.t));
-      const data=pwJSON(await pwAsk(`Aktuelle Liste "${target.title}": ${JSON.stringify(target.items.map(i=>i.t))}. Frühere Listen des Nutzers: ${JSON.stringify(otherItems.slice(0,80))}. Nenne bis zu 10 Dinge, die der Nutzer früher dabeihatte oder die bei Reisen häufig vergessen werden, aber aktuell fehlen. Antworte nur als JSON: {"forgotten":[{"text":"Gegenstand","category":"Sonstiges","reason":"Warum oft vergessen"}]}.`));
+      const data=pwJSON(await pwAsk(`Aktuelle Liste "${target.title}": ${JSON.stringify(target.items.map(i=>i.t))}. Frühere Listen: ${JSON.stringify(otherItems.slice(0,80))}. Nenne bis zu 10 Dinge, die oft vergessen werden und fehlen. Antworte nur als JSON: {"forgotten":[{"text":"Gegenstand","category":"Sonstiges","reason":"Grund"}]}.`));
       const arr=(data.forgotten||[]).filter(x=>!target.items.some(i=>pwNorm(i.t)===pwNorm(x.text)));
-      if(!arr.length){out.textContent='Alles Wichtige scheint bereits auf deiner Liste zu stehen!';pwPrimary.hidden=true;return}
+      if(!arr.length){out.textContent='Alles Wichtige ist bereits vorhanden!';pwPrimary.hidden=true;return}
       out.innerHTML=arr.map((x,i)=>`<label class="pw-invrow"><input type="checkbox" class="fg-chk" data-i="${i}" checked><span><b>${esc(x.text)}</b><br><small>${esc(x.reason||'')}</small></span></label>`).join('');
-      pwPrimary.textContent='Ausgewählte hinzufügen';
-      pwPrimary.onclick=()=>{
-        const chosen=[...out.querySelectorAll('.fg-chk:checked')].map(c=>arr[Number(c.dataset.i)]);
-        const r=pwAddToList(chosen,target);awardXP(10,'Vergesslichkeits-Check');pwClose();render();toast(`${r.added} Einträge ergänzt.`);
-      };
+      pwPrimary.textContent='Hinzufügen';
+      pwPrimary.onclick=()=>{const chosen=[...out.querySelectorAll('.fg-chk:checked')].map(c=>arr[Number(c.dataset.i)]);const r=pwAddToList(chosen,target);awardXP(10,'Vergesslichkeits-Check');pwClose();render();toast(`${r.added} ergänzt.`)};
     }catch(err){out.textContent='Fehler: '+err.message}finally{pwPrimary.disabled=false}
   });
 }
 
 function pwVoiceControl(){
-  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  const target=L()||lists[0];
-  if(!SR)return toast('Dein Browser unterstützt keine direkte Spracherkennung.');
-  if(!target)return toast('Bitte öffne oder erstelle zuerst eine Packliste.');
-  pwOpen('Sprachsteuerung',`<p>Sprich jetzt einen Befehl, z. B.:<br><b>„Packwerk, füge meine Sonnenbrille hinzu“</b></p><div id="vc-out" class="pw-result">Höre zu … Bitte jetzt sprechen.</div>`);
-  const rec=new SR();rec.lang='de-DE';rec.interimResults=false;rec.maxAlternatives=1;
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition,target=L()||lists[0];
+  if(!SR)return toast('Spracherkennung wird von diesem Browser nicht unterstützt.');
+  if(!target)return toast('Bitte zuerst eine Liste öffnen.');
+  pwOpen('Sprachsteuerung',`<p>Sag z. B.: <b>„Packwerk, füge meine Sonnenbrille hinzu“</b></p><div id="vc-out" class="pw-result">Höre zu …</div>`);
+  const rec=new SR();rec.lang='de-DE';
   rec.onresult=e=>{
     const transcript=e.results[0][0].transcript;
     const cleaned=transcript.replace(/^(hey\s+)?packwerk[,:\s]*/i,'').replace(/^(füge|packe|setze|schreibe)\s+(meine|meinen|mein|die|der|das)?\s*/i,'').replace(/\s*(hinzu|auf die liste|ein)\.?$/i,'').trim();
-    if(!cleaned){$('#vc-out').textContent=`Verstanden: „${transcript}“ – kein Gegenstand erkannt.`;return}
+    if(!cleaned){$('#vc-out').textContent=`Verstanden: „${transcript}“`;return}
     target.items.push({id:uid(),t:cleaned[0].toUpperCase()+cleaned.slice(1),c:'',done:false});
-    save(target);awardXP(8,'Sprachsteuerung');
-    $('#vc-out').textContent=`Erkannt: „${transcript}“\nHinzugefügt zu „${target.title}“: ${cleaned}`;
-    render();
+    save(target);awardXP(8,'Sprachsteuerung');$('#vc-out').textContent=`Hinzugefügt: ${cleaned}`;render();
   };
-  rec.onerror=err=>{$('#vc-out').textContent='Spracherkennung beendet: '+(err.error||'Unbekannter Fehler')};
+  rec.onerror=err=>{$('#vc-out').textContent='Hinweis: '+(err.error||'Beendet')};
   rec.start();
 }
 
 async function pwVaultEncrypt(secretText,pin){
-  const enc=new TextEncoder();
-  const salt=crypto.getRandomValues(new Uint8Array(16));
-  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const enc=new TextEncoder(),salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
   const keyMat=await crypto.subtle.importKey('raw',enc.encode(pin),'PBKDF2',false,['deriveKey']);
   const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:100000,hash:'SHA-256'},keyMat,{name:'AES-GCM',length:256},false,['encrypt']);
   const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,enc.encode(secretText));
@@ -1210,193 +1276,146 @@ async function pwVaultEncrypt(secretText,pin){
   return {salt:b64(salt),iv:b64(iv),data:b64(cipher)};
 }
 async function pwVaultDecrypt(entry,pin){
-  const enc=new TextEncoder(),dec=new TextDecoder();
-  const fromB64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+  const enc=new TextEncoder(),dec=new TextDecoder(),fromB64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
   const keyMat=await crypto.subtle.importKey('raw',enc.encode(pin),'PBKDF2',false,['deriveKey']);
   const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:fromB64(entry.salt),iterations:100000,hash:'SHA-256'},keyMat,{name:'AES-GCM',length:256},false,['decrypt']);
-  const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:fromB64(entry.iv)},key,fromB64(entry.data));
-  return dec.decode(plain);
+  return dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:fromB64(entry.iv)},key,fromB64(entry.data)));
 }
 function pwVaultModal(){
   const vault=profileMeta.vault||[];
-  pwOpen('Reisepass- & Dokumenten-Tresor',`<p>Speichere Ausweisnummern, Versicherungs- oder Buchungscodes lokal per AES-256-Verschlüsselung mit eigener PIN.</p>
-    <div class="pw-fields"><label>Dokumentname<input id="vl-name" placeholder="z. B. Reisepass / Krankenkasse"></label><label>PIN zum Verschlüsseln<input id="vl-pin" type="password" placeholder="Geheime PIN"></label></div>
-    <label>Sensible Daten / Nummer<input id="vl-secret" placeholder="z. B. Pass-Nr. C01X00T47, gültig bis 2031"></label>
+  pwOpen('Reisepass- & Dokumenten-Tresor',`<p>Lokal per AES-256-GCM mit eigener PIN verschlüsselt.</p>
+    <div class="pw-fields"><label>Dokument<input id="vl-name" placeholder="Reisepass"></label><label>PIN<input id="vl-pin" type="password" placeholder="PIN"></label></div>
+    <label>Daten / Nummer<input id="vl-secret" placeholder="Pass-Nr. ..."></label>
     <div style="margin-top:10px"><button type="button" class="pri" id="vl-save">Verschlüsselt speichern</button></div>
-    <h3 style="margin-top:16px">Gespeicherte Dokumente (${vault.length})</h3>
-    <div>${vault.length?vault.map((v,i)=>`<div class="pw-invrow"><span>🔒 <b>${esc(v.name)}</b></span><button type="button" class="pw-chip" data-vl-open="${i}">Entsperren</button><button type="button" class="pw-chip" data-vl-del="${i}">×</button></div>`).join(''):'<p class="pw-muted">Noch keine Dokumente im Tresor.</p>'}</div>`);
+    <div>${vault.map((v,i)=>`<div class="pw-invrow"><span>🔒 <b>${esc(v.name)}</b></span><button type="button" class="pw-chip" data-vl-open="${i}">Entsperren</button><button type="button" class="pw-chip" data-vl-del="${i}">×</button></div>`).join('')||'<p class="pw-muted">Leer.</p>'}</div>`);
   $('#vl-save').onclick=async()=>{
-    const name=$('#vl-name').value.trim(),pin=$('#vl-pin').value,secret=$('#vl-secret').value.trim();
-    if(!name||!pin||!secret)return toast('Bitte Name, PIN und Inhalt ausfüllen.');
-    const encData=await pwVaultEncrypt(secret,pin);
-    profileMeta.vault=[...(profileMeta.vault||[]),{id:uid(),name,...encData}];
-    saveProfileMeta();awardXP(20,'Dokument gesichert');pwVaultModal();toast('Verschlüsselt gespeichert.');
+    const name=$('#vl-name').value.trim(),pin=$('#vl-pin').value,secret=$('#vl-secret').value.trim();if(!name||!pin||!secret)return;
+    const encData=await pwVaultEncrypt(secret,pin);profileMeta.vault=[...(profileMeta.vault||[]),{id:uid(),name,...encData}];saveProfileMeta();awardXP(20,'Tresor');pwVaultModal();
   };
   pwContent.querySelectorAll('[data-vl-open]').forEach(btn=>btn.onclick=async()=>{
-    const item=(profileMeta.vault||[])[Number(btn.dataset.vlOpen)];
-    const pin=prompt(`PIN für „${item.name}“ eingeben:`);if(!pin)return;
-    try{const plain=await pwVaultDecrypt(item,pin);alert(`${item.name}:\n\n${plain}`)}catch{toast('Falsche PIN – Entschlüsselung fehlgeschlagen.')}
+    const item=(profileMeta.vault||[])[Number(btn.dataset.vlOpen)],pin=prompt(`PIN für „${item.name}“:`);if(!pin)return;
+    try{alert(`${item.name}:\n\n${await pwVaultDecrypt(item,pin)}`)}catch{toast('Falsche PIN.')}
   });
-  pwContent.querySelectorAll('[data-vl-del]').forEach(btn=>btn.onclick=()=>{
-    if(!confirm('Eintrag aus dem Tresor löschen?'))return;
-    profileMeta.vault.splice(Number(btn.dataset.vlDel),1);saveProfileMeta();pwVaultModal();
-  });
+  pwContent.querySelectorAll('[data-vl-del]').forEach(btn=>btn.onclick=()=>{profileMeta.vault.splice(Number(btn.dataset.vlDel),1);saveProfileMeta();pwVaultModal()});
 }
 
 function pwReviewModal(){
-  const allItems=lists.flatMap(l=>l.items||[]);
-  const packed=allItems.filter(i=>i.done);
-  const unpacked=allItems.filter(i=>!i.done);
-  const freq={};
-  allItems.forEach(i=>{const k=i.t.trim();freq[k]=(freq[k]||0)+1});
+  const allItems=lists.flatMap(l=>l.items||[]),packed=allItems.filter(i=>i.done),unpacked=allItems.filter(i=>!i.done);
+  const freq={};allItems.forEach(i=>{const k=i.t.trim();freq[k]=(freq[k]||0)+1});
   const topItems=Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0,5);
-  pwOpen('Packwerk-Rückblick',`<p>Auswertung über alle deine ${lists.length} Reisen und Packlisten.</p>
-    <div class="pw-statgrid"><div class="pw-stat"><strong>${packed.length}</strong>Gepackt</div><div class="pw-stat"><strong>${unpacked.length}</strong>Offen / Ungenutzt</div><div class="pw-stat"><strong>${lists.length?Math.round(lists.reduce((s,l)=>s+calcSmartPackScore(l),0)/lists.length):0}</strong>Ø Smart-Pack-Score</div></div>
-    <h3>Häufigste Gegenstände</h3>
-    ${topItems.length?topItems.map(([k,v])=>`<div class="pw-invrow"><span>${esc(k)}</span><b>${v}x</b></div>`).join(''):'<p class="pw-muted">Noch keine Daten.</p>'}`);
+  pwOpen('Packwerk-Rückblick',`<div class="pw-statgrid"><div class="pw-stat"><strong>${packed.length}</strong>Gepackt</div><div class="pw-stat"><strong>${unpacked.length}</strong>Offen</div><div class="pw-stat"><strong>${lists.length?Math.round(lists.reduce((s,l)=>s+calcSmartPackScore(l),0)/lists.length):0}</strong>Ø Score</div></div>
+    <h3>Häufigste Gegenstände</h3>${topItems.map(([k,v])=>`<div class="pw-invrow"><span>${esc(k)}</span><b>${v}x</b></div>`).join('')||'<p class="pw-muted">Keine Daten.</p>'}`);
 }
 
 async function pwGenerator(){
-  pwOpen('KI-Packlisten-Generator',`<p>Beschreibe deine Reise. Die KI erstellt eine Liste und ordnet Einträge den vorhandenen Kategorien zu.</p>
-    <div class="pw-fields"><label>Reiseziel<input id="pw-place" placeholder="z. B. Barcelona"></label><label>Dauer in Tagen<input id="pw-days" type="number" min="1" max="60" value="7"></label><label>Anlass<select id="pw-purpose"><option>Urlaub</option><option>Camping</option><option>Klassenfahrt</option><option>Fußballturnier</option><option>Wanderung</option><option>Städtetrip</option><option>Sonstiges</option></select></label><label>Reisedatum<input id="pw-date" type="date"></label></div>
+  pwOpen('KI-Packlisten-Generator',`<div class="pw-fields"><label>Reiseziel<input id="pw-place" placeholder="z. B. Barcelona"></label><label>Dauer (Tage)<input id="pw-days" type="number" min="1" max="60" value="7"></label><label>Anlass<select id="pw-purpose"><option>Urlaub</option><option>Camping</option><option>Klassenfahrt</option><option>Fußballturnier</option><option>Wanderung</option><option>Städtetrip</option><option>Sonstiges</option></select></label><label>Reisedatum<input id="pw-date" type="date"></label></div>
     <label>Besondere Wünsche<input id="pw-notes" placeholder="z. B. Hotel, Strand, Handgepäck …"></label><div id="pw-weather-result" class="pw-weather" hidden></div><div id="pw-gen-status" class="pw-muted"></div>`,
     'Packliste erstellen',async()=>{
       const place=$('#pw-place').value.trim(),days=Math.max(1,Math.min(60,Number($('#pw-days').value)||7)),purpose=$('#pw-purpose').value,date=$('#pw-date').value,notes=$('#pw-notes').value.trim();
-      const status=$('#pw-gen-status');pwPrimary.disabled=true;status.textContent='Wetter und Packliste werden vorbereitet …';
+      const status=$('#pw-gen-status');pwPrimary.disabled=true;status.textContent='Wird erstellt …';
       try{
-        let weatherText='Keine Wetterdaten verfügbar.';
-        if(place){try{const w=await pwGetWeather(place);weatherText=pwWeatherSummary(w);$('#pw-weather-result').hidden=false;$('#pw-weather-result').textContent=weatherText}catch(err){weatherText='Wetter konnte nicht geladen werden: '+err.message}}
-        const prompt=`Erstelle eine praktische Packliste auf Deutsch.\nReiseziel: ${place||'nicht angegeben'}\nDauer: ${days} Tage\nAnlass: ${purpose}\nReisedatum: ${date||'nicht angegeben'}\nZusatzwünsche: ${notes||'keine'}\nWettervorhersage:\n${weatherText}\nVerfügbare Kategorien (nur exakt diese verwenden): ${JSON.stringify(categories)}\nBerücksichtige Temperatur und Regenwahrscheinlichkeit, passe Kleidung und Ausrüstung daran an. Erfinde keine konkreten Buchungs- oder Reisedaten. Keine doppelten Einträge. Mengen bei Verbrauchsgegenständen sinnvoll angeben. Antworte nur als JSON: {"title":"Listenname","items":[{"text":"Gegenstand mit Menge","category":"exakte Kategorie oder leer"}]}.`;
-        const data=pwJSON(await pwAsk(prompt));if(!Array.isArray(data.items)||!data.items.length)throw new Error('Die KI hat keine Einträge geliefert.');
+        let weatherText='Keine Wetterdaten.';
+        if(place){try{const w=await pwGetWeather(place);weatherText=pwWeatherSummary(w);$('#pw-weather-result').hidden=false;$('#pw-weather-result').textContent=weatherText}catch{}}
+        const data=pwJSON(await pwAsk(`Erstelle eine praktische Packliste auf Deutsch. Ziel: ${place||'offen'}, Dauer: ${days} Tage, Anlass: ${purpose}, Wünsche: ${notes||'keine'}. Wetter:\n${weatherText}\nKategorien: ${JSON.stringify(categories)}. Antworte nur als JSON: {"title":"Listenname","items":[{"text":"Gegenstand mit Menge","category":"exakte Kategorie oder leer"}]}.`));
+        if(!Array.isArray(data.items)||!data.items.length)throw new Error('Keine Einträge geliefert.');
         const title=String(data.title||`${purpose} – ${place||'Packliste'}`).slice(0,80);
         const n={id:uid(),title,trip:{destination:place,days,startDate:date,endDate:''},created:Date.now(),ownerId:user?.uid||'local',shared:false,items:[]};
-        lists.push(n);const result=pwAddToList(data.items,n);cur=n.id;awardXP(30,'KI-Packliste erstellt');pwClose();render();toast(`${result.added} Gegenstände erstellt${result.dupes?`, ${result.dupes} Duplikate ausgelassen`:''}.`);
-      }catch(err){status.textContent='Fehler: '+err.message;toast('KI-Generator: '+err.message)}
-      finally{pwPrimary.disabled=false}
+        lists.push(n);const result=pwAddToList(data.items,n);cur=n.id;awardXP(30,'KI-Packliste erstellt');pwClose();render();toast(`${result.added} Gegenstände erstellt.`);
+      }catch(err){status.textContent='Fehler: '+err.message}finally{pwPrimary.disabled=false}
     });
 }
 async function pwWeather(){
   if(!L())return;
-  pwOpen('Wetter am Reiseziel',`<p>Rufe die aktuelle 7-Tage-Vorhersage ab. Für längere Reisen ist sie eine Orientierung, keine Langzeitprognose.</p><label>Ort<input id="pw-weather-place" value="${esc(L().trip?.destination||'')}" placeholder="Stadt, Land"></label><div id="pw-weather-out" class="pw-result">Noch keine Wetterdaten geladen.</div>`,
-  'Wetter abrufen',async()=>{
-    pwPrimary.disabled=true;try{const w=await pwGetWeather($('#pw-weather-place').value.trim());$('#pw-weather-out').textContent=pwWeatherSummary(w)}catch(err){$('#pw-weather-out').textContent=err.message}finally{pwPrimary.disabled=false}
-  });
+  pwOpen('Wetter am Reiseziel',`<label>Ort<input id="pw-weather-place" value="${esc(L().trip?.destination||'')}" placeholder="Stadt, Land"></label><div id="pw-weather-out" class="pw-result">Bereit.</div>`,
+  'Wetter abrufen',async()=>{pwPrimary.disabled=true;try{const w=await pwGetWeather($('#pw-weather-place').value.trim());$('#pw-weather-out').textContent=pwWeatherSummary(w)}catch(err){$('#pw-weather-out').textContent=err.message}finally{pwPrimary.disabled=false}});
 }
 async function pwCheck(){
   const l=L();if(!l)return;
-  pwOpen('KI-Vollständigkeitsprüfung',`<p>Die KI prüft deine Liste auf typische Lücken. Neue Vorschläge werden erst nach deiner Bestätigung übernommen.</p><div id="pw-check-out" class="pw-result">Bereit zur Prüfung.</div>`,
-  'Liste prüfen',async()=>{
-    pwPrimary.disabled=true;const out=$('#pw-check-out');out.textContent='Die KI prüft …';
+  pwOpen('KI-Vollständigkeitsprüfung',`<div id="pw-check-out" class="pw-result">Bereit.</div>`,'Liste prüfen',async()=>{
+    pwPrimary.disabled=true;const out=$('#pw-check-out');out.textContent='Prüfe …';
     try{
-      const data=pwJSON(await pwAsk(`Prüfe diese Packliste auf wichtige fehlende Gegenstände. Reiseart/Listenname: ${l.title}. Vorhanden: ${JSON.stringify(l.items.map(i=>i.t))}. Verfügbare Kategorien: ${JSON.stringify(categories)}. Schlage nur sinnvolle, nicht bereits vorhandene Dinge vor und erfinde keine persönlichen Bedürfnisse. Antworte nur JSON: {"missing":[{"text":"Gegenstand","category":"exakte Kategorie oder leer","reason":"kurzer Grund"}]}. Maximal 15 Vorschläge.`));
+      const data=pwJSON(await pwAsk(`Prüfe diese Packliste auf Lücken: ${l.title}. Vorhanden: ${JSON.stringify(l.items.map(i=>i.t))}. Kategorien: ${JSON.stringify(categories)}. Antworte nur JSON: {"missing":[{"text":"Gegenstand","category":"exakte Kategorie oder leer","reason":"Grund"}]}.`));
       const arr=(data.missing||[]).filter(x=>!l.items.some(i=>pwNorm(i.t)===pwNorm(x.text)));
-      if(!arr.length){out.textContent='Die KI hat keine offensichtlichen Lücken gefunden.';pwPrimary.hidden=true;return}
-      out.innerHTML=arr.map((x,i)=>`<label class="pw-invrow"><input type="checkbox" class="pw-missing" data-i="${i}" checked><span><b>${esc(x.text)}</b><br><small>${esc(x.reason||'')} · ${esc(pwAllowedCategory(x.category)||'Ohne Kategorie')}</small></span></label>`).join('');
-      pwPrimary.textContent='Ausgewählte übernehmen';pwPrimary.onclick=()=>{
-        const chosen=[...out.querySelectorAll('.pw-missing:checked')].map(c=>arr[Number(c.dataset.i)]);
-        const r=pwAddToList(chosen,l);pwClose();render();toast(`${r.added} Vorschläge übernommen.`);
-      };
-    }catch(err){out.textContent='Prüfung fehlgeschlagen: '+err.message}
-    finally{pwPrimary.disabled=false}
+      if(!arr.length){out.textContent='Keine Lücken gefunden.';pwPrimary.hidden=true;return}
+      out.innerHTML=arr.map((x,i)=>`<label class="pw-invrow"><input type="checkbox" class="pw-missing" data-i="${i}" checked><span><b>${esc(x.text)}</b><br><small>${esc(x.reason||'')}</small></span></label>`).join('');
+      pwPrimary.textContent='Übernehmen';pwPrimary.onclick=()=>{const chosen=[...out.querySelectorAll('.pw-missing:checked')].map(c=>arr[Number(c.dataset.i)]);const r=pwAddToList(chosen,l);pwClose();render();toast(`${r.added} übernommen.`)};
+    }catch(err){out.textContent='Fehler: '+err.message}finally{pwPrimary.disabled=false}
   });
 }
-
 async function pwDuplicates(){
-  const l=L();if(!l)return;
-  if(l.items.length<2)return toast('Für einen Duplikat-Check brauchst du mindestens zwei Einträge.');
-  pwOpen('KI-Duplikatprüfung',`<p>Die KI sucht nach doppelten oder sehr ähnlichen Einträgen. Du entscheidest, welche Einträge entfernt werden.</p><div id="pw-dup-out" class="pw-result">Bereit zur Prüfung.</div>`,
-  'Duplikate suchen',async()=>{
-    pwPrimary.disabled=true;const out=$('#pw-dup-out');out.textContent='Die KI vergleicht die Einträge …';
+  const l=L();if(!l||l.items.length<2)return toast('Mindestens zwei Einträge nötig.');
+  pwOpen('KI-Duplikatprüfung',`<div id="pw-dup-out" class="pw-result">Bereit.</div>`,'Duplikate suchen',async()=>{
+    pwPrimary.disabled=true;const out=$('#pw-dup-out');out.textContent='Suche …';
     try{
-      const data=pwJSON(await pwAsk(`Finde doppelte oder bedeutungsgleiche Einträge in dieser Packliste. Liste: ${JSON.stringify(l.items.map(i=>({id:i.id,text:i.t})))}. Fasse nur wirklich gleiche Dinge zusammen. Gib Paare als IDs aus; behalte jeweils den sinnvolleren oder ausführlicheren Eintrag. Antworte nur JSON: {"duplicates":[{"keepId":"ID","removeId":"ID","reason":"kurzer Grund"}]}.`));
+      const data=pwJSON(await pwAsk(`Finde Duplikate in: ${JSON.stringify(l.items.map(i=>({id:i.id,text:i.t})))}. Antworte nur JSON: {"duplicates":[{"keepId":"ID","removeId":"ID","reason":"Grund"}]}.`));
       const pairs=(data.duplicates||[]).filter(p=>l.items.some(i=>i.id===p.keepId)&&l.items.some(i=>i.id===p.removeId)&&p.keepId!==p.removeId);
-      if(!pairs.length){out.textContent='Keine eindeutigen Duplikate gefunden.';pwPrimary.hidden=true;return}
-      out.innerHTML=pairs.map((p,i)=>{
-        const keep=l.items.find(x=>x.id===p.keepId),remove=l.items.find(x=>x.id===p.removeId);
-        return `<label class="pw-invrow"><input type="checkbox" class="pw-dup-check" data-i="${i}" checked><span><b>${esc(remove?.t||'')}</b> → behalten: ${esc(keep?.t||'')}<br><small>${esc(p.reason||'Ähnliche Einträge')}</small></span></label>`;
-      }).join('');
-      pwPrimary.textContent='Ausgewählte Duplikate entfernen';pwPrimary.onclick=()=>{
-        const chosen=[...out.querySelectorAll('.pw-dup-check:checked')].map(c=>pairs[Number(c.dataset.i)].removeId);
-        l.items=l.items.filter(i=>!chosen.includes(i.id));save(l);pwClose();renderMain();toast(`${chosen.length} Duplikate entfernt.`);
-      };
-    }catch(err){out.textContent='Prüfung fehlgeschlagen: '+err.message}
-    finally{pwPrimary.disabled=false}
+      if(!pairs.length){out.textContent='Keine Duplikate gefunden.';pwPrimary.hidden=true;return}
+      out.innerHTML=pairs.map((p,i)=>{const keep=l.items.find(x=>x.id===p.keepId),remove=l.items.find(x=>x.id===p.removeId);return `<label class="pw-invrow"><input type="checkbox" class="pw-dup-check" data-i="${i}" checked><span><b>${esc(remove?.t||'')}</b> → behalten: ${esc(keep?.t||'')}</span></label>`}).join('');
+      pwPrimary.textContent='Entfernen';pwPrimary.onclick=()=>{const chosen=[...out.querySelectorAll('.pw-dup-check:checked')].map(c=>pairs[Number(c.dataset.i)].removeId);l.items=l.items.filter(i=>!chosen.includes(i.id));save(l);pwClose();renderMain()};
+    }catch(err){out.textContent='Fehler: '+err.message}finally{pwPrimary.disabled=false}
   });
 }
-
 async function pwCategorize(){
   const l=L();if(!l)return;
-  pwOpen('KI-Kategorien',`<p>Die KI ordnet allen noch nicht kategorisierten Gegenständen eine passende vorhandene Kategorie zu. Bestehende manuelle Zuordnungen bleiben erhalten.</p><div id="pw-cat-out" class="pw-result">Bereit.</div>`,
-  'Kategorien zuweisen',async()=>{
+  pwOpen('KI-Kategorien',`<div id="pw-cat-out" class="pw-result">Bereit.</div>`,'Kategorien zuweisen',async()=>{
     pwPrimary.disabled=true;const out=$('#pw-cat-out');
     try{
-      const todo=l.items.filter(i=>!i.c);if(!todo.length){out.textContent='Alle Gegenstände haben bereits eine Kategorie.';pwPrimary.hidden=true;return}
-      const data=pwJSON(await pwAsk(`Ordne diese Gegenstände jeweils einer Kategorie aus der folgenden Liste zu. Nur exakte Kategorienamen verwenden; wenn nichts passt, leeren Text. Kategorien: ${JSON.stringify(categories)}. Gegenstände: ${JSON.stringify(todo.map(i=>({id:i.id,text:i.t})))}. Antworte nur JSON: {"items":[{"id":"ID","category":"exakter Kategoriename oder leer"}]}.`));
+      const todo=l.items.filter(i=>!i.c);if(!todo.length){out.textContent='Alle Einträge sind bereits kategorisiert.';pwPrimary.hidden=true;return}
+      const data=pwJSON(await pwAsk(`Ordne diese Gegenstände Kategorien aus ${JSON.stringify(categories)} zu: ${JSON.stringify(todo.map(i=>({id:i.id,text:i.t})))}. Antworte nur JSON: {"items":[{"id":"ID","category":"exakte Kategorie oder leer"}]}.`));
       let count=0;(data.items||[]).forEach(x=>{const item=todo.find(i=>i.id===x.id),c=pwAllowedCategory(x.category);if(item&&c){item.c=c;count++}});
-      save(l);out.textContent=`${count} Gegenstände wurden kategorisiert.`;pwPrimary.hidden=true;renderMain();
-    }catch(err){out.textContent='Kategorisierung fehlgeschlagen: '+err.message}
-    finally{pwPrimary.disabled=false}
+      save(l);out.textContent=`${count} Gegenstände kategorisiert.`;pwPrimary.hidden=true;renderMain();
+    }catch(err){out.textContent='Fehler: '+err.message}finally{pwPrimary.disabled=false}
   });
 }
 function pwInventory(){
-  const body=`<p>Deine persönliche Sammlung. Gegenstände bleiben hier gespeichert und können in Packlisten übernommen werden.</p><div class="pw-pill-row"><button type="button" class="pw-pill on" data-a="inv-scan-open">Gegenstand fotografieren (Foto-Inventar)</button></div><form id="pw-inv-form" class="pw-fields"><label>Gegenstand<input name="item" required placeholder="z. B. Powerbank"></label><label>Kategorie<select name="category"><option value="">Ohne Kategorie</option>${categories.map(c=>`<option>${esc(c)}</option>`).join('')}</select></label><button class="pri" type="submit">Zum Inventar hinzufügen</button></form><div id="pw-inv-list">${pwInventoryRows()}</div>`;
-  pwOpen('Mein Inventar',body);
-}
-function pwInventoryRows(){
-  if(!inventory.length)return '<p class="pw-muted">Noch keine Gegenstände gespeichert.</p>';
-  return inventory.map((x,i)=>`<div class="pw-invrow"><span>${esc(x.t)} <small class="pw-muted">${esc(x.c||'Ohne Kategorie')}</small></span><button class="pw-chip" data-inv-add="${i}">Übernehmen</button><button class="pw-chip" data-inv-del="${i}">×</button></div>`).join('');
+  pwOpen('Mein Inventar',`<div class="pw-pill-row"><button type="button" class="pw-pill on" data-a="inv-scan-open">Gegenstand fotografieren (Foto-Inventar)</button></div><form id="pw-inv-form" class="pw-fields"><label>Gegenstand<input name="item" required placeholder="z. B. Powerbank"></label><label>Kategorie<select name="category"><option value="">Ohne Kategorie</option>${categories.map(c=>`<option>${esc(c)}</option>`).join('')}</select></label><button class="pri" type="submit">Hinzufügen</button></form><div>${inventory.length?inventory.map((x,i)=>`<div class="pw-invrow"><span>${esc(x.t)} <small class="pw-muted">${esc(x.c||'Ohne Kategorie')}</small></span><button class="pw-chip" data-inv-add="${i}">Übernehmen</button><button class="pw-chip" data-inv-del="${i}">×</button></div>`).join(''):'<p class="pw-muted">Noch leer.</p>'}</div>`);
 }
 document.addEventListener('submit',e=>{
   if(e.target.id!=='pw-inv-form')return;e.preventDefault();
   const f=new FormData(e.target),t=String(f.get('item')||'').trim(),c=pwAllowedCategory(f.get('category'));
-  if(!t)return;if(inventory.some(x=>pwNorm(x.t)===pwNorm(t)))return toast('Der Gegenstand ist schon im Inventar.');
+  if(!t||inventory.some(x=>pwNorm(x.t)===pwNorm(t)))return;
   inventory.push({id:uid(),t,c});pwSaveInventory();pwInventory();
 });
 document.addEventListener('click',e=>{
   const add=e.target.closest('[data-inv-add]'),del=e.target.closest('[data-inv-del]');
-  if(add){const x=inventory[Number(add.dataset.invAdd)],l=L();if(!x||!l)return toast('Öffne zuerst eine Packliste.');const r=pwAddToList([{text:x.t,category:x.c}],l);renderMain();toast(r.added?'Gegenstand übernommen.':'Gegenstand ist bereits auf der Liste.');return}
+  if(add){const x=inventory[Number(add.dataset.invAdd)],l=L();if(!x||!l)return toast('Öffne zuerst eine Packliste.');pwAddToList([{text:x.t,category:x.c}],l);renderMain();toast('Übernommen.');return}
   if(del){inventory.splice(Number(del.dataset.invDel),1);pwSaveInventory();pwInventory();return}
 });
 function pwInventoryAdd(){
   const l=L();if(!l)return;
-  pwOpen('Aus Inventar übernehmen',`<p>Wähle die Gegenstände aus, die du zu „${esc(l.title)}“ hinzufügen möchtest.</p><div id="pw-inv-pick">${inventory.length?inventory.map((x,i)=>`<label class="pw-invrow"><input type="checkbox" class="pw-inv-check" data-i="${i}"><span>${esc(x.t)} <small class="pw-muted">${esc(x.c||'Ohne Kategorie')}</small></span></label>`).join(''):'<p>Dein Inventar ist noch leer. Lege zuerst Gegenstände über „Inventar“ an.</p>'}</div>`,
-  'Auswahl übernehmen',()=>{
-    const chosen=[...$('#pw-inv-pick').querySelectorAll('.pw-inv-check:checked')].map(c=>inventory[Number(c.dataset.i)]);
-    const r=pwAddToList(chosen.map(x=>({text:x.t,category:x.c})),l);pwClose();renderMain();toast(`${r.added} übernommen, ${r.dupes} bereits vorhanden.`);
-  });
+  pwOpen('Aus Inventar übernehmen',`<div id="pw-inv-pick">${inventory.length?inventory.map((x,i)=>`<label class="pw-invrow"><input type="checkbox" class="pw-inv-check" data-i="${i}"><span>${esc(x.t)}</span></label>`).join(''):'<p class="pw-muted">Inventar leer.</p>'}</div>`,
+  'Übernehmen',()=>{const chosen=[...$('#pw-inv-pick').querySelectorAll('.pw-inv-check:checked')].map(c=>inventory[Number(c.dataset.i)]);pwAddToList(chosen.map(x=>({text:x.t,category:x.c})),l);pwClose();renderMain()});
 }
 function pwStats(){
   const all=lists.flatMap(l=>l.items),done=all.filter(i=>i.done).length,counts={};
   all.forEach(i=>counts[i.c||'Ohne Kategorie']=(counts[i.c||'Ohne Kategorie']||0)+1);
   const top=Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,6);
-  pwOpen('Packwerk-Statistiken',`<div class="pw-statgrid"><div class="pw-stat"><strong>${lists.length}</strong>Packlisten</div><div class="pw-stat"><strong>${all.length}</strong>Gegenstände</div><div class="pw-stat"><strong>${done}</strong>Eingepackt</div><div class="pw-stat"><strong>${all.length?Math.round(done/all.length*100):0}%</strong>Fortschritt</div></div><h3>Kategorien</h3>${top.length?top.map(([k,v])=>`<div class="pw-invrow"><span>${esc(k)}</span><b>${v}</b></div>`).join(''):'<p>Noch keine Daten vorhanden.</p>'}<p class="pw-muted">Die Statistik basiert auf den aktuell geladenen Packlisten.</p>`);
+  pwOpen('Packwerk-Statistiken',`<div class="pw-statgrid"><div class="pw-stat"><strong>${lists.length}</strong>Packlisten</div><div class="pw-stat"><strong>${all.length}</strong>Gegenstände</div><div class="pw-stat"><strong>${done}</strong>Eingepackt</div><div class="pw-stat"><strong>${all.length?Math.round(done/all.length*100):0}%</strong>Fortschritt</div></div>${top.map(([k,v])=>`<div class="pw-invrow"><span>${esc(k)}</span><b>${v}</b></div>`).join('')}`);
 }
 function pwCalendar(){
   const l=L();if(!l)return;
-  pwOpen('Mit Kalender verbinden',`<p>Erstelle einen Kalendereintrag für deine Reise. Du kannst ihn anschließend in Apple Kalender, Google Kalender oder Outlook importieren.</p><div class="pw-fields"><label>Reisebeginn<input id="pw-start" type="date" value="${esc(l.trip?.startDate||'')}" required></label><label>Reiseende<input id="pw-end" type="date" value="${esc(l.trip?.endDate||'')}"></label><label>Ort<input id="pw-dest" value="${esc(l.trip?.destination||'')}" placeholder="Reiseziel"></label></div>`,
+  pwOpen('Mit Kalender verbinden',`<div class="pw-fields"><label>Reisebeginn<input id="pw-start" type="date" value="${esc(l.trip?.startDate||'')}"></label><label>Reiseende<input id="pw-end" type="date" value="${esc(l.trip?.endDate||'')}"></label><label>Ort<input id="pw-dest" value="${esc(l.trip?.destination||'')}"></label></div>`,
   'Kalenderdatei erstellen',()=>{
-    const start=$('#pw-start').value,end=$('#pw-end').value||start;if(!start)return toast('Bitte ein Startdatum wählen.');
+    const start=$('#pw-start').value,end=$('#pw-end').value||start;if(!start)return toast('Startdatum wählen.');
     const dt=s=>s.replaceAll('-','');const next=new Date(end+'T12:00:00');next.setDate(next.getDate()+1);const until=next.toISOString().slice(0,10).replaceAll('-','');
-    const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Packwerk//Reiseplanung//DE','BEGIN:VEVENT',`UID:${l.id}@packwerk`,`DTSTAMP:${new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'')}`,`DTSTART;VALUE=DATE:${dt(start)}`,`DTEND;VALUE=DATE:${until}`,`SUMMARY:${l.title.replace(/[\\,;]/g,' ')}`,`LOCATION:${($('#pw-dest').value||'').replace(/[\\,;]/g,' ')}`,`DESCRIPTION:Packliste: ${l.items.length} Gegenstände. Noch offen: ${l.items.filter(i=>!i.done).length}.`,'END:VEVENT','END:VCALENDAR'].join('\r\n');
-    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar;charset=utf-8'}));a.download='Packwerk-Reise.ics';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);pwClose();toast('Kalenderdatei erstellt.');
+    const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Packwerk//DE','BEGIN:VEVENT',`UID:${l.id}@packwerk`,`DTSTAMP:${new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'')}`,`DTSTART;VALUE=DATE:${dt(start)}`,`DTEND;VALUE=DATE:${until}`,`SUMMARY:${l.title.replace(/[\\,;]/g,' ')}`,`LOCATION:${($('#pw-dest').value||'').replace(/[\\,;]/g,' ')}`,'END:VEVENT','END:VCALENDAR'].join('\r\n');
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar;charset=utf-8'}));a.download='Packwerk-Reise.ics';a.click();pwClose();
   });
 }
 function pwQR(){
   const l=L();if(!l)return;
-  if(!fb||!user)return toast('QR-Code-Teilen benötigt ein angemeldetes Cloud-Konto.');
+  if(!fb||!user)return toast('Cloud-Konto benötigt.');
   l.shared=true;save(l);
   const link=`${location.origin}${location.pathname}?u=${encodeURIComponent(user.uid)}&l=${encodeURIComponent(l.id)}`;
   const src='https://api.qrserver.com/v1/create-qr-code/?size=240x240&data='+encodeURIComponent(link);
-  pwOpen('Packliste per QR-Code teilen',`<p>Scanne den Code mit einem anderen Gerät. Die geteilte Liste benötigt eine Anmeldung.</p><div style="text-align:center"><img src="${src}" alt="QR-Code zur Packliste" width="240" height="240" style="max-width:100%;background:white;padding:8px;border-radius:14px"><p class="pw-muted">${esc(link)}</p></div><button class="pw-chip" id="pw-copy-link">Link kopieren</button>`);
-  $('#pw-copy-link').onclick=()=>navigator.clipboard?.writeText(link).then(()=>toast('Link kopiert.')).catch(()=>toast('Kopieren nicht möglich.'));
+  pwOpen('QR-Code teilen',`<div style="text-align:center"><img src="${src}" alt="QR-Code" width="240" height="240" style="background:#fff;padding:8px;border-radius:16px"><p class="pw-muted">${esc(link)}</p></div><button class="pw-chip" id="pw-copy-link">Link kopieren</button>`);
+  $('#pw-copy-link').onclick=()=>navigator.clipboard?.writeText(link).then(()=>toast('Link kopiert.'));
 }
 function pwOfflineStatus(){
-  if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
-    navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('Offline-Serviceworker konnte nicht registriert werden:',err));
-  }
+  if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }
-window.addEventListener('online',()=>{if(fb&&user)setSync('wait');toast('Internetverbindung wieder verfügbar.')});
-window.addEventListener('offline',()=>{if(fb&&user)setSync('off');toast('Offline-Modus: Änderungen werden lokal vorgemerkt.')});
+window.addEventListener('online',()=>{if(fb&&user)setSync('wait');toast('Wieder online.')});
+window.addEventListener('offline',()=>{if(fb&&user)setSync('off');toast('Offline-Modus aktiv.')});
 
 async function boot(){
   loadProfileMeta();
@@ -1404,59 +1423,40 @@ async function boot(){
     try{
       const b='https://www.gstatic.com/firebasejs/12.19.0/';
       const [{initializeApp},A,F,AI,AC]=await Promise.all([import(b+'firebase-app.js'),import(b+'firebase-auth.js'),import(b+'firebase-firestore.js'),import(b+'firebase-ai.js'),import(b+'firebase-app-check.js')]);
-      const app=initializeApp(CFG);let db;
-      let aiModel=null;
-      let aiFallbackModel=null;
-      let aiSetupError='';
+      const app=initializeApp(CFG);let db,aiModel=null,aiFallbackModel=null,aiSetupError='';
       try{
-        if(!APP_CHECK_SITE_KEY || APP_CHECK_SITE_KEY.startsWith('HIER_')){
-          throw new Error('Der reCAPTCHA-Enterprise-Site-Key fehlt noch. Registriere die Web-App in Firebase App Check und trage danach den Site-Key oben in APP_CHECK_SITE_KEY ein.');
-        }
-        AC.initializeAppCheck(app,{
-          provider:new AC.ReCaptchaEnterpriseProvider(APP_CHECK_SITE_KEY),
-          isTokenAutoRefreshEnabled:true
-        });
+        if(!APP_CHECK_SITE_KEY||APP_CHECK_SITE_KEY.startsWith('HIER_'))throw new Error('App Check Site-Key fehlt.');
+        AC.initializeAppCheck(app,{provider:new AC.ReCaptchaEnterpriseProvider(APP_CHECK_SITE_KEY),isTokenAutoRefreshEnabled:true});
         const ai=AI.getAI(app,{backend:new AI.GoogleAIBackend()});
         const generationConfig={responseMimeType:'application/json',temperature:0.1};
         aiModel=AI.getGenerativeModel(ai,{model:'gemini-3.8-flash',generationConfig});
         aiFallbackModel=AI.getGenerativeModel(ai,{model:'gemini-3.5-flash-lite',generationConfig});
-      }catch(aiErr){
-        aiSetupError=String(aiErr?.message||aiErr);
-        console.warn('Firebase AI Logic nicht initialisiert:',aiErr);
-      }
+      }catch(aiErr){aiSetupError=String(aiErr?.message||aiErr)}
       try{db=F.initializeFirestore(app,{experimentalAutoDetectLongPolling:true,localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch{db=F.getFirestore(app)}
       fb={...A,...F,auth:A.getAuth(app),db,aiModel,aiFallbackModel,aiSetupError};
       fb.onAuthStateChanged(fb.auth,async u=>{
         user=u;isAdmin=!!u&&String(u.email||'').toLowerCase()===ADMIN_EMAIL;adminOpen=false;first=1;
         if(u){
           await pwLoadInventory();
-          try{
-            const pSnap=await fb.getDoc(fb.doc(fb.db,'users',u.uid,'meta','profile'));
-            if(pSnap.exists()){profileMeta={...profileMeta,...pSnap.data()};saveProfileMeta()}
-          }catch{}
-        }else{inventory=[];}
-        if(u){try{const pr=fb.doc(fb.db,'profiles',u.uid),ps=await fb.getDoc(pr);if(ps.exists()&&ps.data().blocked){toast('Dieses Konto ist für Packwerk gesperrt.');await fb.signOut(fb.auth);return}await fb.setDoc(pr,{email:u.email||'',displayName:u.displayName||'',lastSeen:Date.now()},{merge:true});}catch(err){toast('Profil konnte nicht aktualisiert werden: '+(err.code||err.message))}}
+          try{const pSnap=await fb.getDoc(fb.doc(fb.db,'users',u.uid,'meta','profile'));if(pSnap.exists()){profileMeta={...profileMeta,...pSnap.data()};saveProfileMeta()}}catch{}
+        }else{inventory=[]}
+        if(u){try{const pr=fb.doc(fb.db,'profiles',u.uid),ps=await fb.getDoc(pr);if(ps.exists()&&ps.data().blocked){await fb.signOut(fb.auth);return}await fb.setDoc(pr,{email:u.email||'',displayName:u.displayName||'',lastSeen:Date.now()},{merge:true})}catch{}}
         try{const [st,cat]=await Promise.all([fb.getDoc(fb.doc(fb.db,'settings','public')),fb.getDoc(fb.doc(fb.db,'settings','categories'))]);if(st.exists())siteSettings={notice:st.data().notice||''};if(cat.exists()&&Array.isArray(cat.data().items))categories=cat.data().items;updateCategoryOptions()}catch{}
         unsub?.();lists=lists.filter(l=>l.ext);
         if(SH&&SHU&&u){
           fb.onSnapshot(fb.doc(fb.db,'users',SHU,'lists',SH),s=>{
-            if(s.metadata.hasPendingWrites)return;
-            if(!s.exists()){toast('Diese geteilte Liste wurde gelöscht oder ist nicht freigegeben.');return}
-            const d=s.data(),mine=d.ownerId===u.uid;
-            lists=lists.filter(x=>x.id!==d.id);
-            lists.push({...d,ext:!mine});
-            cur=d.id;render();
-          },err=>{toast(err.code==='permission-denied'?'Du brauchst ein Konto und eine Freigabe für diese Liste. Bitte melde dich an.':'Geteilte Liste konnte nicht geladen werden: '+(err.code||err.message))});
+            if(s.metadata.hasPendingWrites||!s.exists())return;
+            const d=s.data(),mine=d.ownerId===u.uid;lists=lists.filter(x=>x.id!==d.id);lists.push({...d,ext:!mine});cur=d.id;render();
+          });
         }
         if(u)unsub=fb.onSnapshot(fb.collection(fb.db,'users',u.uid,'lists'),{includeMetadataChanges:true},s=>{
           setSync(s.metadata.hasPendingWrites?'wait':s.metadata.fromCache?(navigator.onLine?'wait':'off'):'ok');
           if(s.metadata.hasPendingWrites||(first?0:!s.docChanges().length))return;first=0;
           lists=[...s.docs.map(d=>d.data()).sort((a,b)=>(a.created||0)-(b.created||0)),...lists.filter(l=>l.ext&&l.ownerId!==u.uid)];render()},
-          err=>{setSync('err');toast(err.code==='permission-denied'?'Keine Berechtigung: Prüfe die Firestore-Regeln (siehe Dateikopf).':'Cloud-Fehler: '+err.code)});
-        migrate(u);
-        render()});
+          err=>{setSync('err')});
+        migrate(u);render()});
       return;
-    }catch(err){fb=null;toast('Cloud nicht erreichbar, Demo-Modus aktiv')}
+    }catch{fb=null}
   }
   lists=JSON.parse(localStorage.getItem('packwerk')||'[]');try{inventory=JSON.parse(localStorage.getItem('packwerk_inventory')||'[]')}catch{inventory=[]}
   if(!lists.length)lists=[{id:uid(),title:'Wochenende am Meer',demo:true,ownerId:'local',shared:false,
@@ -1465,18 +1465,18 @@ async function boot(){
 }
 (()=>{
   const tag=$('#tag'),hang=tag.parentNode,land=$('#land'),r1=$('#r1'),r2=$('#r2'),nail=$('#nail');
-  const R=130,A0=5*Math.PI/180,S0=-26*Math.PI/180;
+  const R=130,A0=4*Math.PI/180,S0=-22*Math.PI/180;
   let th=S0,v=0,t0=0,tt=0,d=0,dv=0,was=true;
   function frame(t){
     requestAnimationFrame(frame);
     if(land.hidden){was=true;return}
     if(was){was=false;th=S0;v=0;tt=0;d=0;dv=0;t0=t}
     const dt=Math.min((t-t0)/1000||.016,.033);t0=t;tt+=dt;
-    const eq=A0+Math.sin(tt*.9)*.028*Math.min(1,tt/6);
+    const eq=A0+Math.sin(tt*.9)*.024*Math.min(1,tt/6);
     v+=(-7.8*(th-eq)-.52*v)*dt;th+=v*dt;
     tag.style.transform=`rotate(${th}rad)`;
     const ax=hang.offsetWidth/2,ay=-100,hx=ax-R*Math.sin(th),hy=ay+R*Math.cos(th);
-    const target=Math.max(-46,Math.min(46,-30*v+5));
+    const target=Math.max(-42,Math.min(42,-28*v+4));
     dv+=((target-d)*90-dv*7)*dt;d+=dv*dt;
     const dx=hx-ax,dy=hy-ay,len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len;
     const q=`M${ax} ${ay}Q${(ax+hx)/2+nx*d} ${(ay+hy)/2+ny*d} ${hx} ${hy}`;
