@@ -1,4 +1,4 @@
-const CACHE='packwerk-shell-v9-immersive';
+const CACHE='packwerk-shell-v10-cinematic-scroll';
 const CORE=[
   './',
   './index.html',
