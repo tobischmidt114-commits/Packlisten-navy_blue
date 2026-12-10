@@ -1,13 +1,17 @@
-PACKWERK — DARK AESTHETIC EDITION
+PACKWERK — IMMERSIVE EDITION
 
-Dateien
-- index.html: überarbeitete Website mit Dark Editorial / Forest-Green Design
-- sw.js: Service Worker mit neuem Cache-Namen, damit die neue Version geladen wird
+Enthaltene Dateien
+- index.html: neues, filmisches Startdesign mit animierter Partikel-/3D-Szene und überarbeiteter Gestaltung der übrigen Ansichten.
+- sw.js: aktualisierte Service-Worker-Version, damit Browser die neue Oberfläche laden.
 
 Installation
-1. Ersetze index.html in deinem GitHub-Pages-Repository durch diese index.html.
-2. Lege sw.js im selben Stammverzeichnis ab (oder ersetze die vorhandene sw.js).
-3. Committe und pushe beide Dateien.
-4. Öffne die Website danach neu. Falls noch das alte Design erscheint, lade die Seite einmal vollständig neu oder schließe den alten Tab.
+1. Sichere deine bisherige Website-Datei.
+2. Ersetze index.html und sw.js im Stammverzeichnis deines GitHub-Pages-Repositories durch diese beiden Dateien.
+3. Beide Dateien committen und veröffentlichen.
+4. Website neu öffnen. Falls noch die alte Version erscheint, den alten Tab schließen und die Seite erneut laden.
 
-Die Firebase-Konfiguration, Login-Logik, Listenverwaltung, KI-Aktionen, Inventar-, Reise-, Scan- und Admin-Funktionen wurden inhaltlich beibehalten. Das Redesign verändert vor allem CSS, Farben, Typografie, Oberflächen, Abstände und Animationen.
+Wichtig
+- Die bestehende Firebase-Konfiguration und die vorhandene App-Logik wurden im HTML beibehalten.
+- Das neue 3D-inspirierte Motiv wird direkt im Canvas gezeichnet; es wird keine zusätzliche 3D-Bibliothek benötigt.
+- Die Animation berücksichtigt „Bewegung reduzieren“ des Geräts.
+- Die Live-Verbindung zu Firebase, Google-Login, KI-Modelle und Firestore müssen weiterhin in der eigenen Firebase-Umgebung getestet werden.

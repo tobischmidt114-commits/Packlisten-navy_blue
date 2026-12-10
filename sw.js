@@ -1,4 +1,4 @@
-const CACHE='packwerk-shell-v8-aesthetic';
+const CACHE='packwerk-shell-v9-immersive';
 const CORE=[
   './',
   './index.html',

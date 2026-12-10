@@ -323,6 +323,211 @@ main li em.t1{background:rgba(116,155,122,.13);color:#c0d8c3}main li em.bag-tag{
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 @media print{#bar,.carousel-bar,.stage-peek,.back,.tools,#add,.rm,.bar,.chip,.meta button,#toast{display:none}body,main{background:#fff!important;color:#111!important;padding:0}.stage{background:#fff!important;box-shadow:none;border:0;padding:0}.title{font-size:32px;color:#111}main li{break-inside:avoid;background:#fff;color:#111;border:1px solid #ddd;box-shadow:none}}
 
+
+/* ===== PACKWERK / IMMERSIVE EDITORIAL REDESIGN ===== */
+:root{
+  --bg:#050706;--stage:#0a0e0b;--stage-alt:#101711;
+  --surface:rgba(12,17,13,.82);--surface-solid:#0c110d;
+  --glass-border:rgba(175,204,178,.13);
+  --glass-shadow:0 28px 80px rgba(0,0,0,.48);
+  --ink:#f0f3ef;--ink-soft:#b1bbb2;--mute:#768078;--line:rgba(197,215,198,.13);
+  --sun:#78947c;--sun-hover:#a7bba9;--sun-soft:rgba(120,148,124,.13);--sun-glow:rgba(120,148,124,.25);
+  --done:#758477;--pad:max(20px,calc((100vw - 1420px)/2));
+}
+html,body{background:#050706;color:var(--ink)}
+body{
+  background-image:radial-gradient(ellipse at 82% 18%,rgba(35,67,43,.13),transparent 34%),radial-gradient(ellipse at 12% 72%,rgba(25,49,32,.12),transparent 35%);
+  background-attachment:fixed;
+}
+body::before{inset:-10%;background:radial-gradient(ellipse at 78% 28%,rgba(57,98,63,.15),transparent 37%),radial-gradient(ellipse at 12% 86%,rgba(30,67,41,.12),transparent 38%);filter:blur(75px);animation:ambientDrift 32s ease-in-out infinite alternate}
+body::after{opacity:.09}
+/* Navigation: slim studio-like frame, not a dashboard toolbar */
+#bar{padding:calc(18px + env(safe-area-inset-top)) var(--pad) 8px;background:linear-gradient(180deg,rgba(5,7,6,.94),rgba(5,7,6,.56) 72%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:0}
+.bar-inner{max-width:1600px;min-height:54px;padding:5px 8px 5px 15px;border-radius:999px;background:rgba(12,16,13,.74);border:1px solid rgba(202,220,204,.12);box-shadow:0 15px 48px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.035);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
+.logo{font-size:15px;letter-spacing:-.07em}
+.logo .app-icon{width:32px;height:32px;border-radius:50%;background:#a2b9a5;box-shadow:0 0 26px rgba(121,160,127,.23);color:#071009}
+.logo .app-icon svg{filter:brightness(.28) saturate(.55)}
+.top-nav{background:transparent;border:0;border-radius:0;padding:0;gap:2px}
+.top-nav button{position:relative;padding:9px 13px;border-radius:999px;color:#8e9990;font-size:10px;letter-spacing:.025em}
+.top-nav button:hover{background:rgba(255,255,255,.045);color:#f3f5f2}
+.top-nav button.on{background:rgba(137,169,141,.13);color:#e2ece3;box-shadow:none}
+.top-nav button.on::after{content:"";position:absolute;left:50%;bottom:4px;width:13px;height:2px;transform:translateX(-50%);border-radius:8px;background:#a5c1a8;box-shadow:0 0 12px rgba(164,198,168,.8)}
+.who{font-size:10px;color:#9da99f}
+.out,.admin-nav{border-radius:999px;padding:8px 13px;font-size:10px;background:rgba(255,255,255,.045);border-color:rgba(255,255,255,.1)}
+.admin-nav{background:#9fb6a2;color:#071009}
+main{max-width:1720px;padding:calc(112px + env(safe-area-inset-top)) var(--pad) 60px}
+/* Keep secondary views structured but flatter and more editorial */
+.stage{background:linear-gradient(140deg,rgba(14,20,15,.78),rgba(7,10,8,.93));border:1px solid rgba(190,213,193,.12);border-radius:20px;box-shadow:0 26px 70px rgba(0,0,0,.3);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+.stage::before{opacity:.45}.stage::after{opacity:.55}
+.sheet{max-width:1320px}
+.card,.pw-box,.admin-panel{background:linear-gradient(145deg,rgba(15,21,16,.91),rgba(8,12,9,.96));border:1px solid rgba(190,213,193,.11);border-radius:14px;box-shadow:0 16px 42px rgba(0,0,0,.28)}
+.card:nth-child(n){background:linear-gradient(145deg,rgba(15,21,16,.91),rgba(8,12,9,.96))}
+.card:hover{transform:translateY(-3px);border-color:rgba(160,194,164,.28);box-shadow:0 21px 48px rgba(0,0,0,.38)}
+.pw-box{backdrop-filter:none;-webkit-backdrop-filter:none}
+.pw-box:hover{transform:translateY(-2px);box-shadow:0 22px 48px rgba(0,0,0,.36)}
+.admin-panel{backdrop-filter:blur(18px)}
+main li{background:rgba(13,19,14,.86);border:1px solid rgba(180,204,182,.1);box-shadow:none}
+main li:hover{background:rgba(19,28,20,.94);border-color:rgba(155,191,160,.24)}
+#add{background:rgba(9,14,10,.88);border-color:rgba(180,204,182,.13);box-shadow:0 16px 45px rgba(0,0,0,.26)}
+.pri,.act button.pri,.pw-actions .pri{background:#a5bba7;color:#09100a;box-shadow:none}
+.pri:hover,.act button.pri:hover,.pw-actions .pri:hover{background:#c1d1c2;color:#071009}
+.g{background:#a5bba7;color:#071009;box-shadow:none}
+.g:hover{background:#c1d1c2}
+/* Immersive homepage */
+.immersive-home{width:100%;position:relative;isolation:isolate}
+.immersive-topline{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:4px 2px 15px;border-bottom:1px solid rgba(197,215,198,.12);color:#718078;font-size:9px;font-weight:650;letter-spacing:.19em;text-transform:uppercase}
+.immersive-topline .live{display:inline-flex;align-items:center;gap:9px;color:#9ba99e;letter-spacing:.13em}
+.immersive-topline .live i{display:block;width:6px;height:6px;border-radius:50%;background:#a4c4a8;box-shadow:0 0 12px rgba(164,196,168,.85);animation:livePulse 2.2s ease-in-out infinite}
+@keyframes livePulse{50%{opacity:.35;box-shadow:0 0 2px rgba(164,196,168,.3)}}
+.immersive-hero-grid{position:relative;display:grid;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);align-items:center;gap:1.5vw;min-height:clamp(570px,calc(100svh - 190px),790px);padding:20px 0 28px;border-bottom:1px solid rgba(197,215,198,.13);overflow:visible}
+.immersive-copy{position:relative;z-index:3;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:clamp(28px,4.2vw,70px) 0}
+.immersive-kicker{display:flex;align-items:center;gap:11px;margin:0 0 27px;color:#98a69a;font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase}
+.immersive-kicker::before{content:"";height:1px;width:31px;background:#91ad95;box-shadow:0 0 12px rgba(142,178,147,.45)}
+.immersive-title{max-width:8.5ch;margin:0;color:#edf1ed;font-size:clamp(68px,8.2vw,142px);font-weight:550;line-height:.83;letter-spacing:-.095em}
+.immersive-title span{display:block;white-space:nowrap}
+.immersive-title em{display:block;margin-top:.08em;color:#a6bba8;font-family:var(--font-editorial);font-size:1.04em;font-weight:400;font-style:italic;letter-spacing:-.075em}
+.immersive-copy .intro{max-width:39ch;margin:31px 0 27px;color:#9aa69c;font-size:clamp(12px,1vw,14px);line-height:1.85}
+.immersive-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.immersive-primary{display:inline-flex;align-items:center;gap:22px;padding:14px 18px;background:#a3b9a5;color:#071009;border:1px solid rgba(224,238,226,.5);border-radius:3px;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;transition:transform .28s,background .28s,box-shadow .28s}
+.immersive-primary:hover{transform:translateY(-3px);background:#c3d2c4;box-shadow:0 12px 35px rgba(118,159,125,.18)}
+.immersive-primary .arrow{font-size:17px;font-weight:400;line-height:.6}
+.immersive-secondary{display:inline-flex;align-items:center;gap:9px;padding:13px 15px;color:#c1cbc2;border:1px solid rgba(194,214,197,.17);border-radius:3px;font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;transition:background .25s,border-color .25s}
+.immersive-secondary:hover{background:rgba(255,255,255,.05);border-color:rgba(175,206,180,.38)}
+.immersive-secondary .tiny-arrow{font-size:14px;color:#9bb39e}
+.immersive-copy-note{display:flex;align-items:center;gap:12px;margin-top:45px;color:#69756d;font-size:9px;font-weight:650;letter-spacing:.13em;text-transform:uppercase}
+.immersive-copy-note span{width:28px;height:1px;background:rgba(167,193,170,.35)}
+/* The 3D-inspired object is drawn in canvas; the overlays are deliberately sparse. */
+.scene-shell{position:relative;align-self:stretch;min-height:540px;overflow:hidden;isolation:isolate;perspective:1100px}
+.scene-shell::before{content:"";position:absolute;inset:8% 2% 5%;border-radius:50%;background:radial-gradient(ellipse,rgba(51,94,58,.21),rgba(15,34,20,.1) 34%,transparent 68%);filter:blur(33px);z-index:0}
+.scene-shell::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#050706 0%,transparent 23%,transparent 75%,#050706 100%),linear-gradient(0deg,#050706 0%,transparent 16%,transparent 84%,#050706 100%);pointer-events:none;z-index:2;opacity:.62}
+#pw-scene{position:absolute;inset:0;width:100%;height:100%;z-index:1;display:block}
+.scene-reticle{position:absolute;z-index:3;left:50%;top:50%;width:min(72%,510px);aspect-ratio:1;transform:translate(-50%,-50%);border:1px solid rgba(156,187,160,.08);border-radius:50%;box-shadow:0 0 0 32px rgba(151,184,155,.018),0 0 0 76px rgba(151,184,155,.014),0 0 0 126px rgba(151,184,155,.009);pointer-events:none}
+.scene-reticle::before,.scene-reticle::after{content:"";position:absolute;background:rgba(154,188,159,.16)}
+.scene-reticle::before{width:1px;height:150%;left:50%;top:-25%}.scene-reticle::after{height:1px;width:150%;top:50%;left:-25%}
+.scene-stamp{position:absolute;z-index:4;top:8%;right:3%;display:flex;flex-direction:column;align-items:flex-end;gap:4px;color:#7f9082;font-size:8px;font-weight:700;letter-spacing:.17em;text-transform:uppercase}
+.scene-stamp strong{color:#bdcbbf;font-size:10px;font-weight:600;letter-spacing:.12em}
+.scene-label{position:absolute;z-index:4;left:8%;bottom:9%;display:flex;align-items:center;gap:12px;color:#9eafa0;font-size:8px;font-weight:700;letter-spacing:.18em;text-transform:uppercase}
+.scene-label i{width:28px;height:1px;background:#8ba790;box-shadow:0 0 10px rgba(139,167,144,.55)}
+.scene-float{position:absolute;z-index:5;min-width:145px;padding:13px 15px;background:rgba(8,13,9,.68);border:1px solid rgba(173,203,177,.17);box-shadow:0 16px 36px rgba(0,0,0,.3);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);animation:floatPanel 7s ease-in-out infinite}
+.scene-float small{display:block;margin-bottom:7px;color:#7f8e82;font-size:7px;font-weight:750;letter-spacing:.16em;text-transform:uppercase}
+.scene-float strong{display:block;color:#e3ebe4;font-size:18px;font-weight:550;letter-spacing:-.06em;line-height:1.1}
+.scene-float span{display:block;margin-top:5px;color:#89968b;font-size:8px}
+.scene-float.a{top:22%;left:1%;animation-delay:-2.1s}
+.scene-float.b{right:1%;bottom:22%;animation-delay:-4.3s}
+@keyframes floatPanel{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-9px,0)}}
+.immersive-foot{display:grid;grid-template-columns:1.1fr repeat(3,minmax(0,1fr));gap:0;border-bottom:1px solid rgba(197,215,198,.13)}
+.foot-message,.foot-metric{padding:21px 20px 22px 0;display:flex;flex-direction:column;justify-content:center;min-height:91px}
+.foot-message{color:#7d8980;font-size:9px;font-weight:650;letter-spacing:.13em;text-transform:uppercase}
+.foot-metric{border-left:1px solid rgba(197,215,198,.11);padding-left:22px}
+.foot-metric strong{color:#e4ebe4;font-size:25px;font-weight:500;letter-spacing:-.075em;line-height:1.1}
+.foot-metric small{margin-top:5px;color:#748078;font-size:8px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.home-workbench{padding:clamp(58px,8vw,112px) 0 50px}
+.workbench-head{display:flex;justify-content:space-between;align-items:flex-end;gap:25px;margin-bottom:30px}
+.workbench-eyebrow{display:block;margin-bottom:12px;color:#829187;font-size:9px;font-weight:750;letter-spacing:.19em;text-transform:uppercase}
+.workbench-title{margin:0;color:#e8eee8;font-size:clamp(32px,4vw,55px);font-weight:500;letter-spacing:-.075em;line-height:.98}
+.workbench-title em{color:#9caf9f;font-family:var(--font-editorial);font-weight:400}
+.workbench-link{display:inline-flex;align-items:center;gap:13px;padding:11px 0;color:#b1c0b3;border-bottom:1px solid rgba(171,201,175,.35);font-size:9px;font-weight:750;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
+.workbench-link:hover{color:#e5eee6;border-color:#a7c0aa}
+.workbench-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:18px}
+.next-trip-panel{position:relative;min-height:235px;overflow:hidden;padding:28px 30px;background:linear-gradient(115deg,rgba(19,29,21,.94),rgba(8,12,9,.94));border:1px solid rgba(183,208,186,.14);display:flex;flex-direction:column;justify-content:space-between}
+.next-trip-panel::after{content:"";position:absolute;right:-60px;bottom:-130px;width:320px;height:320px;border:1px solid rgba(166,198,170,.13);border-radius:50%;box-shadow:0 0 0 28px rgba(166,198,170,.018),0 0 0 65px rgba(166,198,170,.014),0 0 60px rgba(91,140,99,.13);pointer-events:none}
+.panel-micro{position:relative;z-index:1;color:#839187;font-size:8px;font-weight:750;letter-spacing:.17em;text-transform:uppercase}
+.next-trip-name{position:relative;z-index:1;max-width:14ch;margin:13px 0 8px;color:#eaf0e9;font-size:clamp(27px,3vw,42px);font-weight:500;letter-spacing:-.07em;line-height:1}
+.next-trip-meta{position:relative;z-index:1;color:#8e9b90;font-size:10px}
+.trip-panel-bottom{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:24px}
+.trip-panel-bottom button{color:#b4c9b7;font-size:9px;font-weight:750;letter-spacing:.1em;text-transform:uppercase}
+.trip-panel-bottom button:hover{color:#f1f5f1}
+.trip-score{display:flex;align-items:baseline;gap:7px;color:#a9c1ac}.trip-score strong{font-size:27px;font-weight:500;letter-spacing:-.07em}.trip-score span{color:#7a8a7e;font-size:8px;letter-spacing:.1em}
+.quick-command-list{display:flex;flex-direction:column;border-top:1px solid rgba(188,211,191,.13)}
+.quick-command{display:grid;grid-template-columns:42px minmax(0,1fr) 24px;align-items:center;gap:12px;min-height:75px;border-bottom:1px solid rgba(188,211,191,.13);text-align:left;transition:padding .25s,color .25s,background .25s}
+.quick-command:hover{padding:0 10px;background:rgba(153,187,158,.045)}
+.quick-command .num{color:#68776c;font-family:var(--font-editorial);font-size:19px;font-style:italic}
+.quick-command strong{display:block;color:#dce6dd;font-size:12px;font-weight:600;letter-spacing:-.02em}
+.quick-command small{display:block;margin-top:3px;color:#758278;font-size:8px;letter-spacing:.08em}
+.quick-command .symbol{color:#9db5a0;font-size:17px;text-align:right}
+.home-list-section{margin-top:clamp(60px,8vw,105px)}
+.home-list-head{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin-bottom:18px}
+.home-list-head h3{margin:0;color:#e5ece5;font-size:clamp(24px,3vw,37px);font-weight:500;letter-spacing:-.07em}
+.home-list-head small{color:#7f8c82;font-size:8px;font-weight:750;letter-spacing:.16em;text-transform:uppercase}
+.home-list-feed{border-top:1px solid rgba(190,213,193,.16)}
+.home-list-row{width:100%;display:grid;grid-template-columns:52px minmax(0,1fr) minmax(90px,180px) 30px;align-items:center;gap:18px;text-align:left;padding:19px 8px;border-bottom:1px solid rgba(190,213,193,.12);transition:background .25s,padding .25s}
+.home-list-row:hover{padding-left:16px;padding-right:2px;background:rgba(159,190,163,.045)}
+.home-list-row .row-index{color:#718075;font-family:var(--font-editorial);font-size:21px;font-style:italic}
+.home-list-row .row-title{display:block;color:#e0e8e1;font-size:14px;font-weight:600;letter-spacing:-.035em;overflow-wrap:anywhere}
+.home-list-row .row-sub{display:block;margin-top:5px;color:#77847b;font-size:8px;font-weight:650;letter-spacing:.1em;text-transform:uppercase}
+.home-list-row .row-progress{height:2px;background:rgba(255,255,255,.1);overflow:hidden}
+.home-list-row .row-progress i{display:block;height:100%;background:#a6bea9;box-shadow:0 0 10px rgba(164,196,168,.45)}
+.home-list-row .row-arrow{color:#95aa98;font-size:17px;text-align:right}
+.home-empty{padding:28px 12px;color:#7e8d82;border-bottom:1px solid rgba(190,213,193,.12);font-size:11px}
+.home-new-row{color:#a7b9aa}
+/* Login is also pulled into the same art direction */
+#land{background:radial-gradient(ellipse at 82% 46%,rgba(47,83,53,.17),transparent 35%),#050706}
+.land-card{background:rgba(9,14,10,.78);border:1px solid rgba(183,208,186,.14);border-radius:8px;box-shadow:0 35px 100px rgba(0,0,0,.52)}
+#land .hang{filter:drop-shadow(0 35px 55px rgba(0,0,0,.48))}
+#land .tag{background:linear-gradient(145deg,#17221a,#090e0a);border-radius:8px}
+/* Responsive scene and mobile navigation */
+@media(max-width:1050px){.immersive-hero-grid{grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr)}.immersive-title{font-size:clamp(62px,8vw,108px)}.scene-shell{min-height:500px}}
+@media(max-width:860px){
+  #bar{padding:calc(9px + env(safe-area-inset-top)) 12px 7px}
+  .bar-inner{border-radius:17px;padding:7px 9px;min-height:0}
+  .top-nav{order:3;width:100%;justify-content:flex-start;overflow-x:auto}
+  .top-nav button{flex:1 0 auto;padding:8px 11px}
+  .top-nav button.on::after{bottom:2px}
+  main{padding-top:calc(122px + env(safe-area-inset-top));padding-left:16px;padding-right:16px}
+  .immersive-hero-grid{grid-template-columns:1fr;gap:0;min-height:0;padding:32px 0 0}
+  .immersive-copy{padding:30px 0 10px}
+  .immersive-title{font-size:clamp(66px,13.4vw,108px);max-width:8ch}
+  .immersive-copy .intro{max-width:43ch;margin:22px 0 22px}
+  .immersive-copy-note{margin-top:26px}
+  .scene-shell{min-height:clamp(360px,75vw,590px);margin-top:-8px}
+  .scene-float.a{left:2%;top:15%}.scene-float.b{right:2%;bottom:16%}
+  .immersive-foot{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .foot-message{grid-column:1/-1;min-height:58px;padding:18px 0 8px}
+  .foot-metric{min-height:78px;padding:15px 8px 17px 14px}.foot-metric:first-of-type{border-left:0;padding-left:0}
+  .workbench-grid{grid-template-columns:1fr}
+  .next-trip-panel{min-height:205px}
+}
+@media(max-width:600px){
+  body{padding-bottom:24px}
+  main{padding-top:calc(127px + env(safe-area-inset-top));padding-bottom:80px}
+  .immersive-topline{font-size:7px;letter-spacing:.13em;padding-bottom:12px}
+  .immersive-topline .live{font-size:7px}
+  .immersive-hero-grid{padding-top:15px}
+  .immersive-copy{padding:27px 0 0}
+  .immersive-kicker{margin-bottom:20px;font-size:8px}
+  .immersive-title{font-size:clamp(60px,15vw,86px)}
+  .immersive-copy .intro{font-size:11px;line-height:1.8;margin:19px 0}
+  .immersive-primary{padding:13px 14px;gap:15px;font-size:8px}
+  .immersive-secondary{padding:12px 11px;font-size:8px}
+  .immersive-copy-note{margin-top:24px;font-size:7px}
+  .scene-shell{min-height:clamp(315px,91vw,430px);margin-top:-2px;margin-left:-13px;margin-right:-13px}
+  .scene-reticle{width:78%}
+  .scene-stamp{top:8%;right:5%;font-size:6px}
+  .scene-stamp strong{font-size:8px}
+  .scene-label{left:7%;bottom:8%;font-size:6px}
+  .scene-float{min-width:112px;padding:9px 10px}.scene-float small{font-size:6px}.scene-float strong{font-size:15px}.scene-float span{font-size:7px}
+  .scene-float.a{top:17%;left:4%}.scene-float.b{right:4%;bottom:15%}
+  .immersive-foot{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .foot-message{font-size:7px;min-height:50px}
+  .foot-metric{padding-left:10px;min-height:68px}.foot-metric strong{font-size:21px}.foot-metric small{font-size:6px;letter-spacing:.1em}
+  .home-workbench{padding-top:58px}
+  .workbench-head{align-items:flex-start;flex-direction:column;gap:16px;margin-bottom:22px}
+  .workbench-title{font-size:34px}
+  .workbench-grid{gap:14px}
+  .next-trip-panel{padding:22px 20px;min-height:205px}
+  .next-trip-name{font-size:32px}
+  .quick-command{min-height:68px;grid-template-columns:32px minmax(0,1fr) 20px}
+  .home-list-section{margin-top:62px}
+  .home-list-head h3{font-size:26px}
+  .home-list-row{grid-template-columns:30px minmax(0,1fr) 54px 18px;gap:10px;padding:15px 2px}
+  .home-list-row .row-index{font-size:18px}.home-list-row .row-title{font-size:12px}.home-list-row .row-sub{font-size:7px}.home-list-row .row-arrow{font-size:15px}
+  .stage{padding:20px 17px;border-radius:15px}.stage-head{margin-bottom:22px}
+  .grid{grid-template-columns:1fr}.card{min-height:145px;border-radius:12px;padding:45px 16px 17px}.card h3{font-size:17px}
+  .pw-box{border-radius:12px;padding:18px}
+  .pw-dialog,.scan-dialog{border-radius:14px}
+}
+@media(prefers-reduced-motion:reduce){.scene-float{animation:none}.immersive-topline .live i{animation:none}}
+
 </style></head>
 <body>
 <section id="land" hidden>
@@ -388,6 +593,7 @@ let adminOpen=false;
 let navTab='home';
 let heroSlide=0;
 let slideAnimClass='card-slide-next';
+let pwSceneStop=null;
 let bagFilter='all';
 let flightMode=false;
 let lists=[],cur=null,user=null,fb=null,sort='manual',drag=0,unsub=null,prev={},sync='ok',pend=0,first=1,isAdmin=false,adminTab='overview',adminData={users:[],lists:[],activity:[]},categories=['Kleidung','Hygiene','Technik','Dokumente','Sonstiges'],siteSettings={notice:''},inventory=[];
@@ -570,97 +776,199 @@ function listsGridHtml(showHeader=true){
   <button class="card add" data-a="new">+ Neue Packliste anlegen</button></div>`;
 }
 
+function initPackwerkScene(){
+  const canvas=$('#pw-scene');
+  if(!canvas)return;
+  if(pwSceneStop){pwSceneStop();pwSceneStop=null}
+  const ctx=canvas.getContext('2d',{alpha:true});
+  if(!ctx)return;
+  const TAU=Math.PI*2;
+  const prefersReduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let width=0,height=0,dpr=1,raf=0,observer=null,px=0,py=0,elapsed=0,last=0;
+  const random=(a,b)=>a+Math.random()*(b-a);
+  const stars=Array.from({length:260},()=>({x:Math.random(),y:Math.random(),r:random(.35,1.35),a:random(.12,.6),p:random(0,TAU)}));
+  const dust=Array.from({length:920},()=>{
+    const u=Math.random()*TAU,v=Math.random()*TAU;
+    const R=random(116,166),tube=random(38,67);
+    return {u,v,R,tube,phase:random(0,TAU),size:random(.45,1.8),alpha:random(.12,.68)};
+  });
+  function resize(){
+    const rect=canvas.getBoundingClientRect();
+    width=Math.max(1,rect.width);height=Math.max(1,rect.height);
+    dpr=Math.min(window.devicePixelRatio||1,1.6);
+    canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  function rotateProject(x,y,z,ry,rx,cx,cy,scaleBase){
+    const cr=Math.cos(ry),sr=Math.sin(ry),cxr=Math.cos(rx),sxr=Math.sin(rx);
+    const xr=x*cr-z*sr,zr=x*sr+z*cr;
+    const yr=y*cxr-zr*sxr,z2=y*sxr+zr*cxr;
+    const perspective=scaleBase/(scaleBase+z2+260);
+    return {x:cx+xr*perspective,y:cy+yr*perspective,z:z2,scale:perspective};
+  }
+  function pathLoop(rx,ry,tilt,phase,ryRot,rxRot,cx,cy,base,alpha,widthLine){
+    ctx.beginPath();
+    const pts=[];
+    for(let i=0;i<=220;i++){
+      const a=i/220*TAU;
+      const x=Math.cos(a)*rx;
+      const y=Math.sin(a)*ry;
+      const z=Math.sin(a+phase)*tilt;
+      pts.push(rotateProject(x,y,z,ryRot,rxRot,cx,cy,base));
+    }
+    for(let i=0;i<pts.length;i++){
+      const p=pts[i];if(i===0)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y);
+    }
+    ctx.closePath();ctx.strokeStyle=`rgba(136,174,142,${alpha})`;ctx.lineWidth=widthLine;ctx.stroke();
+  }
+  function draw(now){
+    if(!canvas.isConnected){pwSceneStop?.();return}
+    if(!width||!height)resize();
+    const dt=Math.min(.04,(now-last)/1000||.016);last=now;elapsed+=dt;
+    ctx.clearRect(0,0,width,height);
+    const cx=width*.51,cy=height*.5;
+    const base=Math.min(width,height)*1.5;
+    const ryRot=elapsed*.13+px*.22,rxRot=-.28+py*.18+Math.sin(elapsed*.18)*.035;
+    const glow=ctx.createRadialGradient(cx,cy,4,cx,cy,Math.min(width,height)*.52);
+    glow.addColorStop(0,'rgba(63,103,68,.22)');glow.addColorStop(.42,'rgba(29,63,36,.12)');glow.addColorStop(1,'rgba(5,7,6,0)');
+    ctx.fillStyle=glow;ctx.fillRect(0,0,width,height);
+    // Quiet star field, with tiny changes in brightness.
+    for(const s of stars){
+      const tw=.55+.45*Math.sin(elapsed*.75+s.p);
+      ctx.beginPath();ctx.arc(s.x*width,s.y*height,s.r,0,TAU);
+      ctx.fillStyle=`rgba(195,216,198,${s.a*tw})`;ctx.fill();
+    }
+    // Fine orbit rings behind the object.
+    pathLoop(188,108,44,.4,ryRot,rxRot,cx,cy,base,.12,.8);
+    pathLoop(152,206,30,1.5,ryRot-.16,rxRot+.32,cx,cy,base,.08,.75);
+    pathLoop(222,76,22,2.1,ryRot+.32,rxRot-.5,cx,cy,base,.1,.7);
+    // A twisting particle torus: an abstract travel core, not a flat illustration.
+    const points=[];
+    for(const d of dust){
+      const u=d.u+elapsed*.075;
+      const v=d.v+Math.sin(elapsed*.22+d.phase)*.045;
+      const ring=132+d.tube*.52*Math.cos(3*u);
+      const x=(ring+d.tube*.48*Math.cos(v))*Math.cos(2*u);
+      const y=(ring+d.tube*.48*Math.cos(v))*Math.sin(2*u);
+      const z=d.tube*.62*Math.sin(3*u)+d.tube*.48*Math.sin(v);
+      points.push({...rotateProject(x,y,z,ryRot,rxRot,cx,cy,base),size:d.size,alpha:d.alpha,phase:d.phase});
+    }
+    points.sort((a,b)=>a.z-b.z);
+    // Connecting filaments make the geometry read as a dimensional sculpture.
+    const strands=3;
+    for(let strand=0;strand<strands;strand++){
+      ctx.beginPath();
+      const count=280;
+      for(let i=0;i<=count;i++){
+        const t=i/count*TAU;
+        const u=t+strand*TAU/strands+elapsed*.075;
+        const ring=137+45*Math.cos(3*u+strand*.5);
+        const v=elapsed*.35+strand*2.1;
+        const x=(ring+25*Math.cos(v+2*t))*Math.cos(2*u);
+        const y=(ring+25*Math.cos(v+2*t))*Math.sin(2*u);
+        const z=42*Math.sin(3*u+strand*.5)+25*Math.sin(v+2*t);
+        const p=rotateProject(x,y,z,ryRot,rxRot,cx,cy,base);
+        if(i===0)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y);
+      }
+      ctx.strokeStyle=`rgba(157,193,161,${.1+strand*.022})`;ctx.lineWidth=strand===0?1.15:.7;ctx.stroke();
+    }
+    for(const p of points){
+      const depth=Math.max(.12,Math.min(.9,.48+p.z/680));
+      ctx.beginPath();ctx.arc(p.x,p.y,p.size*Math.max(.55,p.scale*1.35),0,TAU);
+      ctx.fillStyle=`rgba(${p.z>0?'177,211,181':'110,157,117'},${p.alpha*depth})`;ctx.fill();
+    }
+    // A few brighter nodes provide scale and a sense of rotation.
+    for(let i=0;i<7;i++){
+      const a=elapsed*.12+i*TAU/7;
+      const x=Math.cos(a)*174,y=Math.sin(a*1.18)*115,z=Math.sin(a)*125;
+      const p=rotateProject(x,y,z,ryRot,rxRot,cx,cy,base);
+      ctx.beginPath();ctx.arc(p.x,p.y,1.8+p.scale*1.2,0,TAU);
+      ctx.fillStyle='rgba(202,226,205,.86)';ctx.shadowColor='rgba(134,191,142,.8)';ctx.shadowBlur=14;ctx.fill();ctx.shadowBlur=0;
+    }
+    // Minimal core mark: a pack outline suspended in the middle of the particle form.
+    ctx.save();ctx.translate(cx,cy);ctx.rotate(Math.sin(elapsed*.22)*.025);
+    ctx.shadowColor='rgba(132,177,139,.45)';ctx.shadowBlur=24;ctx.strokeStyle='rgba(198,222,201,.66)';ctx.lineWidth=1.35;
+    ctx.beginPath();ctx.roundRect(-22,-17,44,43,7);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(-9,-17);ctx.lineTo(-9,-23);ctx.quadraticCurveTo(0,-32,9,-23);ctx.lineTo(9,-17);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(-9,3);ctx.lineTo(-2,10);ctx.lineTo(11,-4);ctx.stroke();ctx.restore();
+    if(!prefersReduced)raf=requestAnimationFrame(draw);
+  }
+  const onPointer=e=>{const r=canvas.getBoundingClientRect();px=((e.clientX-r.left)/r.width-.5)*2;py=((e.clientY-r.top)/r.height-.5)*2};
+  const onLeave=()=>{px=0;py=0};
+  canvas.addEventListener('pointermove',onPointer,{passive:true});canvas.addEventListener('pointerleave',onLeave,{passive:true});
+  resize();
+  if('ResizeObserver'in window){observer=new ResizeObserver(resize);observer.observe(canvas)}else window.addEventListener('resize',resize,{passive:true});
+  const stop=()=>{cancelAnimationFrame(raf);observer?.disconnect();window.removeEventListener('resize',resize);canvas.removeEventListener('pointermove',onPointer);canvas.removeEventListener('pointerleave',onLeave)};
+  pwSceneStop=stop;
+  if(prefersReduced)draw(16);else raf=requestAnimationFrame(draw);
+}
+
 function renderHome(){
   const n=lists.length,nm=user?(user.displayName||user.email||'').split(/[ @]/)[0]:'';
-  document.title='Packwerk';
-  const allItems=lists.flatMap(l=>l.items||[]),packed=allItems.filter(i=>i.done).length,pct=allItems.length?Math.round(packed/allItems.length*100):0;
+  document.title='Packwerk — Travel, prepared.';
+  const allItems=lists.flatMap(l=>l.items||[]);
+  const packed=allItems.filter(i=>i.done).length;
+  const pct=allItems.length?Math.round(packed/allItems.length*100):0;
   const nextTrip=[...lists].filter(l=>l.trip?.startDate).sort((a,b)=>a.trip.startDate.localeCompare(b.trip.startDate))[0]||lists[0];
-  const slides=[
-    {
-      metric:`${pct}<span>%</span>`,
-      metricLabel:'GEPACKT INSGESAMT',
-      title:nm?`Bereit für deinen Trip, <span class="editorial-italic">${esc(nm)}</span>.`:'Pack klug, <span class="editorial-italic">reise</span> leicht.',
-      sub:`${packed} von ${allItems.length} Gegenständen über ${n} ${n===1?'Packliste':'Packlisten'} organisiert. Plane mit KI, verteile auf Gepäckstücke und hake alles stressfrei ab.`,
-      cta1:['Neue Liste','data-a="new"','pill-white'],
-      cta2:['KI-Generator','data-pw="generator"','pill-dark'],
-      cardTitle:'Smart-Pack-Score',
-      cardBig:nextTrip?`${calcSmartPackScore(nextTrip)}/100`:'100%',
-      cardSub:nextTrip?`${esc(nextTrip.title)}`:'Alle Listen bereit'
-    },
-    {
-      metric:`${n}<span>×</span>`,
-      metricLabel:'AKTIVE REISEN & LISTEN',
-      title:'Reise-Timeline & <span class="editorial-italic">Notfall</span>.',
-      sub:'Behalte Reisedaten, Countdowns, Wettervorhersagen und deine offline gespeicherten Notfallkontakte im Flugmodus jederzeit griffbereit.',
-      cta1:['Reisen öffnen','data-nav="trips"','pill-white'],
-      cta2:['KI-Reiseberater','data-pw="advisor"','pill-dark'],
-      cardTitle:'Nächste Reise',
-      cardBig:nextTrip?.trip?.startDate?new Date(nextTrip.trip.startDate+'T12:00:00').toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'}):'Planen',
-      cardSub:nextTrip?.trip?.destination?esc(nextTrip.trip.destination):'Reiseziel festlegen'
-    },
-    {
-      metric:`LVL <span>${Math.floor((profileMeta.xp||0)/250)+1}</span>`,
-      metricLabel:`${profileMeta.streak||0} TAGE PACK-STREAK`,
-      title:'KI-Studio, Scan & <span class="editorial-italic">Tresor</span>.',
-      sub:'Fotografiere handgeschriebene Listen oder Gegenstände, plane Outfits per KI und sichere Ausweisdaten verschlüsselt in deinem Dokumenten-Tresor.',
-      cta1:['KI öffnen','data-nav="ai"','pill-white'],
-      cta2:['Liste scannen','data-a="scan-open"','pill-orange'],
-      cardTitle:'Erfahrungspunkte',
-      cardBig:`${profileMeta.xp||0} XP`,
-      cardSub:`${calcAchievements().filter(a=>a.ok).length} von ${calcAchievements().length} Erfolgen`
-    }
-  ];
-  const idx=heroSlide%slides.length;
-  const s=slides[idx];
-  const prevIdx=(idx+slides.length-1)%slides.length;
-  const nextIdx=(idx+1)%slides.length;
-  const nextS=slides[nextIdx];
-  const prevS=slides[prevIdx];
+  const nextCount=nextTrip?.items?.length||0;
+  const nextDone=nextTrip?.items?.filter(i=>i.done).length||0;
+  const nextPct=nextCount?Math.round(nextDone/nextCount*100):0;
+  const tripName=nextTrip?esc(nextTrip.trip?.destination||nextTrip.title):'Dein nächstes Ziel';
+  const tripMeta=nextTrip?(nextTrip.trip?.startDate?`START ${new Date(nextTrip.trip.startDate+'T12:00:00').toLocaleDateString('de-DE',{day:'2-digit',month:'long',year:'numeric'})}`:`${nextCount} GEGENSTÄNDE · ${nextDone} BEREIT`):'Noch keine Reise angelegt';
+  const listRows=lists.slice(0,5).map((l,i)=>{
+    const total=l.items?.length||0,done=l.items?.filter(x=>x.done).length||0,progress=total?Math.round(done/total*100):0;
+    return `<button type="button" class="home-list-row" data-a="sel" data-id="${esc(l.id)}"><span class="row-index">0${i+1}</span><span><strong class="row-title">${esc(l.title)}</strong><small class="row-sub">${done}/${total} gepackt${l.trip?.destination?' · '+esc(l.trip.destination):''}${l.shared?' · GETEILT':''}</small></span><span class="row-progress"><i style="width:${progress}%"></i></span><span class="row-arrow">↗</span></button>`;
+  }).join('');
   $('#main').innerHTML=`
-  <div class="page-enter">
-    <div class="stage-wrap">
-      <button type="button" class="stage-peek left" data-slide="-1" title="Zurück zu 0${prevIdx+1}: ${esc(prevS.cardTitle)}" aria-label="Vorherige Karte">
-        <span class="peek-num">0${prevIdx+1}</span>
-        <span class="peek-bar"></span>
-        <span class="peek-dir">‹</span>
-      </button>
-      <section class="stage ${slideAnimClass}" key="${heroSlide}">
-        ${stageHeader('ÜBERSICHT')}
-        <div class="hero-split">
-          <div>
-            <div class="hero-kicker-metric"><strong>${s.metric}</strong><small>${s.metricLabel}</small></div>
-            <h1 class="hero-title">${s.title}</h1>
-            <p class="hero-sub">${s.sub}</p>
-            <div class="hero-ctas">
-              <button type="button" class="${s.cta1[2]}" ${s.cta1[1]}>${s.cta1[0]}</button>
-              <button type="button" class="${s.cta2[2]}" ${s.cta2[1]}>${s.cta2[0]}</button>
-            </div>
-          </div>
-          <div class="hero-side">
-            <button type="button" class="preview-card" ${nextTrip?`data-a="sel" data-id="${nextTrip.id}"`:'data-a="new"'}>
-              <div class="preview-card-top"><span>${s.cardTitle}</span><span>↗</span></div>
-              <div class="preview-card-box"><strong>${s.cardBig}</strong><span>${s.cardSub}</span></div>
-            </button>
-          </div>
+  <div class="page-enter immersive-home">
+    <div class="immersive-topline"><span>PACKWERK / PERSONAL TRAVEL SYSTEM</span><span class="live"><i></i> ${fb?'CLOUD CONNECTED':'LOCAL MODE'} · ${user?'ACCOUNT ACTIVE':'READY TO PLAN'}</span></div>
+    <section class="immersive-hero-grid" aria-label="Packwerk Startseite">
+      <div class="immersive-copy">
+        <div class="immersive-kicker">${nm?'WILLKOMMEN ZURÜCK, '+esc(nm):'DEIN REISESYSTEM · 2026'}</div>
+        <h1 class="immersive-title"><span>Pack.</span><em>Und los.</em></h1>
+        <p class="intro">Weniger im Kopf behalten. Mehr unterwegs sein. Packwerk bringt deine Listen, Reisen und smarten Helfer in ein System, das einfach mitdenkt.</p>
+        <div class="immersive-actions">
+          <button type="button" class="immersive-primary" data-a="new">Neue Packliste <span class="arrow">↗</span></button>
+          <button type="button" class="immersive-secondary" data-nav="ai">KI-Studio <span class="tiny-arrow">↗</span></button>
         </div>
-        <div class="hero-foot">
-          <div>${syncChip()} ${siteSettings.notice?`<span class="chip" style="background:var(--sun-soft)">${esc(siteSettings.notice)}</span>`:''}</div>
-          <span class="slide-index">0${idx+1} / 0${slides.length} · Als Nächstes: ${esc(nextS.cardTitle)}</span>
+        <div class="immersive-copy-note"><span></span> PLAN. PACK. GO.</div>
+      </div>
+      <div class="scene-shell" aria-label="Animierte 3D-Partikelskulptur">
+        <canvas id="pw-scene" aria-hidden="true"></canvas>
+        <div class="scene-reticle"></div>
+        <div class="scene-stamp"><strong>PW / CORE 01</strong><span>PACKING INTELLIGENCE</span><span>FIELD STUDY — 027</span></div>
+        <div class="scene-float a"><small>PACKED OVERALL</small><strong>${pct}%</strong><span>${packed} von ${allItems.length} Gegenständen</span></div>
+        <div class="scene-float b"><small>ACTIVE LISTS</small><strong>${String(n).padStart(2,'0')}</strong><span>${n===1?'Eine':'Deine'} Sammlung, ein System</span></div>
+        <div class="scene-label"><i></i> TRAVEL, PREPARED.</div>
+      </div>
+    </section>
+    <div class="immersive-foot">
+      <div class="foot-message">${syncChip()}<br><span style="display:inline-block;margin-top:8px">${siteSettings.notice?esc(siteSettings.notice):'READY WHEN YOU ARE'}</span></div>
+      <div class="foot-metric"><strong>${String(n).padStart(2,'0')}</strong><small>Packlisten</small></div>
+      <div class="foot-metric"><strong>${String(allItems.length).padStart(2,'0')}</strong><small>Gegenstände</small></div>
+      <div class="foot-metric"><strong>${String(pct).padStart(2,'0')}%</strong><small>Abgeschlossen</small></div>
+    </div>
+    <section class="home-workbench">
+      <div class="workbench-head"><div><span class="workbench-eyebrow">01 / THE WORKBENCH</span><h2 class="workbench-title">Dein nächster <em>Schritt.</em></h2></div><button type="button" class="workbench-link" data-nav="lists">Alle Packlisten ansehen <span>↗</span></button></div>
+      <div class="workbench-grid">
+        <div class="next-trip-panel">
+          <span class="panel-micro">NEXT DESTINATION / ${nextTrip?'YOUR PLAN':'START HERE'}</span>
+          <div><h3 class="next-trip-name">${tripName}</h3><p class="next-trip-meta">${tripMeta}</p></div>
+          <div class="trip-panel-bottom"><button type="button" ${nextTrip?`data-a="sel" data-id="${esc(nextTrip.id)}"`:'data-a="new"'}>${nextTrip?'Reise öffnen':'Erste Reise anlegen'} ↗</button><div class="trip-score"><strong>${nextTrip?calcSmartPackScore(nextTrip):'—'}</strong><span>SMART SCORE</span></div></div>
         </div>
-      </section>
-      <button type="button" class="stage-peek right" data-slide="1" title="Weiter zu 0${nextIdx+1}: ${esc(nextS.cardTitle)}" aria-label="Nächste Karte">
-        <span class="peek-num">0${nextIdx+1}</span>
-        <span class="peek-bar"></span>
-        <span class="peek-dir">›</span>
-      </button>
-    </div>
-    <div class="carousel-bar">
-      <button type="button" class="carousel-arrow" data-slide="-1" aria-label="Zurück">‹</button>
-      <div class="carousel-dots">${slides.map((_,i)=>`<button type="button" class="${i===idx?'on':''}" data-slide-to="${i}" aria-label="Karte ${i+1}"></button>`).join('')}</div>
-      <button type="button" class="carousel-arrow" data-slide="1" aria-label="Weiter">›</button>
-    </div>
-    <div class="sheet">${listsGridHtml(true)}</div>
+        <div class="quick-command-list" aria-label="Schnellzugriff">
+          <button type="button" class="quick-command" data-a="scan-open"><span class="num">01</span><span><strong>Liste scannen</strong><small>FOTO → PACKLISTE</small></span><span class="symbol">↗</span></button>
+          <button type="button" class="quick-command" data-pw="generator"><span class="num">02</span><span><strong>Mit KI planen</strong><small>DEINEN NÄCHSTEN TRIP ERSTELLEN</small></span><span class="symbol">↗</span></button>
+          <button type="button" class="quick-command" data-nav="inventory"><span class="num">03</span><span><strong>Inventar öffnen</strong><small>DEINE GEPACKTEN ESSENTIALS</small></span><span class="symbol">↗</span></button>
+        </div>
+      </div>
+      <div class="home-list-section">
+        <div class="home-list-head"><div><small>02 / RECENTLY UPDATED</small><h3>Deine Packlisten.</h3></div><button type="button" class="workbench-link" data-a="new">Neue Liste +</button></div>
+        <div class="home-list-feed">${listRows||'<div class="home-empty">Noch keine Packliste vorhanden. Lege deine erste Liste an und starte mit der Planung.</div>'}<button type="button" class="home-list-row home-new-row" data-a="new"><span class="row-index">＋</span><span><strong class="row-title">Neue Packliste anlegen</strong><small class="row-sub">EIN NEUES VORHABEN STARTEN</small></span><span></span><span class="row-arrow">↗</span></button></div>
+      </div>
+    </section>
   </div>`;
+  initPackwerkScene();
 }
 
 function renderListsOverview(){
