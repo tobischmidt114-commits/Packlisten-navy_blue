@@ -6,11 +6,11 @@
 -->
 <html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#F3F4F6">
+<meta name="theme-color" content="#07070B">
 <title>Packwerk – Packlisten</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='11' fill='%23141518'/%3E%3Cpath d='M18 7c2.4 0 4.2 1.5 4.6 3.6h4.4c1.7 0 3 1.3 3 3v12.4c0 1.7-1.3 3-3 3H9c-1.7 0-3-1.3-3-3V13.6c0-1.7 1.3-3 3-3h4.4C13.8 8.5 15.6 7 18 7zm0 1.8c-1.3 0-2.3.8-2.6 1.8h5.2c-.3-1-1.3-1.8-2.6-1.8zm3.8 8.4l-5.1 5.1-2.5-2.5-1.5 1.5 4 4 6.6-6.6-1.5-1.5z' fill='%23FF6A1A'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='11' fill='%23141518'/%3E%3Cpath d='M18 7c2.4 0 4.2 1.5 4.6 3.6h4.4c1.7 0 3 1.3 3 3v12.4c0 1.7-1.3 3-3 3H9c-1.7 0-3-1.3-3-3V13.6c0-1.7 1.3-3 3-3h4.4C13.8 8.5 15.6 7 18 7zm0 1.8c-1.3 0-2.3.8-2.6 1.8h5.2c-.3-1-1.3-1.8-2.6-1.8zm3.8 8.4l-5.1 5.1-2.5-2.5-1.5 1.5 4 4 6.6-6.6-1.5-1.5z' fill='%23FE2C55'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#F1F2F4;
@@ -24,10 +24,10 @@
   --ink-soft:#434852;
   --mute:#6A707C;
   --line:rgba(18,19,22,.1);
-  --sun:#FF6A1A;
-  --sun-hover:#E8570A;
-  --sun-soft:rgba(255,106,26,.13);
-  --sun-glow:rgba(255,106,26,.22);
+  --sun:#FE2C55;
+  --sun-hover:#E0183F;
+  --sun-soft:rgba(254,44,85,.13);
+  --sun-glow:rgba(254,44,85,.22);
   --done:#9CA3AF;
   --font-sans:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;
   --font-editorial:'Instrument Serif',Georgia,serif;
@@ -82,9 +82,9 @@ body::before{
   position:fixed;inset:-12%;
   z-index:0;pointer-events:none;
   background:
-    radial-gradient(circle at 14% 18%, rgba(255,106,26,.12), transparent 36%),
+    radial-gradient(circle at 14% 18%, rgba(254,44,85,.12), transparent 36%),
     radial-gradient(circle at 86% 14%, rgba(255,255,255,.85), transparent 42%),
-    radial-gradient(circle at 72% 82%, rgba(255,106,26,.09), transparent 40%),
+    radial-gradient(circle at 72% 82%, rgba(254,44,85,.09), transparent 40%),
     radial-gradient(circle at 24% 84%, rgba(214,217,223,.75), transparent 45%);
   filter:blur(28px);
 }
@@ -297,7 +297,7 @@ main{position:relative;z-index:1;display:flex;flex-direction:column;padding:calc
 }
 .card:nth-child(4n+1){background:rgba(255,255,255,.76)}
 .card:nth-child(4n+2){background:rgba(228,230,234,.76)}
-.card:nth-child(4n+3){background:rgba(255,241,232,.8);border-color:rgba(255,106,26,.32)}
+.card:nth-child(4n+3){background:rgba(255,241,232,.8);border-color:rgba(254,44,85,.32)}
 .card:nth-child(4n){background:rgba(214,217,223,.76)}
 
 .card-badge{
@@ -475,7 +475,7 @@ li em.t1{background:var(--sun-soft);color:var(--ink)}li em.bag-tag{background:va
 .pw-statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}
 .pw-stat{background:var(--stage);border-radius:18px;padding:14px}.pw-stat strong{font-size:26px;display:block;color:var(--sun)}
 .pw-invrow{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}.pw-invrow span{flex:1}
-.pw-weather{background:var(--sun-soft);border:1px solid rgba(255,106,26,.3);border-radius:16px;padding:13px;margin:8px 0}
+.pw-weather{background:var(--sun-soft);border:1px solid rgba(254,44,85,.3);border-radius:16px;padding:13px;margin:8px 0}
 .admin-wrap{max-width:1180px;margin:0 auto;padding:16px 0 60px}
 .admin-tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 0 14px}
 .admin-tabs button{white-space:nowrap;border:1px solid var(--glass-border);background:rgba(255,255,255,.8);border-radius:999px;padding:8px 15px;font-weight:700}
@@ -487,6 +487,127 @@ li em.t1{background:var(--sun-soft);color:var(--ink)}li em.bag-tag{background:va
 .admin-form{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 16px}.admin-form input{border:1px solid var(--line);border-radius:14px;padding:10px 14px;flex:1;background:rgba(255,255,255,.9)}
 .admin-danger{color:#b91c1c;background:#fef2f2!important}
 @media(max-width:600px){.pw-fields{grid-template-columns:1fr}}
+
+/* ===== Packwerk v6 "Pulse": dunkel, vollbildig, mit echter Tiefe ===== */
+:root{--cy:#25F4EE;--ease:cubic-bezier(.16,1,.3,1);--font-sans:'Bricolage Grotesque',system-ui,-apple-system,sans-serif}
+body,body[data-theme]{
+  --bg:#07070B;--stage:#1A1924;--stage-alt:#232232;
+  --surface:rgba(22,21,32,.58);--surface-solid:#14131C;
+  --glass-border:rgba(255,255,255,.13);
+  --glass-shadow:0 24px 60px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.14);
+  --ink:#F6F5FB;--ink-soft:#C9C6DA;--mute:#9591AB;--line:rgba(255,255,255,.12);--done:#6C6985;
+  --sun:#FE2C55;--sun-hover:#FF4D70;--sun-soft:rgba(254,44,85,.18);--sun-glow:rgba(254,44,85,.4);
+  color-scheme:dark}
+body::before{display:none}
+h1,h2,h3,.title,.logo{font-weight:800;letter-spacing:-.035em}
+.editorial-italic{font-family:inherit;font-style:normal;font-weight:inherit;letter-spacing:inherit}
+.brand-kicker,.hero-kicker-metric small,.authsep,.stamp,.card-badge{text-transform:none;letter-spacing:0;font-size:13px}
+.brand-kicker i{background:var(--cy);box-shadow:0 0 12px var(--cy)}
+
+/* Ebenen im Hintergrund (Parallax über Maus, Scroll, Neigung) */
+#deep{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+#deep>i{position:absolute;display:block;will-change:transform}
+.d1{width:64vmax;height:64vmax;left:-20vmax;top:-24vmax;border-radius:50%;background:radial-gradient(circle,rgba(37,244,238,.24),transparent 62%);filter:blur(30px);transform:translate3d(calc(var(--mx,0)*-30px),calc(var(--my,0)*-24px + var(--sy,0)*-.05px),0)}
+.d2{width:58vmax;height:58vmax;right:-22vmax;bottom:-26vmax;border-radius:50%;background:radial-gradient(circle,rgba(254,44,85,.26),transparent 62%);filter:blur(34px);transform:translate3d(calc(var(--mx,0)*40px),calc(var(--my,0)*30px + var(--sy,0)*.03px),0)}
+.d3{left:-40%;right:-40%;bottom:-12vh;height:62vh;background:linear-gradient(rgba(255,255,255,.1) 1px,transparent 1px) 0 0/100% 56px,linear-gradient(90deg,rgba(255,255,255,.1) 1px,transparent 1px) 0 0/72px 100%;transform:perspective(520px) rotateX(66deg) translate3d(calc(var(--mx,0)*60px),calc(var(--sy,0)*-.12px),0);-webkit-mask-image:linear-gradient(to top,#000,transparent 82%);mask-image:linear-gradient(to top,#000,transparent 82%);opacity:.55}
+.d4{inset:0;opacity:.08;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+
+/* Oberleiste */
+#bar{background:rgba(7,7,11,.55);border-bottom:1px solid var(--line)}
+.glass{background:var(--surface)}
+.top-nav{background:rgba(255,255,255,.06)}
+.top-nav button.on{background:#fff;color:#08080C;box-shadow:-2px 0 0 var(--cy),2px 0 0 var(--sun)}
+.logo .app-icon{background:#000;box-shadow:-2px 0 0 var(--cy),2px 0 0 var(--sun)}
+
+/* Glasflächen */
+.round-btn,.pill-white,.carousel-arrow,.carousel-dots,.card:nth-child(n),.card .del,.back,.chip,.seg,.act button,#add,.pw-box,.pw-pill,.pw-tl-item,li,.land-card,.tag,.admin-tabs button,.admin-panel,.stage-peek,.preview-card,.pw-actions button,.pw-chip,.scan-actions>button:not(.pri){background:rgba(255,255,255,.07);border-color:var(--glass-border);color:var(--ink)}
+.out,.g,.pill-dark,.seg button.on,.authrow .sub,.admin-tabs button.on,.lb,#toast,li em.bag-tag{background:#fff;color:#08080C}
+.out:hover,.pill-dark:hover{background:var(--sun);color:#fff}
+.authrow .reg{background:rgba(255,255,255,.08);color:var(--ink)}
+.card.add{background:rgba(255,255,255,.04);border:1.5px dashed rgba(255,255,255,.28)}
+.card.add:hover{background:rgba(37,244,238,.08);border-color:var(--cy);color:var(--cy)}
+.ck{background:transparent;border-color:var(--ink-soft)}
+.ck.on{background:linear-gradient(135deg,var(--cy),var(--sun));border-color:transparent;color:#08080C}
+input:not(.title):not([type=file]),select,textarea,#add input,#add select,.authform input,.admin-form input,.pw-dialog input,.pw-dialog select,.pw-dialog textarea,.scan-dialog input,.scan-dialog textarea{background:rgba(255,255,255,.08)!important;color:var(--ink);border-color:var(--line)}
+select option{background:#14131C;color:#fff}
+::placeholder{color:var(--mute)}
+.bar b,.strap i,.pw-xpbar i,.carousel-dots button.on{background:linear-gradient(90deg,var(--cy),var(--sun))}
+.card:nth-child(n) .strap i{background:linear-gradient(90deg,var(--cy),var(--sun))}
+
+/* Bühne mit 3D-Staffelung */
+.stage-wrap{perspective:1800px;grid-template-columns:44px minmax(0,1fr) 44px}
+.stage{background:var(--surface);border-radius:34px;padding-right:clamp(76px,8vw,96px);box-shadow:0 40px 90px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.16),-2px 0 0 rgba(37,244,238,.5),2px 0 0 rgba(254,44,85,.5)}
+.stage::before{background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent)}
+.stage-peek{opacity:.7;border-radius:26px}
+.stage-peek.left{transform:rotateY(24deg) scale(.93);transform-origin:100% 50%}
+.stage-peek.right{transform:rotateY(-24deg) scale(.93);transform-origin:0 50%}
+.stage-peek.left:hover{transform:rotateY(10deg) scale(.97) translateX(-4px)}
+.stage-peek.right:hover{transform:rotateY(-10deg) scale(.97) translateX(4px)}
+.stage-peek:hover{border-color:var(--cy);background:rgba(37,244,238,.08)}
+.peek-bar{background:rgba(255,255,255,.22)}
+.stage-peek:hover .peek-bar{background:linear-gradient(var(--cy),var(--sun))}
+/* Aktionsleiste am Rand wie bei TikTok */
+.stage-icons{position:absolute;right:16px;top:50%;transform:translateY(-50%);flex-direction:column;gap:12px;z-index:3}
+.round-btn{width:46px;height:46px;box-shadow:0 8px 20px rgba(0,0,0,.4)}
+.round-btn:hover{background:var(--sun);border-color:var(--sun)}
+.hero-title{font-size:clamp(40px,7vw,92px);line-height:.92;font-weight:800;font-stretch:80%;text-shadow:-2px 0 rgba(37,244,238,.7),2px 0 rgba(254,44,85,.7);animation:glitch .5s steps(1) both}
+.hero-kicker-metric strong{font-stretch:80%}
+.hero-kicker-metric strong span{color:var(--cy)}
+.preview-card{position:relative}
+.preview-card-box{background:linear-gradient(135deg,#0b0b11,#1f1d2e);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.preview-card-box strong{color:var(--cy)}
+.carousel-dots{background:none;border:0;padding:0;gap:6px;backdrop-filter:none;-webkit-backdrop-filter:none}
+.carousel-dots button{width:44px;height:4px;background:rgba(255,255,255,.22)}
+.carousel-dots button.on{width:76px}
+
+/* Karten mit Neigung und Glanz */
+.card{border-radius:26px;overflow:hidden}
+.card:not(.add):hover,.preview-card:hover{border-color:var(--cy);transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-6px) scale(1.015);box-shadow:0 30px 60px rgba(0,0,0,.55),0 0 0 1px rgba(37,244,238,.35)}
+.card::after,.preview-card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(260px circle at var(--gx,50%) var(--gy,0%),rgba(255,255,255,.2),transparent 60%)}
+.card:hover::after,.preview-card:hover::after{opacity:1}
+li{border-radius:18px}
+li:hover{border-color:var(--cy);transform:translateX(5px)}
+
+/* Übergänge zwischen Ebenen */
+@keyframes pageEnter{from{opacity:0;transform:translateY(34px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes cardSlideNext{0%{opacity:0;transform:translateX(120px) rotateY(-26deg) scale(.88);filter:blur(10px)}60%{opacity:1}100%{opacity:1;transform:none;filter:none}}
+@keyframes cardSlidePrev{0%{opacity:0;transform:translateX(-120px) rotateY(26deg) scale(.88);filter:blur(10px)}60%{opacity:1}100%{opacity:1;transform:none;filter:none}}
+@keyframes glitch{0%{transform:translate(0)}20%{transform:translate(-6px,1px);text-shadow:-7px 0 rgba(37,244,238,.9),7px 0 rgba(254,44,85,.9)}40%{transform:translate(5px,-1px)}60%{transform:translate(-2px,0)}100%{transform:none}}
+@keyframes sheetUp{from{opacity:0;transform:translateY(70px) scale(.95)}to{opacity:1;transform:none}}
+.page-enter{animation:pageEnter .6s var(--ease) both}
+.card-slide-next{animation:cardSlideNext .7s var(--ease) both}
+.card-slide-prev{animation:cardSlidePrev .7s var(--ease) both}
+
+/* Fenster als Ebene über der Seite */
+#scan-modal,.pw-modal{background:rgba(0,0,0,.62);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%)}
+.pw-dialog,.scan-dialog{background:rgba(20,19,28,.94);border:1px solid var(--glass-border);color:var(--ink)}
+.pw-modal:not([hidden]) .pw-dialog,#scan-modal:not([hidden]) .scan-dialog{animation:sheetUp .5s var(--ease) both}
+
+/* Login */
+#land{background:rgba(7,7,11,.72);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+#land h1{font-stretch:80%;line-height:.92}
+.tag{background:rgba(26,25,36,.92)}
+.tag::before{background:linear-gradient(90deg,var(--cy),var(--sun))}
+
+@media(max-width:860px){
+  #bar{backdrop-filter:none;-webkit-backdrop-filter:none;background:linear-gradient(rgba(7,7,11,.92),rgba(7,7,11,0));border:0}
+  .bar-inner{backdrop-filter:none;-webkit-backdrop-filter:none;background:none;border:0;box-shadow:none;flex-wrap:nowrap;padding:4px 6px}
+  .brand-group{width:auto}
+  .top-nav{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));order:0;width:auto;margin:0;padding:5px;border-radius:999px;background:rgba(14,13,20,.84);backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);border:1px solid var(--glass-border);justify-content:space-between;z-index:30;box-shadow:0 18px 40px rgba(0,0,0,.6)}
+  .top-nav button{flex:1;padding:9px 0;font-size:11.5px;text-align:center}
+  main{padding-top:calc(64px + env(safe-area-inset-top))}
+  body{padding-bottom:96px}
+  #add{bottom:calc(76px + env(safe-area-inset-bottom));background:rgba(14,13,20,.92)!important}
+  #toast{bottom:calc(140px + env(safe-area-inset-bottom))}
+  .stage{padding:22px 64px 22px 20px}
+  .stage-icons{right:10px}
+  .round-btn{width:40px;height:40px}
+  .stage-peek{display:none}
+  .pw-modal,#scan-modal{place-items:end center;padding:0}
+  .pw-dialog,.scan-dialog{width:100%;border-radius:30px 30px 0 0}
+}
+@media print{body,body[data-theme]{--ink:#111;--ink-soft:#333;--mute:#555;--line:#ccc}#deep{display:none}li,.card{background:#fff!important;color:#111}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}#deep>i{transform:none!important}}
 </style></head>
 <body>
 <section id="land" hidden>
@@ -507,7 +628,7 @@ li em.t1{background:var(--sun-soft);color:var(--ink)}li em.bag-tag{background:va
       </form>
     </div>
   </div>
-  <div class="hang"><div class="tag" id="tag"><i class="hole"></i><h2>Wochenende am Meer</h2><p class="on">Reisepass</p><p class="on">Ladekabel</p><p>Sonnencreme</p><p>Badesachen</p></div><svg class="rope" aria-hidden="true"><path id="r1" fill="none" stroke="#C5C8D0" stroke-width="4" stroke-linecap="round"/><path id="r2" fill="none" stroke="#FF6A1A" stroke-opacity=".55" stroke-width="4" stroke-dasharray="3 6"/><circle id="nail" r="6" fill="#FF6A1A"/></svg></div>
+  <div class="hang"><div class="tag" id="tag"><i class="hole"></i><h2>Wochenende am Meer</h2><p class="on">Reisepass</p><p class="on">Ladekabel</p><p>Sonnencreme</p><p>Badesachen</p></div><svg class="rope" aria-hidden="true"><path id="r1" fill="none" stroke="#C5C8D0" stroke-width="4" stroke-linecap="round"/><path id="r2" fill="none" stroke="#FE2C55" stroke-opacity=".55" stroke-width="4" stroke-dasharray="3 6"/><circle id="nail" r="6" fill="#FE2C55"/></svg></div>
 </section>
 <header id="bar"></header>
 <main id="main"></main>
@@ -648,7 +769,7 @@ const sorted=l=>{
   return a;
 };
 
-const APP_ICON_SVG='<svg viewBox="0 0 24 24" fill="none"><path d="M9 6.5V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5" stroke="#FF6A1A" stroke-width="2" stroke-linecap="round"/><rect x="4" y="6.5" width="16" height="13.5" rx="3.5" fill="#FF6A1A"/><path d="M9 13.5l2.2 2.2 4.8-4.8" stroke="#121316" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const APP_ICON_SVG='<svg viewBox="0 0 24 24" fill="none"><path d="M9 6.5V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5" stroke="#FE2C55" stroke-width="2" stroke-linecap="round"/><rect x="4" y="6.5" width="16" height="13.5" rx="3.5" fill="#FE2C55"/><path d="M9 13.5l2.2 2.2 4.8-4.8" stroke="#121316" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const ICON='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>';
 const TRASH='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6h14z"/></svg>';
 
@@ -700,7 +821,7 @@ function renderSide(){
 
 function stageHeader(label){
   return `<div class="stage-head">
-    <span class="brand-kicker"><i></i> PACKWERK · ${esc(label)}</span>
+    <span class="brand-kicker"><i></i> ${esc(label.charAt(0)+label.slice(1).toLowerCase())}</span>
     <div class="stage-icons">
       <button type="button" class="round-btn" data-a="scan-open" title="Liste scannen" aria-label="Liste scannen"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2"/><line x1="4" y1="12" x2="20" y2="12"/></svg></button>
       <button type="button" class="round-btn" data-pw="voice" title="Sprachsteuerung" aria-label="Sprachsteuerung"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
@@ -723,7 +844,7 @@ function listsGridHtml(showHeader=true){
     const t=l.items.length,d=l.items.filter(i=>i.done).length,own=!l.ext;
     const pct=t?Math.round(d/t*100):0;
     return `<div class="card" role="button" tabindex="0" data-a="sel" data-id="${l.id}">
-      <span class="card-badge"><i></i>LISTE 0${ix+1}</span>
+      <span class="card-badge"><i></i>Liste ${ix+1}</span>
       ${own?`<button type="button" class="del" data-a="delcard" data-id="${l.id}" aria-label="Liste löschen" title="Liste löschen">${TRASH}</button>`:''}
       <h3>${esc(l.title)}</h3>
       <small>${d} von ${t} gepackt (${pct}%)${l.trip?.destination?' · '+esc(l.trip.destination):''}</small>
@@ -742,7 +863,7 @@ function renderHome(){
   const slides=[
     {
       metric:`${pct}<span>%</span>`,
-      metricLabel:'GEPACKT INSGESAMT',
+      metricLabel:'gepackt insgesamt',
       title:nm?`Bereit für deinen Trip, <span class="editorial-italic">${esc(nm)}</span>.`:'Pack klug, <span class="editorial-italic">reise</span> leicht.',
       sub:`${packed} von ${allItems.length} Gegenständen über ${n} ${n===1?'Packliste':'Packlisten'} organisiert. Plane mit KI, verteile auf Gepäckstücke und hake alles stressfrei ab.`,
       cta1:['Neue Liste','data-a="new"','pill-white'],
@@ -753,7 +874,7 @@ function renderHome(){
     },
     {
       metric:`${n}<span>×</span>`,
-      metricLabel:'AKTIVE REISEN & LISTEN',
+      metricLabel:'aktive Reisen & Listen',
       title:'Reise-Timeline & <span class="editorial-italic">Notfall</span>.',
       sub:'Behalte Reisedaten, Countdowns, Wettervorhersagen und deine offline gespeicherten Notfallkontakte im Flugmodus jederzeit griffbereit.',
       cta1:['Reisen öffnen','data-nav="trips"','pill-white'],
@@ -763,8 +884,8 @@ function renderHome(){
       cardSub:nextTrip?.trip?.destination?esc(nextTrip.trip.destination):'Reiseziel festlegen'
     },
     {
-      metric:`LVL <span>${Math.floor((profileMeta.xp||0)/250)+1}</span>`,
-      metricLabel:`${profileMeta.streak||0} TAGE PACK-STREAK`,
+      metric:`Level <span>${Math.floor((profileMeta.xp||0)/250)+1}</span>`,
+      metricLabel:`${profileMeta.streak||0} Tage Pack-Streak`,
       title:'KI-Studio, Scan & <span class="editorial-italic">Tresor</span>.',
       sub:'Fotografiere handgeschriebene Listen oder Gegenstände, plane Outfits per KI und sichere Ausweisdaten verschlüsselt in deinem Dokumenten-Tresor.',
       cta1:['KI öffnen','data-nav="ai"','pill-white'],
@@ -809,7 +930,7 @@ function renderHome(){
         </div>
         <div class="hero-foot">
           <div>${syncChip()} ${siteSettings.notice?`<span class="chip" style="background:var(--sun-soft)">${esc(siteSettings.notice)}</span>`:''}</div>
-          <span class="slide-index">0${idx+1} / 0${slides.length} · Als Nächstes: ${esc(nextS.cardTitle)}</span>
+          <span class="slide-index">${idx+1} von ${slides.length}, als Nächstes: ${esc(nextS.cardTitle)}</span>
         </div>
       </section>
       <button type="button" class="stage-peek right" data-slide="1" title="Weiter zu 0${nextIdx+1}: ${esc(nextS.cardTitle)}" aria-label="Nächste Karte">
@@ -836,7 +957,7 @@ function renderListsOverview(){
         ${stageHeader('LISTEN')}
         <div class="hero-split">
           <div>
-            <div class="hero-kicker-metric"><strong>${lists.length}<span>×</span></strong><small>PACKLISTEN VERFÜGBAR</small></div>
+            <div class="hero-kicker-metric"><strong>${lists.length}<span>×</span></strong><small>Packlisten verfügbar</small></div>
             <h1 class="hero-title">Alle <span class="editorial-italic">Packlisten</span>.</h1>
             <p class="hero-sub">Wähle eine Packliste zum Abhaken, Sortieren und Aufteilen auf Gepäckstücke – oder lege direkt eine neue an.</p>
             <div class="hero-ctas">
@@ -967,7 +1088,7 @@ function renderProfile(){
         ${stageHeader('PROFIL')}
         <div class="hero-split">
           <div>
-            <div class="hero-kicker-metric"><strong>LVL <span>${level}</span></strong><small>${xp} XP · ${profileMeta.streak||0} TAGE STREAK</small></div>
+            <div class="hero-kicker-metric"><strong>Level <span>${level}</span></strong><small>${xp} XP · ${profileMeta.streak||0} TAGE STREAK</small></div>
             <h1 class="hero-title">Profil & <span class="editorial-italic">Tresor</span>.</h1>
             <p class="hero-sub">Fortschritt, Pack-Streaks, eigene Farbvarianten und dein verschlüsselter Dokumenten-Tresor.</p>
             <div class="hero-ctas">
@@ -1751,4 +1872,49 @@ $('#tag').onclick=e=>e.target.closest('p')?.classList.toggle('on');
 pwOfflineStatus();
 boot();
 </script>
+
+<script>
+/* Packwerk v6: Tiefenebenen, Karten-Neigung, Wischen */
+(()=>{
+  const root=document.documentElement;
+  const deep=document.createElement('div');
+  deep.id='deep';deep.setAttribute('aria-hidden','true');
+  deep.innerHTML='<i class="d1"></i><i class="d2"></i><i class="d3"></i><i class="d4"></i>';
+  document.body.prepend(deep);
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  let px=0,py=0,raf=0;
+  const upd=()=>{raf=0;root.style.setProperty('--mx',px.toFixed(3));root.style.setProperty('--my',py.toFixed(3));root.style.setProperty('--sy',scrollY)};
+  const tick=()=>{raf||(raf=requestAnimationFrame(upd))};
+  const clamp=v=>Math.max(-.5,Math.min(.5,v));
+  addEventListener('pointermove',e=>{
+    px=e.clientX/innerWidth-.5;py=e.clientY/innerHeight-.5;tick();
+    if(e.pointerType!=='mouse')return;
+    const t=e.target.closest?.('.card:not(.add),.preview-card');if(!t)return;
+    const r=t.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+    t.style.setProperty('--ry',((x-.5)*14).toFixed(2)+'deg');
+    t.style.setProperty('--rx',((.5-y)*10).toFixed(2)+'deg');
+    t.style.setProperty('--gx',(x*100).toFixed(0)+'%');
+    t.style.setProperty('--gy',(y*100).toFixed(0)+'%');
+  },{passive:true});
+  addEventListener('pointerout',e=>{
+    const t=e.target.closest?.('.card,.preview-card');
+    if(t&&!t.contains(e.relatedTarget)){t.style.removeProperty('--rx');t.style.removeProperty('--ry')}
+  });
+  addEventListener('scroll',tick,{passive:true});
+  addEventListener('deviceorientation',e=>{
+    if(e.gamma==null)return;
+    px=clamp(e.gamma/60);py=clamp((e.beta-45)/90);tick();
+  });
+  /* Wischen wechselt die Karten auf der Startseite */
+  let sx=0,sy=0;
+  addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY},{passive:true});
+  addEventListener('touchend',e=>{
+    const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
+    if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.6)return;
+    if(!e.target.closest('.stage')||e.target.closest('input,textarea'))return;
+    document.querySelector(`.carousel-arrow[data-slide="${dx<0?1:-1}"]`)?.click();
+  },{passive:true});
+})();
+</script>
+
 </body></html>
