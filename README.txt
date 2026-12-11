@@ -1,10 +1,10 @@
-PACKWERK – Pulse v6
+PACKWERK – Poster v7
 1. index.html und sw.js gemeinsam ins Stammverzeichnis deines GitHub-Pages-Repositories hochladen.
-2. Danach die Seite einmal hart neu laden (Cache v8), damit der neue Service Worker greift.
+2. Seite einmal hart neu laden (Cache v8).
 
-Neu in v6:
-- Dunkles, vollbildiges Design mit Cyan/Pink-Kanten (TikTok-Look), Schrift Bricolage Grotesque.
-- Tiefe: Hintergrund-Ebenen mit Parallax (Maus, Scrollen, Handy-Neigung), 3D-gestaffelte Karten, Karten neigen sich zum Mauszeiger.
-- Karten wechseln per Wischen (Handy) mit 3D-Übergang, Glitch-Effekt beim Titel, Story-Balken als Seitenanzeige.
-- Aktionsleiste am Rand, Tab-Leiste unten auf dem Handy, Fenster fahren als Sheets von unten hoch.
+Neu in v7 (Look wie die viralen Seil- und 3D-Seiten):
+- Login: riesige Schrift auf flachen Farbflächen, ein Anhänger hängt an einem Seil mit echter Physik.
+  Greifen, ziehen, werfen: Farbfläche und Motto wischen weg. Tastatur: Anhänger fokussieren, Enter.
+- Startseite: Vollfarbe pro Karte, Wisch-Übergang beim Kartenwechsel, farbige Nachbarkarten,
+  3D-Würfel folgt dem Mauszeiger. Handy: Wischen wechselt die Karten, Tab-Leiste unten.
 - Alle Funktionen und die gesamte Logik sind unverändert.
