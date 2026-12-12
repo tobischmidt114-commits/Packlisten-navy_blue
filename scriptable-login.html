@@ -20,7 +20,7 @@
   <p>Verbinde dein Packwerk-Konto mit deinem Scriptable-Widget. Die Anmeldung läuft über Firebase und Google.</p>
   <button id="login">Mit Google fortfahren</button>
   <div id="status" role="status">Bitte tippe auf „Mit Google fortfahren“.</div>
-  <a id="return" href="https://tobischmidt-commits.github.io/Packwerk/" hidden>Zur Packwerk-Website</a>
+  <a id="return" href="https://tobischmidt114-commits.github.io/Packwerk/" hidden>Zur Packwerk-Website</a>
 </main>
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js';
@@ -72,6 +72,11 @@ button.addEventListener('click', async () => {
     if (!response.ok || !data.refreshToken) throw new Error(data.error?.message || 'Firebase-Anmeldung fehlgeschlagen.');
 
     status.textContent = 'Fertig! Scriptable wird geöffnet …';
+    returnLink.href = 'scriptable:///run?scriptName=' + encodeURIComponent('Packwerk Widget') +
+      '&state=' + encodeURIComponent(state) +
+      '&refreshToken=' + encodeURIComponent(data.refreshToken);
+    returnLink.textContent = 'Zu Scriptable zurückkehren';
+    returnLink.hidden = false;
     const callback = 'scriptable:///run?scriptName=' + encodeURIComponent('Packwerk Widget') +
       '&state=' + encodeURIComponent(state) +
       '&refreshToken=' + encodeURIComponent(data.refreshToken);

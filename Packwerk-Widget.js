@@ -3,8 +3,8 @@
 
 const API_KEY = "AIzaSyApeBl7nnTtHHwpKwyjewZx7I8cndtGC1A";
 const PROJECT_ID = "packliste-neu";
-const PACKWERK_URL = "https://tobischmidt-commits.github.io/Packwerk/";
-const LOGIN_URL = "https://tobischmidt-commits.github.io/Packwerk/scriptable-login.html";
+const PACKWERK_URL = "https://tobischmidt114-commits.github.io/Packwerk/";
+const LOGIN_URL = "https://tobischmidt114-commits.github.io/Packwerk/scriptable-login.html";
 const REFRESH_KEY = "packwerk_refresh_token";
 const STATE_KEY = "packwerk_oauth_state";
 
@@ -21,7 +21,8 @@ async function request(url, method = "GET", body = null, headers = {}) {
   req.headers = { ...headers };
   if (body !== null) {
     req.body = body;
-    if (!req.headers["Content-Type"]) req.headers["Content-Type"] = "application/json";
+    const hasContentType = Object.keys(req.headers).some(k => k.toLowerCase() === "content-type");
+    if (!hasContentType) req.headers["Content-Type"] = "application/json";
   }
   const result = await req.loadJSON();
   if (req.response && req.response.statusCode >= 400) {
@@ -110,10 +111,12 @@ function basicWidget(title, subtitle) {
   heading.font = Font.semiboldSystemFont(19);
   heading.textColor = new Color("#20251F");
   w.addSpacer(7);
-  const detail = w.addText(subtitle);
-  detail.font = Font.systemFont(12);
-  detail.textColor = new Color("#77776F");
-  detail.lineLimit = 4;
+  if (subtitle) {
+    const detail = w.addText(subtitle);
+    detail.font = Font.systemFont(12);
+    detail.textColor = new Color("#77776F");
+    detail.lineLimit = 4;
+  }
   return w;
 }
 
