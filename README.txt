@@ -1,7 +1,17 @@
-PACKWERK – Webseite + App (v9)
-Dateien (alle zusammen ins Stammverzeichnis deines GitHub-Pages-Repositories):
-- index.html  = die neue Startseite (modern, Scroll-Stapel, Seil-Anhänger, Phone-Mockup, Bento, KI, 3D-Würfel, FAQ)
-- app.html    = deine App (bisherige index.html, Design v8; alle Funktionen unverändert)
-- sw.js       = Service Worker (Cache v9, kennt beide Seiten)
-Wichtig: Die alte index.html im Repository wird durch die neue Startseite ersetzt. Die App liegt jetzt unter /app.html.
-Danach Seite einmal hart neu laden. Alle "App öffnen"-Buttons führen zu app.html.
+PACKWERK – Website + App
+
+Dateien:
+- index.html = Startseite
+- app.html = Packwerk-App
+- sw.js = Service Worker / Offline-Cache
+- impressum.html = Impressum-Entwurf (Platzhalter müssen ergänzt werden)
+- datenschutz.html = Datenschutzerklärung-Entwurf (vor Veröffentlichung prüfen)
+- kontakt.html = Kontaktseite mit E-Mail-Link
+
+Installation:
+Alle Dateien zusammen in das Stammverzeichnis deines GitHub-Pages-Repositories hochladen/ersetzen.
+Danach die Website neu laden. Falls noch eine alte Version angezeigt wird, einmal hart neu laden oder den Website-Cache im Browser leeren.
+
+WICHTIG:
+Impressum und Datenschutzerklärung sind Entwürfe. Vor Veröffentlichung müssen die markierten Angaben ergänzt und die rechtlichen Angaben von einer erziehungsberechtigten Person geprüft werden. Keine Platzhalter unverändert online lassen.
+Kontakt: Kontakt.packwerk@gmail.com

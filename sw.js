@@ -1,8 +1,11 @@
-const CACHE='packwerk-shell-v9';
+const CACHE='packwerk-shell-v10';
 const CORE=[
   './',
   './index.html',
   './app.html',
+  './impressum.html',
+  './datenschutz.html',
+  './kontakt.html',
   'https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js',
   'https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js',
   'https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js',
