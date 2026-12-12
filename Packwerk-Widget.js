@@ -3,8 +3,8 @@
 
 const API_KEY = "AIzaSyApeBl7nnTtHHwpKwyjewZx7I8cndtGC1A";
 const PROJECT_ID = "packliste-neu";
-const PACKWERK_URL = "https://tobischmidt114-commits.github.io/Packlisten-navy_blue/";
-const LOGIN_URL = "https://tobischmidt114-commits.github.io/Packlisten-navy_blue/scriptable-login.html";
+const PACKWERK_URL = "https://tobischmidt-commits.github.io/Packwerk/";
+const LOGIN_URL = "https://tobischmidt-commits.github.io/Packwerk/scriptable-login.html";
 const REFRESH_KEY = "packwerk_refresh_token";
 const STATE_KEY = "packwerk_oauth_state";
 
