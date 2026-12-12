@@ -1,4 +1,4 @@
-const CACHE='packwerk-shell-v10';
+const CACHE='packwerk-shell-v11-iphone';
 const CORE=[
   './',
   './index.html',

@@ -181,6 +181,252 @@ footer a{text-decoration:none;min-height:44px;display:inline-flex;align-items:ce
   .pinwrap{height:auto!important}.pane{position:relative;height:auto;min-height:100svh;scale:1;border-radius:0}.pane::after{display:none}.pinwrap+*{margin-top:0}
   .js .rv{opacity:1;transform:none}.chat li{opacity:1;transform:none}.type{width:auto;border:0}
 }
+
+/* ===== iPhone & Mobile Optimierungen (375px - 430px) ===== */
+@media (max-width: 767px) {
+  html, body {
+    max-width: 100vw;
+    overflow-x: hidden;
+  }
+  .wrap {
+    padding-inline: 16px;
+  }
+  .sec {
+    padding-block: 64px;
+  }
+  .t {
+    font-size: clamp(42px, 12.5vw, 68px);
+    line-height: 0.94;
+  }
+
+  /* Kompakte Navigation oben */
+  .nav {
+    top: calc(var(--sat) + 8px);
+    width: calc(100vw - 24px);
+  }
+  .nav > div {
+    padding: 5px 6px 5px 12px;
+  }
+  .nav .logo {
+    font-size: 18px;
+    padding: 0 6px;
+    min-height: 38px;
+  }
+  .nav .btn {
+    min-height: 38px;
+    padding: 0 14px;
+    font-size: 14px;
+  }
+
+  /* Hero mit Seil & Dock */
+  .pinwrap {
+    height: auto !important;
+  }
+  .pane {
+    position: relative !important;
+    height: auto !important;
+    min-height: 100svh;
+    scale: 1 !important;
+    border-radius: 0 !important;
+  }
+  .pane::after {
+    display: none !important;
+  }
+  .pinwrap + * {
+    margin-top: 0 !important;
+  }
+  .hero {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 100svh;
+    padding-top: calc(var(--sat) + 64px);
+    padding-bottom: calc(var(--sab) + 16px);
+  }
+  .scene {
+    padding: calc(var(--sat) + 120px) 16px 260px;
+    align-content: start;
+  }
+  .giant {
+    font-size: clamp(54px, 16vw, 92px);
+  }
+  .dock {
+    position: relative;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    margin: auto 16px 0;
+    padding: 18px;
+    border-radius: 22px;
+  }
+  .dock p {
+    font-size: 15px;
+    margin-bottom: 12px;
+  }
+  .dock .row {
+    gap: 10px;
+  }
+  .dock .btn {
+    min-height: 44px;
+    padding: 0 20px;
+    font-size: 15px;
+  }
+  .dock small {
+    font-size: 13px;
+  }
+
+  /* Marquee */
+  .marq {
+    padding: 14px 0;
+  }
+  .marq span {
+    font-size: 34px;
+  }
+
+  /* Showcase & Phone Mockup */
+  .show {
+    min-height: auto;
+  }
+  .show p {
+    font-size: 16px;
+    margin-top: 14px;
+  }
+  .stage {
+    height: auto;
+    padding-block: 24px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  .phone {
+    width: min(275px, 78vw);
+    transform: rotate(2deg) !important;
+  }
+  .chip {
+    position: static !important;
+    translate: none !important;
+    max-width: 100%;
+    font-size: 14px;
+    padding: 10px 14px;
+    text-align: center;
+  }
+
+  /* Bento Grid */
+  .bento .head {
+    margin-bottom: 24px;
+    gap: 12px;
+  }
+  .bento .head p {
+    font-size: 16px;
+  }
+  .tile {
+    min-height: 240px;
+    padding: 22px;
+    border-radius: 22px;
+  }
+  .tile h3 {
+    font-size: 22px;
+  }
+  .tile p {
+    font-size: 15px;
+  }
+
+  /* 3 Schritte */
+  .story .st {
+    margin-top: 32px;
+    gap: 24px;
+  }
+  .step {
+    gap: 14px;
+    padding-bottom: 36px;
+  }
+  .steps .line {
+    left: 19px;
+  }
+  .step .n {
+    width: 40px;
+    height: 40px;
+    font-size: 14px;
+  }
+  .step h3 {
+    font-size: 24px;
+  }
+  .step p {
+    font-size: 15.5px;
+  }
+
+  /* KI & Würfel Sektionen ohne Abschneiden */
+  .ai .wrap {
+    padding-block: 64px;
+    gap: 24px;
+  }
+  .ai p, .cubep p {
+    font-size: 16px;
+  }
+  .chat {
+    padding: 16px;
+    border-radius: 22px;
+  }
+  .chat li {
+    opacity: 1 !important;
+    transform: none !important;
+    font-size: 15px;
+    min-height: 40px;
+  }
+  .cubep .wrap {
+    padding-block: 64px;
+    gap: 32px;
+    min-height: 85svh;
+  }
+  .cube {
+    --s: 160px;
+  }
+
+  /* Stimmen & Zahlen */
+  .q {
+    min-height: auto;
+    padding: 22px;
+    border-radius: 22px;
+  }
+  .q .m {
+    font-size: 48px;
+  }
+  .q blockquote {
+    font-size: 17px;
+  }
+  .stats {
+    margin-top: 40px;
+    padding-top: 28px;
+    gap: 20px;
+  }
+  .stats .d {
+    font-size: 64px;
+  }
+  .stats span {
+    font-size: 16px;
+  }
+
+  /* FAQ & Footer */
+  summary {
+    font-size: 17px;
+    min-height: 56px;
+  }
+  .fin {
+    min-height: 75svh;
+  }
+  .fin .btn {
+    min-height: 54px;
+    font-size: 18px;
+    padding: 0 28px;
+  }
+  footer .wrap {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -285,7 +531,7 @@ let cur=0,committing=false,lock=0,touched=false;
 const paint=(el,i)=>{const [bg,fg,w]=SC[i%SC.length];el.style.setProperty('--bg',bg);el.style.setProperty('--fg',fg);el.style.setProperty('--len',Math.max(...w.map(x=>x.length)));el.querySelector('.giant').innerHTML=w.map(x=>`<span>${x}</span>`).join('');if(el===sA){hero.style.setProperty('--bg',bg);hero.style.setProperty('--fg',fg)}};
 paint(sA,0);paint(sB,1);
 const N=16;let W=0,H=0,ax=0,ay=-8,seg=14,drag=false,mx2=0,my2=0,ox=0,oy=0;const pts=[];
-const size=()=>{W=hero.clientWidth;H=hero.clientHeight;ax=W/2;if(!W)return;seg=Math.min(Math.max(H*.4,180),420)/N;if(!pts.length)for(let i=0;i<=N;i++){const x=ax+Math.sin(.5)*seg*i,y=ay+Math.cos(.5)*seg*i;pts.push({x,y,px:x,py:y})}};
+const size=()=>{W=hero.clientWidth;H=hero.clientHeight;ax=W/2;if(!W)return;seg=Math.min(Math.max(H*(W<640?.22:.4),110),420)/N;if(!pts.length)for(let i=0;i<=N;i++){const x=ax+Math.sin(.5)*seg*i,y=ay+Math.cos(.5)*seg*i;pts.push({x,y,px:x,py:y})}};
 size();addEventListener('resize',size);
 const wipe=p=>{if(committing)return;if(!touched)p=0;const side=pts[N].x-ax>0;sB.style.clipPath=p<.01?'inset(0 0 0 100%)':side?`inset(0 0 0 ${(1-p)*100}%)`:`inset(0 ${(1-p)*100}% 0 0)`};
 const commit=()=>{if(committing)return;committing=true;sB.style.transition='clip-path .55s cubic-bezier(.7,0,.2,1)';sB.style.clipPath='inset(0)';setTimeout(()=>{cur=(cur+1)%SC.length;paint(sA,cur);sB.style.transition='none';sB.style.clipPath='inset(0 0 0 100%)';paint(sB,cur+1);committing=false;lock=performance.now()+1000},600)};
